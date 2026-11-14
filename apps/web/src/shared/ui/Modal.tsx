@@ -18,18 +18,18 @@ export const Modal = ({ title, children, footer }: ModalProps) => {
       transition={{ duration: 0.2 }}
       inert={!isPresent}
       aria-hidden={!isPresent}
-      className="absolute inset-0 z-50 flex items-center justify-center bg-black/75"
+      className="absolute inset-0 z-50 flex items-center justify-center bg-black/90"
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="flex max-h-[90%] max-w-[90%] flex-col items-center gap-[1cqw] rounded-[0.4cqw] border border-gold/40 bg-ink/95 p-[1.5cqw]"
+        className="flex max-h-[90%] w-full flex-col items-center gap-[1.6cqw] px-[4cqw]"
       >
-        <h2 id={titleId} className="text-[1.8cqw] text-gold-light">
+        <h2 id={titleId} className="overlay-title">
           {title}
         </h2>
-        <div className="flex max-w-full flex-wrap justify-center gap-[0.8cqw] overflow-y-auto">
+        <div className="flex max-w-full flex-wrap justify-center gap-[1.2cqw] overflow-y-auto">
           {children}
         </div>
         {footer && <div className="flex gap-[0.8cqw]">{footer}</div>}

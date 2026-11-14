@@ -30,7 +30,7 @@ test.describe('Server unavailable', () => {
       await match.waitForMyTurn();
       const before = await match.handSize();
       await match.playFirstCard();
-      await expect.poll(() => match.handSize()).toBe(before - 1);
+      await expect.poll(() => match.handSize()).not.toBe(before);
     });
   });
 

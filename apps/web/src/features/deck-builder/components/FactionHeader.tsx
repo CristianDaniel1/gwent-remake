@@ -3,10 +3,10 @@ import { AnimatePresence } from 'motion/react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useFactionText } from '@/shared/i18n/useFactionText';
-import { FactionShield } from '@/shared/ui/FactionShield';
 import { FileButton } from '@/shared/ui/FileButton';
 import { downloadDeck } from '../lib/deck-file';
 import { FactionPickerModal } from './FactionPickerModal';
+import { FactionSwitcher } from './FactionSwitcher';
 import { HEADER_LINK } from '../constants/styles';
 
 interface FactionHeaderProps {
@@ -22,10 +22,7 @@ export const FactionHeader = ({ deck, onFaction, onImport }: FactionHeaderProps)
 
   return (
     <header className="flex flex-col items-center gap-[0.5cqw] text-center">
-      <div className="flex items-center gap-[0.6cqw]">
-        <FactionShield faction={deck.faction} className="size-[3cqw]" />
-        <h1 className="text-[2cqw] font-bold text-gold-light">{factionText(deck.faction)}</h1>
-      </div>
+      <FactionSwitcher faction={deck.faction} onFaction={onFaction} />
       <p className="text-[1.1cqw]">{factionText(deck.faction, 'description')}</p>
       <div className="flex gap-[2cqw]">
         <FileButton
@@ -44,10 +41,12 @@ export const FactionHeader = ({ deck, onFaction, onImport }: FactionHeaderProps)
       <AnimatePresence>
         {picking && (
           <FactionPickerModal
+            current={deck.faction}
             onPick={(faction) => {
               onFaction(faction);
               setPicking(false);
             }}
+            onClose={() => setPicking(false)}
           />
         )}
       </AnimatePresence>

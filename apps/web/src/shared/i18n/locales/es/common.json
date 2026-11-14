@@ -2,7 +2,9 @@
   "title": "Gwent",
   "menu": {
     "playVsBot": "Jugar contra la computadora",
-    "settings": "Configuración"
+    "settings": "Configuración",
+    "subtitle": "Remake",
+    "label": "Menú principal"
   },
   "language": "Idioma",
   "error": {
@@ -77,6 +79,10 @@
     "back": "Volver al menú",
     "chooseLeader": "Elige tu líder",
     "chooseFaction": "Elige una facción",
+    "previousLeader": "Líder anterior",
+    "nextLeader": "Siguiente líder",
+    "previousFaction": "Facción anterior",
+    "nextFaction": "Siguiente facción",
     "issuesTitle": "Ajusta el mazo para jugar:",
     "ready": "Mazo listo para jugar",
     "opponentCustom": "Personalizado",

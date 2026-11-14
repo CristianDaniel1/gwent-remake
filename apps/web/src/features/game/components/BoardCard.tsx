@@ -14,6 +14,7 @@ interface BoardCardProps extends Pick<
   state: GameState;
   id: CardInstanceId;
   hoverSound?: boolean;
+  previewOnHover?: boolean;
   details?: Omit<CardListView, 'startId'>;
   detailsOnClick?: boolean;
 }
@@ -22,6 +23,7 @@ export const BoardCard = ({
   state,
   id,
   hoverSound,
+  previewOnHover = true,
   details,
   detailsOnClick = true,
   onClick,
@@ -48,7 +50,7 @@ export const BoardCard = ({
       layoutId={id}
       overlay={<CardAnimation id={id} />}
       onHoverChange={(hovering) => {
-        hover(hovering ? id : null);
+        if (previewOnHover) hover(hovering ? id : null);
         if (hovering && hoverSound) sfx.play('ui_card');
       }}
       {...(click ? { onClick: click } : {})}

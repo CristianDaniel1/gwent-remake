@@ -1,5 +1,7 @@
 import { m } from 'motion/react';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { sfx } from '@/shared/audio/audio-manager';
 import { assets } from '@/shared/lib/assets';
 import { cn } from '@/shared/lib/cn';
 import { Button } from '@/shared/ui/Button';
@@ -7,6 +9,7 @@ import { useMatchRecording } from '../hooks/useMatchRecording';
 import type { BoardMatch } from '../interfaces/match';
 import { outcomeFor } from '../lib/outcome';
 import { RoundScores } from './RoundScores';
+import { OUTCOME_SOUNDS } from '../data/sounds';
 
 interface EndScreenProps {
   match: BoardMatch;
@@ -31,6 +34,7 @@ export const EndScreen = ({
   const recording = useMatchRecording(match);
   const { state, human, opponent } = match;
   const outcome = outcomeFor(state.result, human);
+  useEffect(() => sfx.play(OUTCOME_SOUNDS[outcome]), [outcome]);
 
   return (
     <m.div

@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react';
 import { useCardText } from '@/shared/i18n/useCardText';
 import { abilityIcon } from '@/shared/lib/card-visuals';
 import { cn } from '@/shared/lib/cn';
+import { DETAILS_BOX } from '../constants/styles';
 
 interface AbilityListProps {
   def: CardDef;
@@ -17,14 +18,7 @@ export const AbilityList = ({ def, className, style }: AbilityListProps) => {
   if (!abilities.length) return null;
 
   return (
-    <div
-      aria-live="polite"
-      style={style}
-      className={cn(
-        'relative border-y-[0.1cqw] border-white/35 bg-[rgba(20,20,20,0.95)] py-[0.6cqw] text-center text-[tan] shadow-[0_0_1cqw_rgba(0,0,0,0.7)]',
-        className,
-      )}
-    >
+    <div aria-live="polite" style={style} className={cn(DETAILS_BOX, className)}>
       {icon && (
         <span
           aria-hidden

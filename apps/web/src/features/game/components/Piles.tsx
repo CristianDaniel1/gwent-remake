@@ -33,7 +33,7 @@ export const Piles = ({ state, player, position }: PilesProps) => {
         }}
         className="flex cursor-pointer items-center justify-center"
       >
-        {top && <BoardCard state={state} id={top} />}
+        {top && <BoardCard state={state} id={top} previewOnHover={false} />}
       </button>
 
       <div

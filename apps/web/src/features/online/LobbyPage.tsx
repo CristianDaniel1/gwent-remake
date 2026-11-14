@@ -5,7 +5,6 @@ import { useNavigate } from 'react-router';
 import { useShallow } from 'zustand/react/shallow';
 import { selectCurrentDeck, useDecksStore } from '@/features/deck-builder';
 import { useServerStatus } from '@/features/server';
-import { assets } from '@/shared/lib/assets';
 import { BackButton } from '@/shared/ui/BackButton';
 import { Button } from '@/shared/ui/Button';
 import { Stage } from '@/shared/ui/Stage';
@@ -64,8 +63,8 @@ export const LobbyPage = () => {
   };
 
   return (
-    <Stage background={assets.board()}>
-      <div className="absolute inset-0 flex flex-col items-center justify-center gap-[2cqw] bg-black/80">
+    <Stage scene="online">
+      <div className="absolute inset-0 flex flex-col items-center justify-center gap-[2cqw] bg-black/70">
         <BackButton onClick={() => void navigate('/')} />
         <h1 className="font-serif text-[3.5cqw] text-gold">{translate('online.title')}</h1>
         {content()}

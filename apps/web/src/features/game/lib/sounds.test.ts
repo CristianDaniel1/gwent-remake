@@ -6,7 +6,7 @@ import {
   type GameEvent,
 } from '@gwent/engine';
 import { describe, expect, it } from 'vitest';
-import { soundsFor } from './sounds';
+import { soundsFor, withoutMatchEnd } from './sounds';
 
 const { state } = createGame({
   seed: 1,
@@ -48,5 +48,10 @@ describe('soundsFor', () => {
     expect(soundsFor([{ type: 'GAME_ENDED', result: 'draw' }], [], state, 'p1')).toEqual([
       'game_lose',
     ]);
+  });
+
+  it('leaves the victory and defeat sounds to the end screen in a live match', () => {
+    expect(withoutMatchEnd(['pass', 'round_lose', 'game_lose'])).toEqual(['pass', 'round_lose']);
+    expect(withoutMatchEnd(['round_win', 'game_win'])).toEqual(['round_win']);
   });
 });

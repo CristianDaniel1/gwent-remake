@@ -6,4 +6,18 @@ export const CARD_LAYOUT_TRANSITION: Transition = {
 };
 
 /** Loop timing of the selected card wave. */
-export const SELECT_WAVE_LOOP = { duration: 0.9, repeat: Infinity, repeatDelay: 0.5 } as const;
+export const SELECT_WAVE_LOOP: Transition = {
+  duration: 1.4,
+  times: [0, 0.3, 1],
+  ease: 'easeOut',
+  repeat: Infinity,
+  repeatDelay: 0.2,
+};
+
+/** Slow zoom of the screen background images. */
+export const SCENE_DRIFT: Transition = {
+  duration: 30,
+  ease: 'easeInOut',
+  repeat: Infinity,
+  repeatType: 'mirror',
+};

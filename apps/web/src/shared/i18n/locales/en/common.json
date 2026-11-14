@@ -2,7 +2,9 @@
   "title": "Gwent",
   "menu": {
     "playVsBot": "Play vs computer",
-    "settings": "Settings"
+    "settings": "Settings",
+    "subtitle": "Remake",
+    "label": "Main menu"
   },
   "language": "Language",
   "error": {
@@ -77,6 +79,10 @@
     "back": "Back to menu",
     "chooseLeader": "Choose your leader",
     "chooseFaction": "Choose a faction",
+    "previousLeader": "Previous leader",
+    "nextLeader": "Next leader",
+    "previousFaction": "Previous faction",
+    "nextFaction": "Next faction",
     "issuesTitle": "Fix your deck to play:",
     "ready": "Deck ready to play",
     "opponentCustom": "Custom",

@@ -54,7 +54,7 @@ const GameCardView = ({
       size === 'board' ? 'h-[6.35cqw] w-[4.45cqw]' : 'h-full w-full',
       onClick ? 'cursor-pointer' : 'cursor-default',
       selected &&
-        'z-10 -translate-y-[0.6cqw] shadow-[0_0_1.2cqw_rgba(255,216,100,0.8)] outline-[0.2cqw] outline-gold',
+        'z-10 -translate-y-[0.6cqw] shadow-[0_0_1.2cqw_rgba(240,160,48,0.85)] outline-[0.2cqw] outline-[#f0b040]',
       highlighted && 'outline-[0.15cqw] outline-lime-300',
       focused && 'z-10 -translate-y-[0.4cqw] outline-[0.25cqw] outline-white',
       className,

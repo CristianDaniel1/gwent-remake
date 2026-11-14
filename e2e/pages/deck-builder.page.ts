@@ -1,4 +1,4 @@
-import type { Download, Locator, Page } from '@playwright/test';
+import { expect, type Download, type Locator, type Page } from '@playwright/test';
 import type { UploadFile } from '../helpers/files';
 
 /** Deck builder: faction, collection, deck totals, deck files and the match options. */
@@ -61,7 +61,14 @@ export class DeckBuilderPage {
    */
   async changeFaction(faction: string) {
     await this.page.getByRole('button', { name: 'Trocar Facção' }).click();
-    await this.page.getByRole('dialog').getByRole('button', { name: faction }).click();
+    const dialog = this.page.getByRole('dialog', { name: 'Escolha a facção' });
+    const previous = dialog.getByRole('button', { name: 'Facção anterior' });
+    const next = dialog.getByRole('button', { name: 'Próxima facção' });
+    const pick = dialog.getByRole('button', { name: `Escolher: ${faction}`, exact: true });
+    while (await previous.isEnabled()) await previous.click();
+    while (!(await pick.isVisible())) await next.click();
+    await pick.click();
+    await expect(dialog).toBeHidden();
   }
 
   /** Adds the first card of the collection to the deck. */

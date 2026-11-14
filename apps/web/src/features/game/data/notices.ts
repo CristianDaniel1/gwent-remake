@@ -1,3 +1,5 @@
+import type { CoinCrop, CoinFaces } from '../interfaces/notices';
+
 /** Icon of each notice. */
 export const NOTICE_ICONS: Record<string, string> = {
   'me-coin': 'notif_me_coin',
@@ -17,4 +19,16 @@ export const NOTICE_ICONS: Record<string, string> = {
   scoiatael: 'notif_scoiatael',
   'skellige-me': 'notif_skellige',
   'skellige-op': 'notif_skellige',
+};
+
+/** Coin faces of each coin toss notice: the side that lands up and the other side. */
+export const COIN_TOSS_FACES: Partial<Record<string, CoinFaces>> = {
+  'me-coin': { up: 'notif_me_coin', down: 'notif_op_coin' },
+  'op-coin': { up: 'notif_op_coin', down: 'notif_me_coin' },
+};
+
+/** Background size and position that crop each coin image to the coin itself. */
+export const COIN_CROPS: Record<string, CoinCrop> = {
+  notif_me_coin: { size: '233%', x: '62.9%', y: '57.5%' },
+  notif_op_coin: { size: '235%', x: '64.7%', y: '60.3%' },
 };

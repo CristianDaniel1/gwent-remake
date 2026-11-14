@@ -19,6 +19,12 @@ export const FLIGHT_MS = 700;
 /** Time each notice stays on screen, in milliseconds. */
 export const NOTICE_MS = 1400;
 
+/** Time a coin toss notice stays on screen, flip included, in milliseconds. */
+export const COIN_NOTICE_MS = 2700;
+
+/** Duration of the coin flip, in seconds. */
+export const COIN_FLIP_SECONDS = 1.2;
+
 /** Time the pass key must be held to pass, in milliseconds. */
 export const PASS_HOLD_MS = 1000;
 
@@ -27,3 +33,18 @@ export const STAGGER_MS = 180;
 
 /** Time destroyed units burn, in seconds. */
 export const BURN_SECONDS = BURN_MS / 1000;
+
+/** Wait before the hero flames start, so the card lands first, in seconds. */
+export const HERO_FLAME_DELAY_SECONDS = 0.25;
+
+/** Time the hero flames take to run around the card border, in seconds. */
+export const HERO_FLAME_RUN_SECONDS = 0.55;
+
+/** Time the hero card border burns, flames running included, in seconds. */
+export const HERO_FLAME_BURN_SECONDS = 1;
+
+/** Time each hero smoke puff rises, in seconds. */
+export const HERO_SMOKE_SECONDS = 0.8;
+
+/** Time each hero ember flies, in seconds. */
+export const HERO_EMBER_SECONDS = 0.55;

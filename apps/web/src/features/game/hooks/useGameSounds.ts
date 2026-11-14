@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { playSounds } from '../lib/play-sounds';
-import { soundsFor } from '../lib/sounds';
+import { soundsFor, withoutMatchEnd } from '../lib/sounds';
 import { useGameStore } from '../store/game.store';
 
 /** Plays the sounds of each new batch of match events. */
@@ -12,6 +12,6 @@ export const useGameSounds = () => {
   useEffect(() => {
     if (!log || !match || log.seq === played.current) return;
     played.current = log.seq;
-    playSounds(soundsFor(log.events, log.notices, match.state, match.human));
+    playSounds(withoutMatchEnd(soundsFor(log.events, log.notices, match.state, match.human)));
   }, [log, match]);
 };

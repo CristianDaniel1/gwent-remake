@@ -1,6 +1,6 @@
 import { defOf, type GameEvent, type GameState, type PlayerId } from '@gwent/engine';
 import type { SoundKey } from '@/shared/interfaces/audio';
-import { ABILITY_SOUNDS, NOTICE_SOUNDS, PLACEMENT_REASONS } from '../data/sounds';
+import { ABILITY_SOUNDS, MATCH_END_SOUNDS, NOTICE_SOUNDS, PLACEMENT_REASONS } from '../data/sounds';
 import type { Notice } from '../interfaces/notices';
 import type { CardMovedEvent } from '../interfaces/events';
 
@@ -71,3 +71,12 @@ export const soundsFor = (
   }
   return [...sounds];
 };
+
+/**
+ * Removes the match end sounds, which a live match plays when its end screen shows up.
+ *
+ * @param sounds - Sounds of a move.
+ * @returns The same sounds without the victory and defeat sounds.
+ */
+export const withoutMatchEnd = (sounds: readonly SoundKey[]): SoundKey[] =>
+  sounds.filter((sound) => !MATCH_END_SOUNDS.has(sound));

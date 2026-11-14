@@ -6,7 +6,7 @@ import {
   CAROUSEL_PREVIOUS_KEYS,
   CAROUSEL_CARDS_KEYS,
   CAROUSEL_FOOTER_KEYS,
-} from '../data/keyboard';
+} from '../data/carousel';
 
 interface CarouselKeyHandlers {
   shift: (step: number) => void;

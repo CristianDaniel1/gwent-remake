@@ -2,7 +2,6 @@ import { FolderOpen } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { assets } from '@/shared/lib/assets';
 import { parseReplayFile } from '@/shared/lib/replay-file';
 import { BackButton } from '@/shared/ui/BackButton';
 import { FileButton } from '@/shared/ui/FileButton';
@@ -36,8 +35,8 @@ export const HistoryPage = () => {
   };
 
   return (
-    <Stage background={assets.board()}>
-      <div className="absolute inset-0 flex flex-col items-center gap-[1.5cqw] overflow-y-auto bg-black/85 px-[4cqw] py-[3cqw]">
+    <Stage scene="history">
+      <div className="absolute inset-0 flex flex-col items-center gap-[1.5cqw] overflow-y-auto bg-black/80 px-[4cqw] py-[3cqw]">
         <BackButton onClick={() => void navigate('/')} />
         <div className="absolute top-[1cqw] right-[1cqw] flex flex-col items-end gap-[0.3cqw] text-[1cqw]">
           <span className="flex items-center gap-[0.4cqw]">

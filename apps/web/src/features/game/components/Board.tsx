@@ -6,7 +6,7 @@ import { assets } from '@/shared/lib/assets';
 import { Stage } from '@/shared/ui/Stage';
 import { useHumanControls } from '../hooks/useHumanControls';
 import { useKeyboardControls } from '../hooks/useKeyboardControls';
-import { currentTurn, weatherOverlays } from '../lib/board';
+import { currentTurn, showsHoveredCard, weatherOverlays } from '../lib/board';
 import { ROW_COINS } from '../data/layout';
 import { ROWS } from '../data/layout';
 import type { BoardMatch } from '../interfaces/match';
@@ -129,7 +129,11 @@ export const Board = ({
       <PassButton disabled={!controls.canPass} onPass={controls.pass} />
 
       <MutatorBadges mutators={state.mutators} />
-      <CardPreview state={state} primaryAction={controls.primaryAction} />
+      <CardPreview
+        state={state}
+        primaryAction={controls.primaryAction}
+        showHovered={showsHoveredCard(readOnly, turn, opponent)}
+      />
       <SpotlightCard />
       <NoticeBanner />
       <MatchDialogs state={state} human={human} readOnly={readOnly} />

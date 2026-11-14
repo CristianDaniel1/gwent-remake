@@ -1,11 +1,16 @@
-import type { CardDef } from '@gwent/engine';
 import { Check } from 'lucide-react';
 import { m } from 'motion/react';
+import type { ReactNode } from 'react';
 import { cn } from '@/shared/lib/cn';
-import { GameCard } from '@/shared/ui/GameCard';
-import { CAROUSEL_TOP_CQW } from '../../constants/carousel';
-import type { Slot } from '../../interfaces/carousel';
+import {
+  CAROUSEL_CENTER_GLOW,
+  CAROUSEL_HOVER_GLOW,
+  CAROUSEL_NO_GLOW,
+  CAROUSEL_SLIDE_TRANSITION,
+  CAROUSEL_TOP_CQW,
+} from '../../constants/carousel';
 import { HIDDEN_SLOT, SLOTS, VISIBLE_DISTANCE } from '../../data/carousel';
+import type { Slot } from '../../interfaces/carousel';
 
 const slotAt = (offset: number): Slot => {
   const slot = SLOTS[Math.abs(offset)] ?? HIDDEN_SLOT;
@@ -13,27 +18,38 @@ const slotAt = (offset: number): Slot => {
 };
 
 interface CarouselSlideProps {
-  def: CardDef;
   offset: number;
+  aspect: number;
   label: string;
   marked: boolean;
   onClick: (() => void) | undefined;
+  children: ReactNode;
 }
 
-export const CarouselSlide = ({ def, offset, label, marked, onClick }: CarouselSlideProps) => {
+export const CarouselSlide = ({
+  offset,
+  aspect,
+  label,
+  marked,
+  onClick,
+  children,
+}: CarouselSlideProps) => {
   const slot = slotAt(offset);
   const isCenter = offset === 0;
+  const canHover = !isCenter && !!onClick;
   return (
     <m.div
-      initial={{ opacity: 0, scale: 0.78 }}
+      initial={{ opacity: 0, scale: 0.78, boxShadow: CAROUSEL_NO_GLOW }}
       animate={{
         left: `${slot.x - slot.w / 2}cqw`,
         width: `${slot.w}cqw`,
-        height: `${slot.h}cqw`,
+        height: `${slot.w / aspect}cqw`,
         opacity: slot.opacity,
         scale: 1,
         filter: 'none',
+        boxShadow: isCenter ? CAROUSEL_CENTER_GLOW : CAROUSEL_NO_GLOW,
       }}
+      {...(canHover ? { whileHover: { boxShadow: CAROUSEL_HOVER_GLOW } } : {})}
       exit={{
         opacity: 0,
         y: '9cqw',
@@ -46,23 +62,32 @@ export const CarouselSlide = ({ def, offset, label, marked, onClick }: CarouselS
           opacity: { duration: 0.35, delay: 0.3 },
         },
       }}
-      transition={{ duration: 0.25, ease: 'easeOut' }}
+      transition={CAROUSEL_SLIDE_TRANSITION}
       style={{ top: `${CAROUSEL_TOP_CQW}cqw` }}
       className={cn(
         'absolute rounded-[1.5cqw]',
+        isCenter && 'z-10',
         Math.abs(offset) === VISIBLE_DISTANCE && 'pointer-events-none',
-        isCenter &&
-          'z-10 shadow-[0_0_4cqw] shadow-gold outline-[0.3cqw] outline-gold hover:shadow-[0_0_2cqw]',
-        !isCenter && 'hover:shadow-[0_0_1cqw] hover:shadow-gold',
       )}
     >
-      <GameCard
-        def={def}
-        size="fill"
-        lift={false}
-        label={label}
-        className="rounded-[1.5cqw]"
-        {...(onClick ? { onClick } : {})}
+      {onClick ? (
+        <button
+          type="button"
+          aria-label={label}
+          onClick={onClick}
+          className="block size-full cursor-pointer rounded-[1.5cqw]"
+        >
+          {children}
+        </button>
+      ) : (
+        <div className="size-full rounded-[1.5cqw]">{children}</div>
+      )}
+      <m.span
+        aria-hidden
+        initial={false}
+        animate={{ opacity: isCenter ? 1 : 0 }}
+        transition={CAROUSEL_SLIDE_TRANSITION}
+        className="pointer-events-none absolute -inset-[0.3cqw] rounded-[1.7cqw] border-[0.3cqw] border-gold"
       />
       {marked && (
         <span

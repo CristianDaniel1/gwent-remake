@@ -18,6 +18,17 @@ describe('MenuPage', () => {
     expect(screen.getByRole('button', { name: 'Jogar contra o computador' })).toBeEnabled();
   });
 
+  it('moves through the menu with the arrow keys, wrapping at the ends', async () => {
+    renderWithProviders(<MenuPage />);
+    const menu = screen.getByRole('navigation', { name: 'Menu principal' });
+    const buttons = within(menu).getAllByRole('button');
+    buttons[0]!.focus();
+    await userEvent.keyboard('{ArrowDown}');
+    expect(buttons[1]).toHaveFocus();
+    await userEvent.keyboard('{ArrowUp}{ArrowUp}');
+    expect(buttons.at(-1)).toHaveFocus();
+  });
+
   it('changes the language in the settings and keeps the choice', async () => {
     renderWithProviders(<MenuPage />);
     await userEvent.click(screen.getByRole('button', { name: 'Configurações' }));

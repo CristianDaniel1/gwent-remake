@@ -1,34 +1,59 @@
 import { leadersOf, type Faction } from '@gwent/engine';
 import { useTranslation } from 'react-i18next';
+import { CAROUSEL_DETAILS } from '@/shared/constants/carousel';
 import { useCardText } from '@/shared/i18n/useCardText';
+import { AbilityList } from '@/shared/ui/AbilityList';
+import { Carousel } from '@/shared/ui/carousel/Carousel';
 import { GameCard } from '@/shared/ui/GameCard';
-import { Modal } from '@/shared/ui/Modal';
 
 interface LeaderPickerModalProps {
   faction: Faction;
   current: number;
   onPick: (leader: number) => void;
+  onClose: () => void;
 }
 
-export const LeaderPickerModal = ({ faction, current, onPick }: LeaderPickerModalProps) => {
+export const LeaderPickerModal = ({
+  faction,
+  current,
+  onPick,
+  onClose,
+}: LeaderPickerModalProps) => {
   const { t: translate } = useTranslation();
   const cardText = useCardText();
+  const leaders = leadersOf(faction);
+  const items = leaders.map((def) => ({
+    key: String(def.id),
+    label: cardText(def).name,
+    marked: def.id === current,
+    content: (
+      <GameCard
+        def={def}
+        size="fill"
+        lift={false}
+        label={cardText(def).name}
+        className="rounded-[1.5cqw]"
+      />
+    ),
+  }));
+
   return (
-    <Modal title={translate('deckBuilder.chooseLeader')}>
-      {leadersOf(faction).map((def) => (
-        <div key={def.id} className="flex w-[8cqw] flex-col gap-[0.4cqw]">
-          <div className="h-[15.1cqw] w-full">
-            <GameCard
-              def={def}
-              size="fill"
-              label={cardText(def).name}
-              selected={def.id === current}
-              onClick={() => onPick(def.id)}
-            />
-          </div>
-          <p className="text-[0.75cqw] leading-snug">{cardText(def).abilities[0]?.description}</p>
-        </div>
-      ))}
-    </Modal>
+    <Carousel
+      title={translate('deckBuilder.chooseLeader')}
+      items={items}
+      startIndex={leaders.findIndex((def) => def.id === current)}
+      selectLabel={translate('match.pick')}
+      onSelect={(index) => {
+        const leader = leaders[index];
+        if (leader) onPick(leader.id);
+      }}
+      details={(index) => {
+        const leader = leaders[index];
+        return leader && <AbilityList def={leader} className={CAROUSEL_DETAILS} />;
+      }}
+      previousLabel={translate('deckBuilder.previousLeader')}
+      nextLabel={translate('deckBuilder.nextLeader')}
+      onClose={onClose}
+    />
   );
 };

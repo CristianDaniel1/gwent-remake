@@ -54,7 +54,7 @@ export const DeckBuilderPage = () => {
 
   return (
     <Stage background={assets.board()}>
-      <div className="absolute inset-0 grid grid-cols-[1fr_0.55fr_1fr] grid-rows-[auto_1fr] gap-x-[2cqw] gap-y-[1cqw] bg-black/80 px-[6cqw] pt-[1.5cqw] pb-[2cqw]">
+      <div className="absolute inset-0 grid grid-cols-[1fr_0.55fr_1fr] grid-rows-[auto_1fr] gap-x-[2cqw] gap-y-[1cqw] bg-black/80 px-[6cqw] pt-[1.5cqw] pb-[1.2cqw]">
         <BackButton onClick={() => void navigate('/')} />
         <button
           type="button"

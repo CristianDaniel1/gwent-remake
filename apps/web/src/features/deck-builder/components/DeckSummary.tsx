@@ -66,6 +66,7 @@ export const DeckSummary = ({ deck, onLeader, onStart }: DeckSummaryProps) => {
               onLeader(id);
               setChoosingLeader(false);
             }}
+            onClose={() => setChoosingLeader(false)}
           />
         )}
       </AnimatePresence>

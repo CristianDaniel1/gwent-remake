@@ -1,5 +1,5 @@
-import { deckStats } from '@gwent/engine';
-import { screen, within } from '@testing-library/react';
+import { deckStats, leadersOf } from '@gwent/engine';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { useSettingsStore } from '@/features/settings';
@@ -62,13 +62,49 @@ describe('DeckBuilderPage', () => {
     expect(currentDeck()).toEqual(deck);
   });
 
-  it('switches faction with the faction picker', async () => {
+  it('switches faction with the faction carousel', async () => {
     renderWithProviders(<DeckBuilderPage />);
     await userEvent.click(screen.getByRole('button', { name: 'Trocar Facção' }));
+    const dialog = screen.getByRole('dialog', { name: 'Escolha a facção' });
+    expect(
+      within(dialog).getByRole('button', { name: 'Escolher: Reinos do Norte' }),
+    ).toBeInTheDocument();
+
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Monstros' }));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Escolher: Monstros' }));
+    expect(useDecksStore.getState().faction).toBe('monsters');
+  });
+
+  it('closes the faction carousel without changing faction', async () => {
+    renderWithProviders(<DeckBuilderPage />);
+    await userEvent.click(screen.getByRole('button', { name: 'Trocar Facção' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Próxima facção' }));
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(useDecksStore.getState().faction).toBe('realms');
+  });
+
+  it('steps to the next and previous faction with the header arrows', async () => {
+    renderWithProviders(<DeckBuilderPage />);
     await userEvent.click(
-      within(screen.getByRole('dialog')).getByRole('button', { name: /Skellige/ }),
+      screen.getByRole('button', { name: 'Próxima facção: Império de Nilfgaard' }),
     );
+    expect(useDecksStore.getState().faction).toBe('nilfgaard');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Facção anterior: Reinos do Norte' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Facção anterior: Skellige' }));
     expect(useDecksStore.getState().faction).toBe('skellige');
+  });
+
+  it('picks another leader with the leader carousel', async () => {
+    const [first, second] = leadersOf('realms');
+    useDecksStore.getState().setLeader(first!.id);
+    renderWithProviders(<DeckBuilderPage />);
+    await userEvent.click(screen.getByRole('button', { name: /^Líder: / }));
+    const dialog = screen.getByRole('dialog', { name: 'Escolha o líder' });
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Próximo líder' }));
+    await userEvent.keyboard('{Enter}');
+    expect(currentDeck().leader).toBe(second!.id);
   });
 
   it('saves the chosen computer difficulty for the next match', async () => {

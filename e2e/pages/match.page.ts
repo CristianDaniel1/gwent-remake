@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { DEFAULT_SEED, MATCH_DEADLINE_MS, TURN_TIMEOUT_MS } from '../constants/e2e.constants';
 
-/** Time a single click of the automatic player may take before the board changed under it. */
+/** Time a single click or check of the automatic player may take before the board changed under it. */
 const STEP_TIMEOUT_MS = 5000;
 
 /**
@@ -149,7 +149,10 @@ export class MatchPage {
   }
 
   private async isPassEnabled() {
-    return (await this.passButton.count()) > 0 && (await this.passButton.isEnabled());
+    return (
+      (await this.passButton.count()) > 0 &&
+      (await this.passButton.isEnabled({ timeout: STEP_TIMEOUT_MS }))
+    );
   }
 
   /**
@@ -191,7 +194,7 @@ export class MatchPage {
     const finish = dialog.getByRole('button', { name: /Terminar troca|Confirmar/ });
     const pick = dialog.getByRole('button', { name: /^Escolher: / });
     const close = dialog.getByRole('button', { name: 'Fechar', exact: true });
-    if ((await finish.count()) && (await finish.isEnabled())) {
+    if ((await finish.count()) && (await finish.isEnabled({ timeout: STEP_TIMEOUT_MS }))) {
       await finish.click({ timeout: STEP_TIMEOUT_MS });
       return;
     }
@@ -214,7 +217,7 @@ export class MatchPage {
    */
   private async moveCarousel(dialog: Locator) {
     const next = dialog.getByRole('button', { name: 'Próxima carta' });
-    if (await next.isEnabled()) {
+    if (await next.isEnabled({ timeout: STEP_TIMEOUT_MS })) {
       await next.click({ timeout: STEP_TIMEOUT_MS });
       return;
     }
