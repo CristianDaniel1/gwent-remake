@@ -71,7 +71,7 @@ Com o Docker aberto:
 
 ```bash
 pnpm db:setup                                # .env + PostgreSQL (porta 5433) + migrações
-pnpm --filter @gwent/server db:seed          # opcional: perfil "Demo" com os decks prontos
+pnpm --filter @gwent/server db:seed          # opcional: conta "demo" (senha demo-password) com os decks prontos
 pnpm dev:all                                 # front (5173) + API (http://localhost:3000/api)
 ```
 
@@ -117,12 +117,16 @@ local), apague o `apps/server/.env` e rode `pnpm db:setup` de novo.
 
 ### Com o servidor
 
-- **Baralhos no servidor** (no montador) cria um perfil e salva/carrega baralhos; as partidas
-  terminadas vão para o **Histórico** (o servidor reproduz cada uma para conferir o resultado).
+- **Conta** (menu): crie uma com nome de usuário e senha, ou entre. A conta é opcional: sem ela o
+  jogo continua todo liberado. Com ela, **Baralhos no servidor** (no montador) salva e carrega
+  baralhos, as partidas terminadas vão para o **Histórico** (o servidor reproduz cada uma para
+  conferir o resultado) e, no online, você joga com o nome da conta. Não há recuperação de senha.
+  Um perfil criado antes das contas é mantido, com baralhos e histórico, ao criar a conta neste
+  navegador.
 - **Jogar online:** sala com código de 5 letras, entrar pelo código ou partida rápida. Para testar
   sozinho, abra duas abas. Cada jogador só recebe o que pode ver. Em **Regras da sala**, quem cria
   a sala escolhe mutadores (a partida rápida não usa mutadores); quem entra vê as regras no tabuleiro.
-- **Ranking do desafio diário:** com um perfil no servidor, cada vitória é enviada; o servidor
+- **Ranking do desafio diário:** com uma conta, cada vitória é enviada; o servidor
   reproduz a partida para conferir e guarda a melhor margem do dia.
 - **Reações** (balão no canto esquerdo do tabuleiro): Olá!, Boa jogada!, Obrigado!, Hmm… e Ops!,
   sem texto livre. Aparecem por 2 s sobre o painel do jogador; dá para **silenciar o oponente**.

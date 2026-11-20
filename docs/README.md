@@ -22,6 +22,7 @@
 | [009](adr/009-mutadores.md)                                | Mutadores (regras extras da partida)                 |
 | [010](adr/010-quebra-cabecas-tutorial-e-desafio-diario.md) | Quebra-cabeças, tutorial e desafio diário            |
 | [011](adr/011-pwa-e-experimento-ismcts.md)                 | PWA, toque no celular e o experimento com ISMCTS     |
+| [012](adr/012-contas.md)                                   | Contas de usuário                                    |
 
 Para uma decisão nova, copie a estrutura de um ADR existente (Status, Contexto, Decisões,
 Consequências) com o próximo número.

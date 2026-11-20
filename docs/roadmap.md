@@ -6,100 +6,36 @@ cada parte do monorepo, decisões em aberto e como testar. Ao começar uma, siga
 
 Esforço: **P** (até 1 dia), **M** (alguns dias), **G** (uma semana ou mais).
 
-| #   | Feature                                                                           | Esforço | Depende de   | Status   |
-| --- | --------------------------------------------------------------------------------- | ------- | ------------ | -------- |
-| 1   | [Contas de usuário e partida ranqueada](#1-contas-de-usuário-e-partida-ranqueada) | G       | —            |          |
-| 2   | [Mutadores no online](#2-mutadores-no-online)                                     | P       | —            | ✅ Feito |
-| 3   | [Estatísticas e conquistas](#3-estatísticas-e-conquistas)                         | M       | 1 (opcional) |          |
-| 4   | [Quebra-cabeças](#4-quebra-cabeças)                                               | M       | —            | ✅ Feito |
-| 5   | [Desafio diário](#5-desafio-diário)                                               | P       | 4 (opcional) | ✅ Feito |
-| 6   | [Bot mais forte (ISMCTS)](#6-bot-mais-forte-ismcts)                               | M       | —            | Testado  |
-| 7   | [Campanha (taverna)](#7-campanha-taverna)                                         | G       | 3            |          |
-| 8   | [Código de baralho](#8-código-de-baralho)                                         | P       | —            | ✅ Feito |
-| 9   | [Emotes no multiplayer](#9-emotes-no-multiplayer)                                 | P       | —            | ✅ Feito |
-| 10  | [Torneio entre amigos](#10-torneio-entre-amigos)                                  | G       | 1            |          |
-| 11  | [Tutorial interativo](#11-tutorial-interativo)                                    | M       | 4            | ✅ Feito |
-| 12  | [Celular e PWA](#12-celular-e-pwa)                                                | M       | —            | ✅ Feito |
+| #   | Feature                                                              | Esforço | Depende de   | Status   |
+| --- | -------------------------------------------------------------------- | ------- | ------------ | -------- |
+| 1   | [Contas de usuário](#1-contas-de-usuário)                            | G       | —            | ✅ Feito |
+| 2   | [Mutadores no online](#2-mutadores-no-online)                        | P       | —            | ✅ Feito |
+| 3   | [Estatísticas e conquistas](#3-estatísticas-e-conquistas)            | M       | 1 (opcional) |          |
+| 4   | [Quebra-cabeças](#4-quebra-cabeças)                                  | M       | —            | ✅ Feito |
+| 5   | [Desafio diário](#5-desafio-diário)                                  | P       | 4 (opcional) | ✅ Feito |
+| 6   | [Bot mais forte (ISMCTS)](#6-bot-mais-forte-ismcts)                  | M       | —            | Testado  |
+| 7   | [Campanha (taverna)](#7-campanha-taverna)                            | G       | 13           |          |
+| 8   | [Código de baralho](#8-código-de-baralho)                            | P       | —            | ✅ Feito |
+| 9   | [Emotes no multiplayer](#9-emotes-no-multiplayer)                    | P       | —            | ✅ Feito |
+| 10  | [Torneio entre amigos](#10-torneio-entre-amigos)                     | G       | 1            |          |
+| 11  | [Tutorial interativo](#11-tutorial-interativo)                       | M       | 4            | ✅ Feito |
+| 12  | [Celular e PWA](#12-celular-e-pwa)                                   | M       | —            | ✅ Feito |
+| 13  | [Coleção de cartas e modo livre](#13-coleção-de-cartas-e-modo-livre) | G       | 1            |          |
 
 ---
 
-## 1. Contas de usuário e partida ranqueada
+## 1. Contas de usuário
 
-**Objetivo:** jogadores com conta (login de verdade), pontuação de habilidade (rating) e uma fila
-ranqueada que pareia jogadores de força parecida. Hoje existe só um **perfil sem login** (um nome; o
-id fica no navegador), o que permite qualquer um usar o perfil de outro.
+> ✅ **Feito** ([ADR 012](adr/012-contas.md)). Conta com **nome de usuário** (único, sem diferenciar
+> maiúsculas) e senha (argon2id). A sessão fica num cookie httpOnly com validade de 30 dias.
+> O jogo continua sem conta. Quem tinha um perfil antigo no navegador fica com os baralhos e o
+> histórico ao criar a conta. Baralhos, histórico e ranking do desafio diário passaram a exigir a
+> conta dona dos dados. No multiplayer, o servidor lê a conta pelo cookie e usa o nome dela.
+> **Decidido não fazer:** fila ranqueada, rating e temporadas.
 
-### Decisão principal: método de login
-
-| Opção                                         | Prós                                        | Contras                                                                   |
-| --------------------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------- |
-| **E-mail + senha** (recomendado para começar) | sem serviço externo, funciona offline/local | guardar senha com segurança, fluxo de "esqueci a senha" precisa de e-mail |
-| Link mágico por e-mail                        | sem senha                                   | precisa de um serviço de e-mail (SMTP) mesmo localmente                   |
-| OAuth (GitHub/Google/Discord)                 | sem senha, rápido para o usuário            | precisa registrar o app em cada provedor e de URL pública para o callback |
-
-Recomendação: **e-mail (ou nome de usuário) + senha**, com sessão em **cookie httpOnly** (não usar
-JWT no `localStorage`: um XSS roubaria o token). OAuth pode entrar depois como alternativa, ligado à
-mesma conta.
-
-### Rating
-
-- **Glicko-2** (recomendado) ou Elo. O Glicko-2 tem também a _incerteza_ do rating: jogadores novos
-  sobem/descem rápido e estabilizam com o tempo; com poucos jogadores (uso entre amigos), é bem
-  melhor que o Elo puro. Pode ser implementado em ~100 linhas puras no `packages/shared` ou num
-  módulo do server, com testes contra valores do artigo de referência do Glicko-2.
-- Rating começa em 1500 (desvio 350). Só a **fila ranqueada** altera o rating; salas por código e
-  partidas contra o bot não contam.
-- Mostrar faixas (ex.: Bronze/Prata/Ouro/Diamante) só como apresentação do número.
-
-### Servidor (`apps/server`)
-
-1. **Prisma:** novo modelo `User` (`id`, `username` único, `email` único opcional, `passwordHash`,
-   `rating`, `ratingDeviation`, `volatility`, `createdAt`) e `Session` (`id`, `userId`, `expiresAt`).
-   Migrar `Profile` → `User`: a forma mais simples é **ligar o perfil a um usuário** (`Profile.userId`
-   opcional) e permitir "reivindicar" o perfil atual ao criar a conta, mantendo histórico e decks.
-2. **Módulo `auth`:** `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`.
-   Senhas com **argon2id** (`@node-rs/argon2`), rate limit por IP no login (o `@nestjs/throttler`
-   resolve), mensagens de erro genéricas ("usuário ou senha inválidos").
-3. **Guard** `AuthGuard` que lê o cookie de sessão; as rotas de perfil/decks/partidas passam a exigir
-   o dono (hoje qualquer um com o id acessa).
-4. **Socket.IO:** autenticar na conexão (o cookie vai no handshake do websocket; validar a sessão em
-   `handleConnection`). O nome do jogador vem da conta, não do formulário.
-5. **Fila ranqueada:** `queue:join` ganha `{ ranked: true }`. O `RoomsService` pareia quem está na
-   fila pela menor diferença de rating, aumentando a tolerância com o tempo de espera (ex.: ±100,
-   +50 a cada 10 s). Exigir conta para a fila ranqueada.
-6. **Ao fim da partida ranqueada:** o `MatchRecorder` já reproduz e grava a partida; ele passa a
-   calcular o novo rating dos dois numa **transação** e gravar o antes/depois na partida
-   (`ratingBefore`, `ratingAfter`) para o histórico.
-7. **Abandono:** sair ou cair sem voltar no prazo conta como derrota na ranqueada (já existe o
-   fechamento por `opponentLeft`/`opponentTimedOut`).
-
-### Front (`apps/web`)
-
-- Feature `features/auth`: telas de entrar/criar conta, store da sessão (TanStack Query em
-  `/auth/me`), botão de sair no menu.
-- Lobby: botão **Partida ranqueada** (só logado) mostrando o rating e a faixa; durante a busca, a
-  tolerância atual.
-- Histórico: coluna de variação do rating (+12 / −9) nas ranqueadas.
-- Página de **ranking** (top 50 e a posição do jogador).
-
-### Engine e shared
-
-- O engine não muda. O `shared` ganha os schemas de auth (`RegisterSchema`, `LoginSchema`,
-  `UserSchema`) e, se o Glicko-2 ficar lá, a função pura de rating (fácil de testar).
-
-### Decisões em aberto
-
-- Nome de usuário, e-mail ou os dois? (Sem servidor de e-mail, recuperar senha fica manual.)
-- Deixar jogar online sem conta (salas por código) ou exigir conta para tudo?
-- Temporadas (reset parcial do rating a cada N meses)?
-
-### Testes
-
-- Unitários: Glicko-2 contra os valores de referência; pareamento da fila com tempos falsos.
-- API (Supertest): registro, login, sessão expirada, acesso negado a dados de outro usuário,
-  rate limit do login.
-- e2e: criar conta, entrar, duas contas na fila ranqueada, rating muda no fim, histórico mostra a
-  variação.
+**Objetivo:** conta com login de verdade, base para a coleção de cartas (13), as conquistas (3) e o
+torneio (10). Antes existia só um perfil sem login (um nome; o id ficava no navegador), e qualquer
+um com o id podia usar o perfil de outro.
 
 ---
 
@@ -181,7 +117,11 @@ desbloqueando cartas como no Witcher 3.
   conta, se houver).
 - "Personalidade" = multiplicadores nos pesos do bot normal (ex.: agressivo passa menos, gosta de
   espiões): exige expor esses pesos como parâmetros no `ai/turn.ts`.
-- Cartas bloqueadas: o montador passa a filtrar pela coleção do jogador.
+- **Recompensas:** cada oponente vencido pela primeira vez dá uma carta especial dele para a
+  coleção (feature 13), como os jogadores de Gwent do Witcher 3. Com conta, o servidor confere a
+  partida antes de dar a carta. Sem conta, a campanha pode ser jogada, mas no modo livre e sem
+  recompensa.
+- **Ordem no plano:** depois do torneio (10), quando coleção e conquistas já existirem.
 
 ## 8. Código de baralho
 
@@ -240,6 +180,27 @@ desbloqueando cartas como no Witcher 3.
   toque e a dica de girar a tela.
 - PWA: `vite-plugin-pwa` com cache dos assets (cerca de 36 MB: cachear sob demanda, não tudo na
   instalação).
+
+## 13. Coleção de cartas e modo livre
+
+**Objetivo:** como no Gwent original, a conta tem uma coleção e ganha cartas jogando. Antes de cada
+partida o jogador escolhe entre jogar com **qualquer carta (modo livre)** ou **só com as cartas que
+conseguiu (modo coleção)**. Sem conta, só existe o modo livre.
+
+Proposta (a confirmar antes de implementar):
+
+- **Coleção inicial:** as cartas dos baralhos prontos, para montar um baralho de cada facção desde
+  o começo.
+- **Como ganhar cartas:**
+  - cada vitória contra o computador, conferida pelo servidor ao gravar a partida, dá uma carta
+    sorteada que a conta ainda não tem (mais chance de carta rara no Difícil);
+  - conquistas (feature 3) dão cartas especiais, heróis e líderes, como as missões do Witcher 3;
+  - a primeira vitória do dia no desafio diário dá uma carta.
+- **Modo coleção:** o montador mostra só as cartas da conta. Contra o computador, o jogador escolhe
+  o modo. Numa sala online, o anfitrião escolhe, os dois precisam de conta, e o servidor confere
+  cada baralho contra a coleção do dono.
+- **Servidor:** tabela de cartas da conta (`profileId`, `cardId`, `count`) e registro das
+  recompensas por partida, para que gravar a mesma partida duas vezes não dê duas cartas.
 
 ---
 
