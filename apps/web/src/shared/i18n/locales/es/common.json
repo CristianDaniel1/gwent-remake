@@ -102,7 +102,16 @@
       "LEADER_WRONG_FACTION": "El líder no es de esta facción.",
       "INVALID_COUNT": "Cantidad no válida para {{card}}."
     },
-    "opponentInvalid": "El mazo del oponente debe ser válido (mínimo 22 unidades, hasta 10 especiales)."
+    "opponentInvalid": "El mazo del oponente debe ser válido (mínimo 22 unidades, hasta 10 especiales).",
+    "codeButton": "Código del mazo",
+    "codeTitle": "Código del mazo",
+    "codeCurrent": "Código de este mazo",
+    "codeCopy": "Copiar código",
+    "codeCopied": "¡Código copiado!",
+    "codeCopyFailed": "No se pudo copiar: selecciona el código y cópialo manualmente.",
+    "codePaste": "Pega el código de otro mazo",
+    "codeLoad": "Cargar",
+    "codeInvalid": "Código de mazo no válido."
   },
   "rotateHint": "Gira el dispositivo para jugar mejor",
   "server": {
@@ -185,7 +194,8 @@
       "ALREADY_IN_ROOM": "Ya estás en una sala.",
       "SESSION_NOT_FOUND": "La sala ya no existe.",
       "NOT_IN_ROOM": "No estás en una sala.",
-      "ILLEGAL_ACTION": "Jugada no válida."
+      "ILLEGAL_ACTION": "Jugada no válida.",
+      "INVALID_MUTATORS": "Mutador desconocido."
     },
     "watch": "Ver",
     "watchByCode": "Ver por código",
@@ -201,7 +211,19 @@
     "stopWatching": "Dejar de mirar",
     "watchClosed": "La partida terminó.",
     "viewSide": "Ver el lado de {{name}}",
-    "waitingStart": "Esperando que empiece la partida…"
+    "waitingStart": "Esperando que empiece la partida…",
+    "roomRules": "Reglas de la sala",
+    "roomRulesHint": "Reglas extra de la sala que crees. Quien entre por el código juega con ellas; la partida rápida no usa mutadores.",
+    "rulesInRoom": "Reglas: {{rules}}",
+    "emotes": {
+      "menu": "Reacciones",
+      "hello": "¡Hola!",
+      "wellPlayed": "¡Bien jugado!",
+      "thanks": "¡Gracias!",
+      "hmm": "Hmm…",
+      "oops": "¡Ups!",
+      "muteOpponent": "Silenciar al oponente"
+    }
   },
   "replay": {
     "watch": "Ver repetición",

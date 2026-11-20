@@ -42,6 +42,7 @@ export type {
 export { allCardDefs, findCardDef, getCardDef } from './data/catalog';
 export { DeckListSchema } from './data/deck-schema';
 export { PREMADE_DECKS, premadeDecksFor } from './data/premade';
+export { findPuzzle, PUZZLES } from './data/puzzles';
 
 // Rules
 export { applyAction, type ActionErrorCode, type ActionResult } from './core/apply-action';
@@ -76,6 +77,31 @@ export {
 export { canPlay, canUseLeader } from './core/turn-flow';
 export { naturalSide } from './core/board';
 export { defOf, isRegularUnit, locate } from './core/zones';
+
+// Scenarios and puzzles
+export {
+  scenario,
+  ScenarioSpecSchema,
+  SideSpecSchema,
+  type ScenarioSpec,
+  type SideSpec,
+} from './core/scenario';
+export {
+  createPuzzleGame,
+  PUZZLE_LEVELS,
+  PUZZLE_OPPONENTS,
+  PUZZLE_PLAYER,
+  PUZZLE_SOLVER_MAX_NODES,
+  puzzleBotSeed,
+  puzzleOutcome,
+  PuzzleSchema,
+  solvePuzzle,
+  type Puzzle,
+  type PuzzleLevel,
+  type PuzzleOpponent,
+  type PuzzleOutcome,
+  type PuzzleSolution,
+} from './puzzles/puzzle';
 
 // Multiplayer: what each player can see
 export { projectEvents, projectFor } from './view/project';

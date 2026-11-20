@@ -102,7 +102,16 @@
       "LEADER_WRONG_FACTION": "The leader doesn't belong to this faction.",
       "INVALID_COUNT": "Invalid amount for {{card}}."
     },
-    "opponentInvalid": "The opponent's deck must be valid (at least 22 units, up to 10 specials)."
+    "opponentInvalid": "The opponent's deck must be valid (at least 22 units, up to 10 specials).",
+    "codeButton": "Deck code",
+    "codeTitle": "Deck code",
+    "codeCurrent": "Code of this deck",
+    "codeCopy": "Copy code",
+    "codeCopied": "Code copied!",
+    "codeCopyFailed": "Could not copy: select the code and copy it manually.",
+    "codePaste": "Paste the code of another deck",
+    "codeLoad": "Load",
+    "codeInvalid": "Invalid deck code."
   },
   "rotateHint": "Rotate your device for a better view",
   "server": {
@@ -185,7 +194,8 @@
       "ALREADY_IN_ROOM": "You're already in a room.",
       "SESSION_NOT_FOUND": "That room no longer exists.",
       "NOT_IN_ROOM": "You're not in a room.",
-      "ILLEGAL_ACTION": "Invalid move."
+      "ILLEGAL_ACTION": "Invalid move.",
+      "INVALID_MUTATORS": "Unknown mutator."
     },
     "watch": "Watch",
     "watchByCode": "Watch by code",
@@ -201,7 +211,19 @@
     "stopWatching": "Stop watching",
     "watchClosed": "The match has ended.",
     "viewSide": "View {{name}}'s side",
-    "waitingStart": "Waiting for the match to start…"
+    "waitingStart": "Waiting for the match to start…",
+    "roomRules": "Room rules",
+    "roomRulesHint": "Extra rules for the room you create. Whoever joins by code plays with them; quick match uses no mutators.",
+    "rulesInRoom": "Rules: {{rules}}",
+    "emotes": {
+      "menu": "Reactions",
+      "hello": "Hello!",
+      "wellPlayed": "Well played!",
+      "thanks": "Thanks!",
+      "hmm": "Hmm…",
+      "oops": "Oops!",
+      "muteOpponent": "Mute opponent"
+    }
   },
   "replay": {
     "watch": "Watch replay",

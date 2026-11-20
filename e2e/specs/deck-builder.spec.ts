@@ -38,6 +38,21 @@ test.describe('Deck builder', () => {
     await expect(page.getByRole('heading', { name: "Scoia'tael" })).toBeVisible();
   });
 
+  test('shares a deck by code and loads it back', async ({ page, deckBuilder }) => {
+    await deckBuilder.changeFaction("Scoia'tael");
+    await deckBuilder.addFirstCollectionCard();
+    const total = await deckBuilder.totalCardCount();
+    const code = await deckBuilder.readDeckCode();
+    expect(code).toMatch(new RegExp(`^SC-${total}-`));
+
+    await deckBuilder.changeFaction('Monstros');
+    await deckBuilder.loadDeckCode(code);
+    await expect(page.getByRole('dialog', { name: 'Código do baralho' })).toBeHidden();
+    await expect(deckBuilder.fileMessage).toHaveText('Baralho importado');
+    await expect(page.getByRole('heading', { name: "Scoia'tael" })).toBeVisible();
+    await expect(deckBuilder.totalCards).toHaveText(String(total));
+  });
+
   for (const invalid of INVALID_DECK_FILES) {
     test(`rejects a deck file that ${invalid.case}`, async ({ page, deckBuilder }) => {
       await deckBuilder.uploadDeck(jsonFile('deck.json', invalid.content));

@@ -102,7 +102,16 @@
       "LEADER_WRONG_FACTION": "O líder não é desta facção.",
       "INVALID_COUNT": "Quantidade inválida para {{card}}."
     },
-    "opponentInvalid": "O baralho do oponente precisa ser válido (mínimo de 22 unidades, até 10 especiais)."
+    "opponentInvalid": "O baralho do oponente precisa ser válido (mínimo de 22 unidades, até 10 especiais).",
+    "codeButton": "Código do baralho",
+    "codeTitle": "Código do baralho",
+    "codeCurrent": "Código deste baralho",
+    "codeCopy": "Copiar código",
+    "codeCopied": "Código copiado!",
+    "codeCopyFailed": "Não foi possível copiar: selecione o código e copie manualmente.",
+    "codePaste": "Colar código de outro baralho",
+    "codeLoad": "Carregar",
+    "codeInvalid": "Código de baralho inválido."
   },
   "rotateHint": "Gire o aparelho para jogar melhor",
   "server": {
@@ -185,7 +194,8 @@
       "ALREADY_IN_ROOM": "Você já está numa sala.",
       "SESSION_NOT_FOUND": "A sala não existe mais.",
       "NOT_IN_ROOM": "Você não está numa sala.",
-      "ILLEGAL_ACTION": "Jogada inválida."
+      "ILLEGAL_ACTION": "Jogada inválida.",
+      "INVALID_MUTATORS": "Mutador desconhecido."
     },
     "watch": "Assistir",
     "watchByCode": "Assistir pelo código",
@@ -201,7 +211,19 @@
     "stopWatching": "Parar de assistir",
     "watchClosed": "A partida foi encerrada.",
     "viewSide": "Ver do lado de {{name}}",
-    "waitingStart": "Aguardando a partida começar…"
+    "waitingStart": "Aguardando a partida começar…",
+    "roomRules": "Regras da sala",
+    "roomRulesHint": "Regras extras da sala que você criar. Quem entrar pelo código joga com elas; a partida rápida não usa mutadores.",
+    "rulesInRoom": "Regras: {{rules}}",
+    "emotes": {
+      "menu": "Reações",
+      "hello": "Olá!",
+      "wellPlayed": "Boa jogada!",
+      "thanks": "Obrigado!",
+      "hmm": "Hmm…",
+      "oops": "Ops!",
+      "muteOpponent": "Silenciar oponente"
+    }
   },
   "replay": {
     "watch": "Assistir replay",

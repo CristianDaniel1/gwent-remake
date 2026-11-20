@@ -1,4 +1,5 @@
 import { deckStats, leadersOf } from '@gwent/engine';
+import { encodeDeckCode } from '@gwent/shared';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -60,6 +61,39 @@ describe('DeckBuilderPage', () => {
     await userEvent.upload(screen.getByLabelText('Enviar Baralho'), file);
     expect(await screen.findByRole('heading', { name: 'Monstros' })).toBeInTheDocument();
     expect(currentDeck()).toEqual(deck);
+  });
+
+  it('shows the code of the current deck', async () => {
+    renderWithProviders(<DeckBuilderPage />);
+    await userEvent.click(screen.getByRole('button', { name: 'Código do baralho' }));
+    expect(screen.getByLabelText('Código deste baralho')).toHaveValue(
+      encodeDeckCode(currentDeck()),
+    );
+  });
+
+  it('loads a deck from a pasted code', async () => {
+    const deck = { faction: 'monsters' as const, leader: 93, cards: [[98, 1] as const] };
+    renderWithProviders(<DeckBuilderPage />);
+    await userEvent.click(screen.getByRole('button', { name: 'Código do baralho' }));
+    await userEvent.type(
+      screen.getByLabelText('Colar código de outro baralho'),
+      encodeDeckCode(deck),
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Carregar' }));
+    expect(await screen.findByRole('heading', { name: 'Monstros' })).toBeInTheDocument();
+    expect(currentDeck()).toEqual(deck);
+    expect(screen.getByRole('status')).toHaveTextContent('Baralho importado');
+  });
+
+  it('rejects an invalid deck code and keeps the deck', async () => {
+    renderWithProviders(<DeckBuilderPage />);
+    const before = currentDeck();
+    await userEvent.click(screen.getByRole('button', { name: 'Código do baralho' }));
+    await userEvent.type(screen.getByLabelText('Colar código de outro baralho'), 'NR-1-oops');
+    await userEvent.click(screen.getByRole('button', { name: 'Carregar' }));
+    const dialog = screen.getByRole('dialog', { name: 'Código do baralho' });
+    expect(within(dialog).getByRole('status')).toHaveTextContent('Código de baralho inválido.');
+    expect(currentDeck()).toEqual(before);
   });
 
   it('switches faction with the faction carousel', async () => {

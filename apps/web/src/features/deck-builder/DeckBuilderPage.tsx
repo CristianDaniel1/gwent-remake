@@ -1,4 +1,4 @@
-import { validateDeck } from '@gwent/engine';
+import { validateDeck, type DeckList } from '@gwent/engine';
 import { Server } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import { useEffect, useState } from 'react';
@@ -45,6 +45,11 @@ export const DeckBuilderPage = () => {
     setMessage(translate('deckBuilder.imported'));
   };
 
+  const loadDeckCode = (loaded: DeckList) => {
+    importDeck(loaded);
+    setMessage(translate('deckBuilder.imported'));
+  };
+
   const importOpponentDeck = (text: string) => {
     const custom = readDeck(text);
     if (!custom) return;
@@ -66,7 +71,12 @@ export const DeckBuilderPage = () => {
         </button>
 
         <div className="col-span-3">
-          <FactionHeader deck={deck} onFaction={setFaction} onImport={importOwnDeck} />
+          <FactionHeader
+            deck={deck}
+            onFaction={setFaction}
+            onImport={importOwnDeck}
+            onLoadCode={loadDeckCode}
+          />
           {message && (
             <p role="status" className="mt-[0.4cqw] text-center text-[1cqw] text-amber-300">
               {message}

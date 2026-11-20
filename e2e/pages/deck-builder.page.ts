@@ -41,6 +41,32 @@ export class DeckBuilderPage {
   }
 
   /**
+   * Reads the code of the current deck in the deck code dialog, then closes it.
+   *
+   * @returns The deck code.
+   */
+  async readDeckCode(): Promise<string> {
+    await this.page.getByRole('button', { name: 'Código do baralho' }).click();
+    const dialog = this.page.getByRole('dialog', { name: 'Código do baralho' });
+    const code = await dialog.getByLabel('Código deste baralho').inputValue();
+    await dialog.getByRole('button', { name: 'Fechar' }).click();
+    await expect(dialog).toBeHidden();
+    return code;
+  }
+
+  /**
+   * Loads a deck by pasting its code in the deck code dialog.
+   *
+   * @param code - Deck code to paste.
+   */
+  async loadDeckCode(code: string) {
+    await this.page.getByRole('button', { name: 'Código do baralho' }).click();
+    const dialog = this.page.getByRole('dialog', { name: 'Código do baralho' });
+    await dialog.getByLabel('Colar código de outro baralho').fill(code);
+    await dialog.getByRole('button', { name: 'Carregar' }).click();
+  }
+
+  /**
    * Chooses the bot difficulty and the mutators in the match options dialog.
    *
    * @param difficulty - Difficulty name as shown on screen.
