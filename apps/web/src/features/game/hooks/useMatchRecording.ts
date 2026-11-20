@@ -1,13 +1,13 @@
 import { useEffect } from 'react';
 import { useProfile, useRecordMatch, useServerStatus } from '@/features/server';
 import type { BoardMatch } from '../interfaces/match';
-import type { LocalMatch } from '../interfaces/match';
+import type { MatchSetup } from '../interfaces/setup';
 import type { RecordingStatus } from '../interfaces/recording';
 
-const recorded = new WeakSet<LocalMatch['setup']>();
+const recorded = new WeakSet<MatchSetup>();
 
 /**
- * Sends a finished match against the computer to the server history.
+ * Sends a finished match against the computer to the server history (puzzles are not recorded).
  *
  * @param match - Match on the board.
  * @returns The sending status.
@@ -17,23 +17,24 @@ export const useMatchRecording = (match: BoardMatch | null): RecordingStatus => 
   const profile = useProfile();
   const record = useRecordMatch();
   const local = match?.mode === 'local' ? match : null;
-  const finished = local?.state.phase === 'gameOver';
+  const setup = local?.origin.kind === 'setup' ? local.origin.setup : null;
+  const finished = !!setup && local?.state.phase === 'gameOver';
 
   useEffect(() => {
-    if (!local || !finished || !online || !profile || recorded.has(local.setup)) return;
-    recorded.add(local.setup);
+    if (!local || !setup || !finished || !online || !profile || recorded.has(setup)) return;
+    recorded.add(setup);
     record.mutate({
-      seed: local.setup.seed,
-      decks: local.setup.decks,
-      mutators: [...(local.setup.mutators ?? [])],
+      seed: setup.seed,
+      decks: setup.decks,
+      mutators: [...(setup.mutators ?? [])],
       actions: local.actions,
     });
-  }, [local, finished, online, profile, record]);
+  }, [local, setup, finished, online, profile, record]);
 
   if (!finished) return 'idle';
   if (!online) return 'offline';
   if (!profile) return 'noProfile';
   if (record.isPending) return 'saving';
   if (record.isError) return 'error';
-  return record.isSuccess || (local && recorded.has(local.setup)) ? 'saved' : 'saving';
+  return record.isSuccess || (setup && recorded.has(setup)) ? 'saved' : 'saving';
 };

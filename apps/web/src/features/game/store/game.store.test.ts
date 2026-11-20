@@ -1,5 +1,6 @@
 import {
   createGame,
+  findPuzzle,
   PREMADE_DECKS,
   projectFor,
   type CardInstanceId,
@@ -132,5 +133,20 @@ describe('presenting the opponent move', () => {
     expect(store().dispatch(endRedraw)).toBe(false);
     vi.advanceTimersByTime(SPOTLIGHT_MS);
     expect(store().dispatch(endRedraw)).toBe(true);
+  });
+});
+
+describe('game store puzzles', () => {
+  it('starts a puzzle from its position against its bot', () => {
+    const puzzle = findPuzzle('graveyard-spy');
+    if (!puzzle) throw new Error('missing puzzle');
+    useGameStore.getState().startPuzzle(puzzle);
+    const match = useGameStore.getState().match;
+    if (match?.mode !== 'local') throw new Error('no local match');
+    expect(match.origin).toEqual({ kind: 'puzzle', puzzleId: 'graveyard-spy' });
+    expect(match.difficulty).toBe('normal');
+    expect(match.state.phase).toBe('playing');
+    expect(match.state.players.p2.passed).toBe(true);
+    expect(match.state.players.p1.hand).toHaveLength(1);
   });
 });

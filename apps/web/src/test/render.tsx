@@ -1,4 +1,4 @@
-import { render, type RenderOptions } from '@testing-library/react';
+import { render, renderHook, type RenderOptions } from '@testing-library/react';
 import type { ReactElement, ReactNode } from 'react';
 import { MemoryRouter, Route, Routes, type InitialEntry } from 'react-router';
 import { Providers } from '@/app/providers';
@@ -27,4 +27,19 @@ export const renderWithProviders = (
     </MemoryRouter>
   );
   return render(ui, { wrapper: Wrapper, ...options });
+};
+
+/**
+ * Renders a hook inside the same providers as the app.
+ *
+ * @param hook - Hook call to render.
+ * @returns The renderHook result.
+ */
+export const renderHookWithProviders = <T,>(hook: () => T) => {
+  const queryClient = createQueryClient();
+  return renderHook(hook, {
+    wrapper: ({ children }: { children: ReactNode }) => (
+      <Providers queryClient={queryClient}>{children}</Providers>
+    ),
+  });
 };

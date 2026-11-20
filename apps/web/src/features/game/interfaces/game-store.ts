@@ -1,8 +1,16 @@
-import type { CardInstanceId, GameEvent, GameAction, GameState, PlayerId } from '@gwent/engine';
+import type {
+  CardInstanceId,
+  GameEvent,
+  GameAction,
+  GameState,
+  PlayerId,
+  Puzzle,
+  TutorialLesson,
+} from '@gwent/engine';
 import type { GameUpdate } from '@gwent/shared';
 import type { MatchSetup } from './setup';
 import type { Notice } from './notices';
-import type { Match, OnlineMatch } from './match';
+import type { ActionFilter, Match, OnlineMatch } from './match';
 import type { Flight, MoveAnimations } from './animations';
 
 export interface Spotlight {
@@ -21,6 +29,8 @@ export interface GameStore {
   flights: { cards: Flight[]; state: GameState } | null;
   animations: (MoveAnimations & { seq: number }) | null;
   settling: boolean;
+  /** Limits the human's actions in a local match (the tutorial allows one move per step). */
+  actionFilter: ActionFilter | null;
 
   /**
    * Starts a match against the computer.
@@ -28,6 +38,24 @@ export interface GameStore {
    * @param setup - Seed, decks, difficulty and rules.
    */
   startMatch(setup: MatchSetup): void;
+  /**
+   * Starts a puzzle against its bot.
+   *
+   * @param puzzle - Puzzle to play.
+   */
+  startPuzzle(puzzle: Puzzle): void;
+  /**
+   * Starts a tutorial lesson.
+   *
+   * @param lesson - Lesson to play.
+   */
+  startLesson(lesson: TutorialLesson): void;
+  /**
+   * Limits the actions the human may make, or lifts the limit.
+   *
+   * @param filter - Allowed actions, or null to allow every legal action.
+   */
+  setActionFilter(filter: ActionFilter | null): void;
   /**
    * Applies a state update received from the server.
    *

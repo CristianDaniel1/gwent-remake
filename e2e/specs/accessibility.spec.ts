@@ -35,6 +35,34 @@ const SCREENS: Screen[] = [
     },
   },
   {
+    name: 'puzzle list',
+    open: async (page) => {
+      await page.goto('/puzzles');
+      await expect(page.getByRole('heading', { name: 'Quebra-cabeças' })).toBeVisible();
+    },
+  },
+  {
+    name: 'puzzle',
+    open: async (page) => {
+      await page.goto('/puzzles/scorch-order');
+      await expect(page.getByRole('region', { name: 'Objetivo do quebra-cabeça' })).toBeVisible();
+    },
+  },
+  {
+    name: 'tutorial lesson',
+    open: async (page) => {
+      await page.goto('/tutorial/basics');
+      await expect(page.getByRole('region', { name: 'Instruções do tutorial' })).toBeVisible();
+    },
+  },
+  {
+    name: 'daily challenge',
+    open: async (page) => {
+      await page.goto('/daily');
+      await expect(page.getByRole('button', { name: 'Jogar o desafio' })).toBeVisible();
+    },
+  },
+  {
     name: 'exit confirmation',
     open: async (page) => {
       const match = new MatchPage(page);

@@ -7,9 +7,18 @@ export interface MatchBase {
   opponent: PlayerId;
 }
 
+/** How a match against the computer was created: a regular match, a puzzle or a lesson. */
+export type MatchOrigin =
+  | { kind: 'setup'; setup: MatchSetup }
+  | { kind: 'puzzle'; puzzleId: string }
+  | { kind: 'lesson'; lessonId: string };
+
+/** Decides which of the human's legal actions the board offers. */
+export type ActionFilter = (action: GameAction, state: GameState) => boolean;
+
 export interface LocalMatch extends MatchBase {
   mode: 'local';
-  setup: MatchSetup;
+  origin: MatchOrigin;
   botRandom: RandomSource;
   difficulty: AiDifficulty;
   actions: GameAction[];

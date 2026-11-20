@@ -1,6 +1,10 @@
 import {
   applyAction,
   createGame,
+  createLessonGame,
+  createPuzzleGame,
+  puzzleBotSeed,
+  type AiDifficulty,
   deriveSeed,
   opponentOf,
   randomFrom,
@@ -22,7 +26,7 @@ import { TAKEOFF_MS } from '../constants/timings';
 import { ABILITY_ANIMATION_MS } from '../constants/timings';
 import { BURN_MS } from '../constants/timings';
 import { SPOTLIGHT_MS } from '../constants/timings';
-import type { OnlineMatch } from '../interfaces/match';
+import type { MatchOrigin, OnlineMatch } from '../interfaces/match';
 import { createDelay, createHold, createSequencer } from './schedulers';
 import { type Step } from '../interfaces/schedulers';
 import type { GameStore } from '../interfaces/game-store';
@@ -132,8 +136,31 @@ export const useGameStore = create<GameStore>()(
         });
       };
 
+      const startPosition = (
+        origin: MatchOrigin,
+        state: GameState,
+        difficulty: AiDifficulty,
+        botSeed: number,
+      ) => {
+        stopPresenting();
+        set({
+          match: {
+            mode: 'local',
+            origin,
+            state,
+            human: 'p1',
+            opponent: 'p2',
+            botRandom: randomFrom({ state: botSeed }),
+            difficulty,
+            actions: [],
+          },
+          ...empty(),
+        });
+      };
+
       return {
         match: null,
+        actionFilter: null,
         ...empty(),
 
         startMatch: (setup) => {
@@ -142,7 +169,7 @@ export const useGameStore = create<GameStore>()(
           set({
             match: {
               mode: 'local',
-              setup,
+              origin: { kind: 'setup', setup },
               state,
               human: 'p1',
               opponent: 'p2',
@@ -154,6 +181,24 @@ export const useGameStore = create<GameStore>()(
           });
           absorb(events, 'p1');
         },
+
+        startPuzzle: (puzzle) =>
+          startPosition(
+            { kind: 'puzzle', puzzleId: puzzle.id },
+            createPuzzleGame(puzzle),
+            puzzle.opponent,
+            puzzleBotSeed(puzzle),
+          ),
+
+        startLesson: (lesson) =>
+          startPosition(
+            { kind: 'lesson', lessonId: lesson.id },
+            createLessonGame(lesson),
+            'normal',
+            deriveSeed(lesson.scenario.seed ?? 1, 'bot'),
+          ),
+
+        setActionFilter: (actionFilter) => set({ actionFilter }),
 
         receiveOnline: (update, connection) => {
           const current = get().match;
@@ -186,6 +231,10 @@ export const useGameStore = create<GameStore>()(
             void sendOnline(match, action);
             return true;
           }
+          const { actionFilter } = get();
+          if (action.player === match.human && actionFilter && !actionFilter(action, match.state)) {
+            return false;
+          }
           const result = applyAction(match.state, action);
           if (!result.ok) {
             console.warn('Action rejected by the engine', result.error);
@@ -200,7 +249,7 @@ export const useGameStore = create<GameStore>()(
         closeReveal: () => set({ revealed: null }),
         leave: () => {
           stopPresenting();
-          set({ match: null, ...empty() });
+          set({ match: null, actionFilter: null, ...empty() });
         },
       };
     },

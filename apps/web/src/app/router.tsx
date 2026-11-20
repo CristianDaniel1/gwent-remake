@@ -37,6 +37,30 @@ export const router = createBrowserRouter([
         lazy: async () => ({ Component: (await import('@/features/replay')).ReplayPage }),
       },
       {
+        path: 'daily',
+        lazy: async () => ({ Component: (await import('@/features/daily')).DailyPage }),
+      },
+      {
+        path: 'daily/play',
+        lazy: async () => ({ Component: (await import('@/features/daily')).DailyGamePage }),
+      },
+      {
+        path: 'tutorial',
+        lazy: async () => ({ Component: (await import('@/features/tutorial')).TutorialPage }),
+      },
+      {
+        path: 'tutorial/:id',
+        lazy: async () => ({ Component: (await import('@/features/tutorial')).LessonPage }),
+      },
+      {
+        path: 'puzzles',
+        lazy: async () => ({ Component: (await import('@/features/puzzles')).PuzzlesPage }),
+      },
+      {
+        path: 'puzzles/:id',
+        lazy: async () => ({ Component: (await import('@/features/puzzles')).PuzzleGamePage }),
+      },
+      {
         path: 'game',
         lazy: async () => ({ Component: (await import('@/features/game')).GamePage }),
       },

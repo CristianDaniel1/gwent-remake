@@ -1,4 +1,5 @@
 import {
+  DailyLeaderboardSchema,
   DeckRecordSchema,
   MatchDetailSchema,
   MatchSummarySchema,
@@ -6,6 +7,7 @@ import {
   type CreateMatch,
   type SaveDeck,
 } from '@gwent/shared';
+import type { GameAction } from '@gwent/engine';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 import { apiRequest, ApiRequestError } from '@/shared/api/http';
@@ -163,3 +165,52 @@ export const useMatchDetail = (id: string | null) =>
     staleTime: Infinity,
     queryFn: ({ signal }) => apiRequest(`/matches/${id}`, { schema: MatchDetailSchema, signal }),
   });
+
+const dailyLeaderboardPath = (date: string, profileId: string | undefined) =>
+  profileId ? `/daily/${date}/leaderboard?profileId=${profileId}` : `/daily/${date}/leaderboard`;
+
+/**
+ * Fetches the daily challenge ranking of a day.
+ *
+ * @param date - Challenge day (YYYY-MM-DD).
+ * @returns The ranking query (disabled while the server is offline).
+ */
+export const useDailyLeaderboard = (date: string) => {
+  const profile = useProfile();
+  const { online } = useServerStatus();
+  return useQuery({
+    queryKey: SERVER_QUERY_KEYS.daily(date, profile?.id ?? 'none'),
+    enabled: online,
+    queryFn: ({ signal }) =>
+      apiRequest(dailyLeaderboardPath(date, profile?.id), {
+        schema: DailyLeaderboardSchema,
+        signal,
+      }),
+  });
+};
+
+/**
+ * Sends a won daily challenge to the ranking.
+ *
+ * @param date - Challenge day (YYYY-MM-DD).
+ * @returns The submit mutation; it fails when there is no profile.
+ */
+export const useSubmitDaily = (date: string) => {
+  const client = useQueryClient();
+  const profile = useProfile();
+  return useMutation({
+    mutationFn: (actions: GameAction[]) => {
+      if (!profile) throw new Error('A server profile is needed for the daily ranking');
+      return forgettingMissingProfile(
+        apiRequest(`/daily/${date}/entries`, {
+          method: 'POST',
+          body: { profileId: profile.id, actions },
+          schema: DailyLeaderboardSchema,
+        }),
+      );
+    },
+    onSuccess: (board) => {
+      if (profile) client.setQueryData(SERVER_QUERY_KEYS.daily(date, profile.id), board);
+    },
+  });
+};

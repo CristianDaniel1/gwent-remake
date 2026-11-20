@@ -45,3 +45,6 @@ export const SERVER_TAG = '@server';
 
 /** Tag of the tests that play whole matches (minutes each). */
 export const SLOW_TAG = '@slow';
+
+/** Moment the daily challenge tests run at, so the challenge of the day is always the same. */
+export const DAILY_TEST_NOW = new Date('2026-11-19T12:00:00Z');

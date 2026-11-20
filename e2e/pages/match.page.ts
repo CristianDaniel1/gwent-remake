@@ -83,6 +83,11 @@ export class MatchPage {
   /** Plays the first card of the hand, on the first valid target when it needs one. */
   async playFirstCard() {
     await this.handCards.first().click({ timeout: STEP_TIMEOUT_MS });
+    await this.confirmSelection();
+  }
+
+  /** Plays the selected card: with the Play button or on its first valid target. */
+  private async confirmSelection() {
     try {
       await this.selectionActions.waitFor({ timeout: STEP_TIMEOUT_MS });
     } catch (error) {
@@ -97,6 +102,20 @@ export class MatchPage {
       return;
     }
     await this.page.keyboard.press('Escape');
+  }
+
+  /**
+   * Plays a card of the hand by its name, on the first valid target when it needs one.
+   *
+   * @param name - Start of the card's accessible name.
+   */
+  async playCard(name: string) {
+    await expect(this.page.getByRole('dialog')).toHaveCount(0);
+    await expect(this.turnNotice).toHaveCount(0, { timeout: TURN_TIMEOUT_MS });
+    await this.hand
+      .getByRole('button', { name: new RegExp(`^${name}`) })
+      .click({ timeout: STEP_TIMEOUT_MS });
+    await this.confirmSelection();
   }
 
   /** Leaves the match through the exit button and confirms. */
@@ -255,6 +274,6 @@ export class MatchPage {
    * @returns The bubble locator.
    */
   emoteBubble(name: string, emote: string): Locator {
-    return this.page.getByRole('status').filter({ hasText: `${name}: ${emote}` });
+    return this.page.getByTestId(/^emote-/).filter({ hasText: `${name}: ${emote}` });
   }
 }

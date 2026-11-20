@@ -32,6 +32,7 @@ interface BoardProps {
   onPlayAgain: () => void;
   onExit: () => void;
   playAgainLabel?: string;
+  menuLabel?: string;
   endNote?: string | null;
   onWatchReplay?: (() => void) | undefined;
   overlay?: ReactNode;
@@ -42,6 +43,7 @@ export const Board = ({
   onPlayAgain,
   onExit,
   playAgainLabel,
+  menuLabel,
   endNote,
   onWatchReplay,
   overlay,
@@ -145,6 +147,7 @@ export const Board = ({
           opponentName={opponentName}
           note={endNote ?? null}
           playAgainLabel={playAgainLabel ?? translate('match.end.playAgain')}
+          menuLabel={menuLabel ?? translate('match.end.menu')}
           onPlayAgain={onPlayAgain}
           onMenu={onExit}
           onWatchReplay={onWatchReplay}

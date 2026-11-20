@@ -4,4 +4,5 @@ export const SERVER_QUERY_KEYS = {
   decks: (profileId: string) => ['server', 'decks', profileId] as const,
   matches: (profileId: string) => ['server', 'matches', profileId] as const,
   match: (id: string) => ['server', 'match', id] as const,
+  daily: (date: string, profileId: string) => ['server', 'daily', date, profileId] as const,
 };

@@ -31,7 +31,7 @@ describe('EmoteBubble', () => {
     vi.useFakeTimers();
     useOnlineStore.setState({ emotes: { p1: null, p2: { emote: 'wellPlayed', seq: 1 } } });
     renderWithProviders(<EmoteBubble player="p2" position="top" name="Ciri" />);
-    expect(screen.getByRole('status')).toHaveTextContent('Ciri: Boa jogada!');
+    expect(screen.getByTestId('emote-top')).toHaveTextContent('Ciri: Boa jogada!');
 
     act(() => vi.advanceTimersByTime(EMOTE_DISPLAY_MS));
     expect(useOnlineStore.getState().emotes.p2).toBeNull();
@@ -39,7 +39,7 @@ describe('EmoteBubble', () => {
 
   it('shows nothing for a player who has not reacted', () => {
     renderWithProviders(<EmoteBubble player="p1" position="bottom" name="Geralt" />);
-    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+    expect(screen.getByTestId('emote-bottom')).toBeEmptyDOMElement();
   });
 });
 

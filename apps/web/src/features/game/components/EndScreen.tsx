@@ -16,6 +16,7 @@ interface EndScreenProps {
   opponentName: string;
   note: string | null;
   playAgainLabel: string;
+  menuLabel: string;
   onPlayAgain: () => void;
   onMenu: () => void;
   onWatchReplay?: (() => void) | undefined;
@@ -26,6 +27,7 @@ export const EndScreen = ({
   opponentName,
   note,
   playAgainLabel,
+  menuLabel,
   onPlayAgain,
   onMenu,
   onWatchReplay,
@@ -74,7 +76,7 @@ export const EndScreen = ({
       <div className="flex gap-[1cqw]">
         <Button onClick={onPlayAgain}>{playAgainLabel}</Button>
         {onWatchReplay && <Button onClick={onWatchReplay}>{translate('replay.watch')}</Button>}
-        <Button onClick={onMenu}>{translate('match.end.menu')}</Button>
+        <Button onClick={onMenu}>{menuLabel}</Button>
       </div>
     </m.div>
   );

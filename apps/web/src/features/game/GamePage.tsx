@@ -46,6 +46,7 @@ export const GamePage = () => {
   }, [params, start, leave, resetUi]);
 
   if (!match) return null;
+  const setup = match.mode === 'local' && match.origin.kind === 'setup' ? match.origin.setup : null;
 
   return (
     <Board
@@ -53,8 +54,8 @@ export const GamePage = () => {
       onPlayAgain={() => start(randomSeed())}
       onExit={() => void navigate('/')}
       onWatchReplay={
-        match.mode === 'local'
-          ? () => void navigate('/replay/local', { state: toReplayFile(match) })
+        setup && match.mode === 'local'
+          ? () => void navigate('/replay/local', { state: toReplayFile(setup, match) })
           : undefined
       }
     />

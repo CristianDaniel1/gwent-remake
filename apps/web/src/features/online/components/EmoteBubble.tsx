@@ -25,7 +25,8 @@ export const EmoteBubble = ({ player, position, name }: EmoteBubbleProps) => {
 
   return (
     <div
-      role="status"
+      aria-live="polite"
+      data-testid={`emote-${position}`}
       style={EMOTE_BUBBLE_POSITIONS[position]}
       className="pointer-events-none absolute z-40"
     >
