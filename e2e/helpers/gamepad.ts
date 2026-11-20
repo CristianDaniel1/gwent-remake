@@ -54,25 +54,29 @@ export const connectGamepad = async (page: Page) => {
 };
 
 /**
- * Presses and releases a button of the fake controller, giving the app frames to read each state.
+ * Presses a button of the fake controller for one frame and releases it, in one step inside the
+ * page: holding it across several round trips could pass the repeat delay on a busy machine and
+ * count as two presses.
  *
  * @param page - Page with the app.
  * @param button - Button to press.
  */
 export const pressGamepadButton = async (page: Page, button: GamepadButton) => {
-  const setPressed = (pressed: boolean) =>
-    page.evaluate(
-      ({ index, value }) => {
+  await page.evaluate(
+    (index) =>
+      new Promise<void>((resolve) => {
         const { fakeGamepad } = window as unknown as {
           fakeGamepad: { buttons: { pressed: boolean }[] };
         };
         const target = fakeGamepad.buttons[index];
-        if (target) target.pressed = value;
-      },
-      { index: GAMEPAD_BUTTONS[button], value: pressed },
-    );
-  await setPressed(true);
-  await waitForFrames(page);
-  await setPressed(false);
-  await waitForFrames(page);
+        if (!target) return resolve();
+        target.pressed = true;
+        requestAnimationFrame(() => {
+          target.pressed = false;
+          resolve();
+        });
+      }),
+    GAMEPAD_BUTTONS[button],
+  );
+  await waitForFrames(page, 2);
 };
