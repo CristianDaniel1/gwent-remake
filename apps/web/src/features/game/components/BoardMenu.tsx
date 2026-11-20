@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { SettingsModal } from '@/features/settings';
 import { sfx } from '@/shared/audio/audio-manager';
 import { assets } from '@/shared/lib/assets';
+import { cn } from '@/shared/lib/cn';
 import { box } from '../lib/layout';
 import { LAYOUT } from '../data/layout';
 import type { BoardMatch } from '../interfaces/match';
@@ -41,7 +42,7 @@ export const BoardMenu = ({ mode, onExit }: BoardMenuProps) => {
         title={exitLabel}
         onClick={requestExit}
         style={{ ...box(LAYOUT.exit), backgroundImage: `url(${assets.svg('exit')})` }}
-        className="z-30 cursor-pointer bg-contain bg-no-repeat opacity-55 hover:opacity-100"
+        className="touch-target z-30 cursor-pointer bg-contain bg-no-repeat opacity-55 hover:opacity-100"
       />
       <button
         type="button"
@@ -49,7 +50,7 @@ export const BoardMenu = ({ mode, onExit }: BoardMenuProps) => {
         title={translate('settings.open')}
         onClick={() => setSettingsOpen(true)}
         style={box(LAYOUT.settings)}
-        className={MENU_ICON_BUTTON}
+        className={cn(MENU_ICON_BUTTON, 'touch-target')}
       >
         <Settings aria-hidden className="size-full" />
       </button>
@@ -59,7 +60,7 @@ export const BoardMenu = ({ mode, onExit }: BoardMenuProps) => {
         title={translate('match.shortcuts')}
         onClick={() => setHelpOpen(true)}
         style={box(LAYOUT.help)}
-        className={MENU_ICON_BUTTON}
+        className={cn(MENU_ICON_BUTTON, 'pointer-coarse:hidden')}
       >
         <Keyboard aria-hidden className="size-full" />
       </button>
