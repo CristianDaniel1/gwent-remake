@@ -6,20 +6,20 @@ cada parte do monorepo, decisões em aberto e como testar. Ao começar uma, siga
 
 Esforço: **P** (até 1 dia), **M** (alguns dias), **G** (uma semana ou mais).
 
-| #   | Feature                                                                           | Esforço | Depende de   |
-| --- | --------------------------------------------------------------------------------- | ------- | ------------ |
-| 1   | [Contas de usuário e partida ranqueada](#1-contas-de-usuário-e-partida-ranqueada) | G       | —            |
-| 2   | [Mutadores no online](#2-mutadores-no-online)                                     | P       | —            |
-| 3   | [Estatísticas e conquistas](#3-estatísticas-e-conquistas)                         | M       | 1 (opcional) |
-| 4   | [Quebra-cabeças](#4-quebra-cabeças)                                               | M       | —            |
-| 5   | [Desafio diário](#5-desafio-diário)                                               | P       | 4 (opcional) |
-| 6   | [Bot mais forte (ISMCTS)](#6-bot-mais-forte-ismcts)                               | M       | —            |
-| 7   | [Campanha (taverna)](#7-campanha-taverna)                                         | G       | 3            |
-| 8   | [Código de baralho](#8-código-de-baralho)                                         | P       | —            |
-| 9   | [Emotes no multiplayer](#9-emotes-no-multiplayer)                                 | P       | —            |
-| 10  | [Torneio entre amigos](#10-torneio-entre-amigos)                                  | G       | 1            |
-| 11  | [Tutorial interativo](#11-tutorial-interativo)                                    | M       | 4            |
-| 12  | [Celular e PWA](#12-celular-e-pwa)                                                | M       | —            |
+| #   | Feature                                                                           | Esforço | Depende de   | Status   |
+| --- | --------------------------------------------------------------------------------- | ------- | ------------ | -------- |
+| 1   | [Contas de usuário e partida ranqueada](#1-contas-de-usuário-e-partida-ranqueada) | G       | —            |          |
+| 2   | [Mutadores no online](#2-mutadores-no-online)                                     | P       | —            | ✅ Feito |
+| 3   | [Estatísticas e conquistas](#3-estatísticas-e-conquistas)                         | M       | 1 (opcional) |          |
+| 4   | [Quebra-cabeças](#4-quebra-cabeças)                                               | M       | —            |          |
+| 5   | [Desafio diário](#5-desafio-diário)                                               | P       | 4 (opcional) |          |
+| 6   | [Bot mais forte (ISMCTS)](#6-bot-mais-forte-ismcts)                               | M       | —            |          |
+| 7   | [Campanha (taverna)](#7-campanha-taverna)                                         | G       | 3            |          |
+| 8   | [Código de baralho](#8-código-de-baralho)                                         | P       | —            | ✅ Feito |
+| 9   | [Emotes no multiplayer](#9-emotes-no-multiplayer)                                 | P       | —            | ✅ Feito |
+| 10  | [Torneio entre amigos](#10-torneio-entre-amigos)                                  | G       | 1            |          |
+| 11  | [Tutorial interativo](#11-tutorial-interativo)                                    | M       | 4            |          |
+| 12  | [Celular e PWA](#12-celular-e-pwa)                                                | M       | —            |          |
 
 ---
 
@@ -105,6 +105,10 @@ mesma conta.
 
 ## 2. Mutadores no online
 
+> ✅ **Feito.** `room:create` aceita `mutators` (validados no servidor, erro `INVALID_MUTATORS`);
+> `RoomView` e `LiveRoom` mostram as regras; a fila rápida não usa mutadores; a revanche mantém as
+> regras e o histórico grava os mutadores. No lobby: **Regras da sala**.
+
 **Objetivo:** salas com mutadores. Hoje eles só existem contra o computador.
 
 - `EnterRoomSchema` ganha `mutators` (só quem cria a sala escolhe); a `RoomView` mostra os mutadores
@@ -168,6 +172,10 @@ desbloqueando cartas como no Witcher 3.
 
 ## 8. Código de baralho
 
+> ✅ **Feito.** `encodeDeckCode`/`decodeDeckCode` no `@gwent/shared` (formato
+> `PREFIXO-TOTAL-base64url`, com byte de versão e total de cartas como conferência). No montador:
+> **Código do baralho** (copiar e colar).
+
 **Objetivo:** compartilhar um baralho como um código curto (ex.: `NR-24-...`).
 
 - Codificar `DeckList` em bytes (facção, líder, pares id/quantidade) + base64url; decodificar com
@@ -175,6 +183,10 @@ desbloqueando cartas como no Witcher 3.
 - Botões "Copiar código" e "Colar código" no montador.
 
 ## 9. Emotes no multiplayer
+
+> ✅ **Feito.** Lista fixa `EMOTE_IDS` no `shared`, evento `room:emote` com ack, intervalo mínimo
+> por jogador (`emoteCooldownMs`, 2 s) além do rate limit geral; jogadores e espectadores veem o
+> balão; **Silenciar oponente** no menu de reações.
 
 **Objetivo:** reações rápidas ("Boa jogada!", "Hmm…", "Obrigado") sem chat livre.
 

@@ -34,11 +34,12 @@ Além do jogo original, o projeto tem:
 
 - **Contra o computador:** três níveis de dificuldade (Fácil, Normal e Difícil, que simula as
   jogadas antes de decidir) e **mutadores**, regras extras como Mãos cheias e Clima persistente.
-- **Multiplayer online:** salas por código, partida rápida, reconexão ao recarregar a página e
-  **espectadores**. O servidor é a autoridade: valida cada jogada e só envia a cada jogador o que
+- **Multiplayer online:** salas por código (com mutadores), partida rápida, reações rápidas,
+  reconexão ao recarregar a página e **espectadores**. O servidor é a autoridade: valida cada jogada e só envia a cada jogador o que
   ele pode ver.
 - **Replays:** linha do tempo com as rodadas, velocidade, troca de lado, a sugestão do bot para cada
   jogada e exportação para arquivo.
+- **Código de baralho:** compartilhe um baralho como um texto curto (`NR-24-…`).
 - **Histórico** de partidas no servidor, que reproduz cada partida para conferir o resultado.
 - **Teclado, controle de videogame e acessibilidade** (leitores de tela e navegação sem mouse).
 - **Três idiomas:** português, inglês e espanhol.
@@ -98,6 +99,8 @@ local), apague o `apps/server/.env` e rode `pnpm db:setup` de novo.
   **segure P** (1 s) para passar, L usa o líder, **H** mostra todos os atalhos.
 - **Controle** (Xbox, PlayStation etc.): direcional move, A confirma, B cancela, **segure X** para
   passar, Y mostra detalhes, LT/RT usam o líder. Nos menus, o direcional move o foco e A clica.
+- **Código do baralho** (no montador) mostra o código do baralho atual para copiar e carrega um
+  baralho colando o código de outra pessoa.
 - `/game?seed=123` repete a mesma partida (útil para reproduzir bugs).
 - **Configurações** (menu ou engrenagem): idioma (pt-BR, en, es), notificações, sons e música.
 
@@ -106,7 +109,10 @@ local), apague o `apps/server/.env` e rode `pnpm db:setup` de novo.
 - **Baralhos no servidor** (no montador) cria um perfil e salva/carrega baralhos; as partidas
   terminadas vão para o **Histórico** (o servidor reproduz cada uma para conferir o resultado).
 - **Jogar online:** sala com código de 5 letras, entrar pelo código ou partida rápida. Para testar
-  sozinho, abra duas abas. Cada jogador só recebe o que pode ver.
+  sozinho, abra duas abas. Cada jogador só recebe o que pode ver. Em **Regras da sala**, quem cria
+  a sala escolhe mutadores (a partida rápida não usa mutadores); quem entra vê as regras no tabuleiro.
+- **Reações** (balão no canto esquerdo do tabuleiro): Olá!, Boa jogada!, Obrigado!, Hmm… e Ops!,
+  sem texto livre. Aparecem por 2 s sobre o painel do jogador; dá para **silenciar o oponente**.
 - **Assistir:** lista **Partidas ao vivo** no lobby ou **Assistir** com o código. O espectador não vê
   nenhuma mão; os jogadores veem quantas pessoas assistem.
 
