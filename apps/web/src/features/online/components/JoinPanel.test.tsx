@@ -2,6 +2,7 @@ import { PREMADE_DECKS, type DeckList } from '@gwent/engine';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { apiServer, http, HttpResponse } from '@/test/msw';
 import { renderWithProviders } from '@/test/render';
 import { useOnlineStore } from '../store/online.store';
 import { JoinPanel } from './JoinPanel';
@@ -25,11 +26,32 @@ const renderPanel = () => {
 };
 
 describe('JoinPanel', () => {
+  it('plays with the account name when signed in', async () => {
+    apiServer.use(
+      http.get('*/api/health', () => HttpResponse.json({ status: 'ok' })),
+      http.get('*/api/auth/session', () =>
+        HttpResponse.json({
+          profile: {
+            id: '11111111-1111-4111-8111-111111111111',
+            name: 'Vesemir',
+            username: 'vesemir',
+            createdAt: '2026-01-01T00:00:00.000Z',
+          },
+        }),
+      ),
+    );
+    const { createRoom } = renderPanel();
+    expect(await screen.findByText('Conectado como Vesemir')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Seu nome')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Criar sala' }));
+    expect(createRoom).toHaveBeenCalledWith('Vesemir', DECK, []);
+  });
+
   it('creates a room without rules by default', async () => {
     const { createRoom } = renderPanel();
     await userEvent.type(screen.getByLabelText('Seu nome'), 'Geralt');
     await userEvent.click(screen.getByRole('button', { name: 'Criar sala' }));
-    expect(createRoom).toHaveBeenCalledWith('Geralt', DECK, undefined, []);
+    expect(createRoom).toHaveBeenCalledWith('Geralt', DECK, []);
   });
 
   it('creates a room with the rules chosen for it', async () => {
@@ -41,13 +63,13 @@ describe('JoinPanel', () => {
     expect(screen.getByRole('button', { name: /Regras da sala · 1 mutador/ })).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Criar sala' }));
-    expect(createRoom).toHaveBeenCalledWith(expect.any(String), DECK, undefined, ['noLeaders']);
+    expect(createRoom).toHaveBeenCalledWith(expect.any(String), DECK, ['noLeaders']);
   });
 
   it('enters the quick match without asking for rules', async () => {
     const { quickMatch } = renderPanel();
     await userEvent.click(screen.getByRole('button', { name: 'Partida rápida' }));
-    expect(quickMatch).toHaveBeenCalledWith(expect.any(String), DECK, undefined);
+    expect(quickMatch).toHaveBeenCalledWith(expect.any(String), DECK);
   });
 });
 

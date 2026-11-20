@@ -9,12 +9,15 @@ import {
   ParseUUIDPipe,
   Post,
   Put,
+  UseGuards,
 } from '@nestjs/common';
+import { ProfileOwnerGuard } from '../auth/guards/profile-owner.guard';
 import { DecksService } from './decks.service';
 import { SaveDeckDto } from './dto/save-deck.dto';
 
-/** Decks of a profile: list, create, update and delete. */
+/** Decks of the signed-in profile: list, create, update and delete. */
 @Controller('profiles/:profileId/decks')
+@UseGuards(ProfileOwnerGuard)
 export class DecksController {
   constructor(private readonly decks: DecksService) {}
 
@@ -23,7 +26,8 @@ export class DecksController {
    *
    * @param profileId - Owner profile id.
    * @returns The decks, most recently changed first.
-   * @throws NotFoundException - 404 when the profile does not exist.
+   * @throws UnauthorizedException - 401 without a session.
+   * @throws ForbiddenException - 403 for another player's profile.
    */
   @Get()
   listDecks(@Param('profileId', ParseUUIDPipe) profileId: string) {
@@ -36,7 +40,8 @@ export class DecksController {
    * @param profileId - Owner profile id.
    * @param body - Deck name and card list.
    * @returns The saved deck.
-   * @throws NotFoundException - 404 when the profile does not exist.
+   * @throws UnauthorizedException - 401 without a session.
+   * @throws ForbiddenException - 403 for another player's profile.
    * @throws UnprocessableEntityException - 422 when the deck breaks the building rules.
    */
   @Post()

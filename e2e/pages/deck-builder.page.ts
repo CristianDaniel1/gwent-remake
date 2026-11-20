@@ -116,15 +116,9 @@ export class DeckBuilderPage {
     return Number(total);
   }
 
-  /**
-   * Creates a server profile from the server decks dialog.
-   *
-   * @param name - Profile name.
-   */
-  async createServerProfile(name: string) {
+  /** Opens the dialog of the decks saved on the server. */
+  async openServerDecks() {
     await this.page.getByRole('button', { name: 'Baralhos no servidor' }).click();
-    await this.page.getByLabel('Seu nome').fill(name);
-    await this.page.getByRole('button', { name: 'Criar perfil no servidor' }).click();
   }
 
   /** Saves the current deck on the server (the server decks dialog must be open). */

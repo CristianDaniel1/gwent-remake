@@ -1,35 +1,66 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import type { Profile } from '@gwent/shared';
+import { Prisma } from '../../generated/prisma/client';
 import { toProfile } from './helpers/profile.mappers';
+import type { LoginRecord, NewAccount } from './interfaces/profile.interfaces';
 import { ProfilesRepository } from './profiles.repository';
 
-/** Local player profiles (no login): create, read and rename. */
+/** Player accounts: create (or claim an old profile), find for signing in and check existence. */
 @Injectable()
 export class ProfilesService {
   constructor(private readonly profiles: ProfilesRepository) {}
 
   /**
-   * Creates a profile.
+   * Creates an account. A profile from before accounts, when given and still unclaimed, becomes
+   * the account and keeps its decks and history.
    *
-   * @param name - Player name.
-   * @returns The new profile.
+   * @param account - Name, username and password hash.
+   * @param claimProfileId - Profile from before accounts kept by the browser.
+   * @returns The account's profile.
+   * @throws ConflictException - When the username is taken.
    */
-  async create(name: string): Promise<Profile> {
-    const row = await this.profiles.create(name);
-    return toProfile(row);
+  async createAccount(account: NewAccount, claimProfileId?: string): Promise<Profile> {
+    try {
+      const row = await this.saveAccount(account, claimProfileId);
+      if (!row) throw new NotFoundException('Profile not found');
+      return toProfile(row);
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        throw new ConflictException('Username already taken');
+      }
+      throw error;
+    }
+  }
+
+  private async saveAccount(account: NewAccount, claimProfileId?: string) {
+    if (claimProfileId) {
+      const claimed = await this.profiles.claim(claimProfileId, account);
+      if (claimed) return this.profiles.findById(claimProfileId);
+    }
+    return this.profiles.createAccount(account);
   }
 
   /**
-   * Reads a profile.
+   * Finds an account by its login name.
+   *
+   * @param username - Login name in lowercase.
+   * @returns The profile and its password hash, or null.
+   */
+  async findLogin(username: string): Promise<LoginRecord | null> {
+    const row = await this.profiles.findByUsername(username);
+    if (!row?.passwordHash) return null;
+    return { profile: toProfile(row), passwordHash: row.passwordHash };
+  }
+
+  /**
+   * Finds a profile.
    *
    * @param id - Profile id.
-   * @returns The profile.
-   * @throws NotFoundException - When the profile does not exist.
+   * @returns The profile, or null.
    */
-  async get(id: string): Promise<Profile> {
+  async find(id: string): Promise<Profile | null> {
     const row = await this.profiles.findById(id);
-    if (!row) throw new NotFoundException('Profile not found');
-    return toProfile(row);
+    return row ? toProfile(row) : null;
   }
 
   /**
@@ -52,19 +83,5 @@ export class ProfilesService {
   async ensureExists(id: string): Promise<void> {
     const profileExists = await this.exists(id);
     if (!profileExists) throw new NotFoundException('Profile not found');
-  }
-
-  /**
-   * Changes the name of a profile.
-   *
-   * @param id - Profile id.
-   * @param name - New player name.
-   * @returns The updated profile.
-   * @throws NotFoundException - When the profile does not exist.
-   */
-  async rename(id: string, name: string): Promise<Profile> {
-    await this.ensureExists(id);
-    const row = await this.profiles.rename(id, name);
-    return toProfile(row);
   }
 }

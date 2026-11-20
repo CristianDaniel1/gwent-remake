@@ -9,11 +9,15 @@ import type {
 } from '@gwent/shared';
 import { io, type Socket } from 'socket.io-client';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { AuthModule } from '../src/modules/auth/auth.module';
+import { AuthService } from '../src/modules/auth/auth.service';
+import { SESSION_COOKIE } from '../src/modules/auth/constants/auth.constants';
+import { hashSessionToken } from '../src/modules/auth/helpers/session-token';
 import { RATE_LIMIT_BURST } from '../src/modules/realtime/constants/realtime.constants';
 import { MatchesModule } from '../src/modules/matches/matches.module';
 import { MatchesService } from '../src/modules/matches/matches.service';
 import { RealtimeModule } from '../src/modules/realtime/realtime.module';
-import { TEST_DECKS } from './constants/test.constants';
+import { PROFILE_ID, TEST_DECKS } from './constants/test.constants';
 
 const WAIT_TIMEOUT_MS = 5000;
 const POLL_INTERVAL_MS = 10;
@@ -25,6 +29,35 @@ const MAX_STEPS = 2000;
   exports: [MatchesService],
 })
 class NoDatabaseMatchesModule {}
+
+/** Session token of the signed-in player in these tests. */
+const SIGNED_IN_TOKEN = 'signed-in-token';
+
+const ACCOUNT = {
+  id: PROFILE_ID,
+  name: 'Vesemir',
+  username: 'vesemir',
+  createdAt: '2026-11-20T12:00:00.000Z',
+};
+
+/** Listeners the gateway registered for sign-outs. */
+const logoutListeners: ((tokenHash: string) => void)[] = [];
+
+/** No database here: one known session token belongs to an account. */
+@Module({
+  providers: [
+    {
+      provide: AuthService,
+      useValue: {
+        profileForToken: (token?: string) =>
+          Promise.resolve(token === SIGNED_IN_TOKEN ? ACCOUNT : null),
+        onLogout: (listener: (tokenHash: string) => void) => logoutListeners.push(listener),
+      },
+    },
+  ],
+  exports: [AuthService],
+})
+class NoDatabaseAuthModule {}
 
 type Client = Socket<ServerToClientEvents, ClientToServerEvents>;
 
@@ -52,10 +85,15 @@ describe('multiplayer over Socket.IO (e2e, no database)', () => {
   /**
    * Connects a client that keeps the latest view of the match.
    *
+   * @param sessionToken - Session cookie of a signed-in player.
    * @returns The socket and what it has seen so far.
    */
-  const connectPlayer = () => {
-    const socket: Client = io(url, { transports: ['websocket'], forceNew: true });
+  const connectPlayer = (sessionToken?: string) => {
+    const socket: Client = io(url, {
+      transports: ['websocket'],
+      forceNew: true,
+      ...(sessionToken && { extraHeaders: { cookie: `${SESSION_COOKIE}=${sessionToken}` } }),
+    });
     sockets.push(socket);
     const seen = { update: null as GameUpdate | null, closed: null as RoomClosedReason | null };
     socket.on('game:update', (update) => (seen.update = update));
@@ -67,6 +105,8 @@ describe('multiplayer over Socket.IO (e2e, no database)', () => {
     const moduleRef = await Test.createTestingModule({ imports: [RealtimeModule] })
       .overrideModule(MatchesModule)
       .useModule(NoDatabaseMatchesModule)
+      .overrideModule(AuthModule)
+      .useModule(NoDatabaseAuthModule)
       .compile();
     app = moduleRef.createNestApplication({ logger: false });
     await app.listen(0);
@@ -125,6 +165,38 @@ describe('multiplayer over Socket.IO (e2e, no database)', () => {
     await waitUntil(() => guest.seen.update?.state.phase === 'gameOver');
     expect(host.seen.update?.state.phase).toBe('gameOver');
     expect(guest.seen.update?.state.result).toBe(host.seen.update?.state.result);
+  });
+
+  it('seats a signed-in player with the account name, whatever name the message has', async () => {
+    const host = connectPlayer(SIGNED_IN_TOKEN);
+    const created = await host.socket.emitWithAck('room:create', {
+      name: 'Impostor',
+      deck: TEST_DECKS.p1,
+    });
+    if (!created.ok) throw new Error(created.error);
+    expect(created.data.room.seats.p1?.name).toBe('Vesemir');
+  });
+
+  it('seats a player who signed out with the name they typed, on the same connection', async () => {
+    const host = connectPlayer(SIGNED_IN_TOKEN);
+    await waitUntil(() => host.socket.connected);
+    for (const listener of logoutListeners) listener(hashSessionToken(SIGNED_IN_TOKEN));
+    const created = await host.socket.emitWithAck('room:create', {
+      name: 'Geralt',
+      deck: TEST_DECKS.p1,
+    });
+    if (!created.ok) throw new Error(created.error);
+    expect(created.data.room.seats.p1?.name).toBe('Geralt');
+  });
+
+  it('seats an anonymous player with the name they typed', async () => {
+    const host = connectPlayer('not-a-session');
+    const created = await host.socket.emitWithAck('room:create', {
+      name: 'Geralt',
+      deck: TEST_DECKS.p1,
+    });
+    if (!created.ok) throw new Error(created.error);
+    expect(created.data.room.seats.p1?.name).toBe('Geralt');
   });
 
   it('starts a room created with mutators using those rules for both players', async () => {

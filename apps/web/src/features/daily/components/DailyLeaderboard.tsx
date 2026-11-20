@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { useDailyLeaderboard, useProfile, useServerStatus } from '@/features/server';
+import { useAccount, useDailyLeaderboard } from '@/features/server';
 import { cn } from '@/shared/lib/cn';
 import { formatScore } from '../lib/progress';
 
@@ -9,8 +9,7 @@ interface DailyLeaderboardProps {
 
 export const DailyLeaderboard = ({ date }: DailyLeaderboardProps) => {
   const { t: translate } = useTranslation();
-  const { online, checking } = useServerStatus();
-  const profile = useProfile();
+  const { online, checking, profile } = useAccount();
   const board = useDailyLeaderboard(date);
 
   const content = () => {
@@ -51,7 +50,7 @@ export const DailyLeaderboard = ({ date }: DailyLeaderboardProps) => {
       {you && !board.data?.entries.some((entry) => entry.isYou) && (
         <p className="text-gold-light">{translate('daily.yourRank', { rank: you.rank })}</p>
       )}
-      {online && !profile && (
+      {online && !checking && !profile && (
         <p className="text-[0.9cqw] text-[tan]">{translate('daily.needProfile')}</p>
       )}
     </section>

@@ -4,6 +4,7 @@ import { APP_FILTER, APP_PIPE } from '@nestjs/core';
 import { ZodValidationPipe } from 'nestjs-zod';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { validateEnv } from './config/env';
+import { AuthModule } from './modules/auth/auth.module';
 import { DailyModule } from './modules/daily/daily.module';
 import { DecksModule } from './modules/decks/decks.module';
 import { HealthController } from './modules/health/health.controller';
@@ -18,6 +19,7 @@ import { PrismaModule } from './prisma/prisma.module';
     ConfigModule.forRoot({ isGlobal: true, validate: validateEnv }),
     PrismaModule,
     ProfilesModule,
+    AuthModule,
     DecksModule,
     MatchesModule,
     DailyModule,

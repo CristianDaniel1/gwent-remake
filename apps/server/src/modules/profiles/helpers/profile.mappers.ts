@@ -10,5 +10,6 @@ import type { Profile as ProfileRow } from '../../../generated/prisma/client';
 export const toProfile = (row: ProfileRow): Profile => ({
   id: row.id,
   name: row.name,
+  username: row.username ?? '',
   createdAt: row.createdAt.toISOString(),
 });

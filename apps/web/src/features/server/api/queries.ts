@@ -4,15 +4,19 @@ import {
   MatchDetailSchema,
   MatchSummarySchema,
   ProfileSchema,
+  SessionSchema,
   type CreateMatch,
+  type Login,
+  type Profile,
   type SaveDeck,
 } from '@gwent/shared';
 import type { GameAction } from '@gwent/engine';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 import { apiRequest, ApiRequestError } from '@/shared/api/http';
-import { useProfileStore } from '../store/profile.store';
+import { SESSION_STALE_MS } from '../constants/account';
 import { SERVER_QUERY_KEYS } from '../constants/query-keys';
+import { forgetLegacyProfile, readLegacyProfileId } from '../lib/legacy-profile';
 import { HealthSchema } from './schemas';
 
 /**
@@ -29,35 +33,128 @@ export const useServerStatus = () => {
   return { online: query.isSuccess, checking: query.isPending };
 };
 
-/**
- * Reads the server profile saved in this browser.
- *
- * @returns The profile, or null.
- */
-export const useProfile = () => useProfileStore((store) => store.profile);
+const isUnauthorized = (error: unknown) => error instanceof ApiRequestError && error.status === 401;
 
-/**
- * Creates a server profile and saves it in this browser.
- *
- * @returns The create mutation.
- */
-export const useCreateProfile = () => {
-  const setProfile = useProfileStore((store) => store.setProfile);
-  return useMutation({
-    mutationFn: (name: string) =>
-      apiRequest('/profiles', { method: 'POST', body: { name }, schema: ProfileSchema }),
-    onSuccess: (profile) => setProfile({ id: profile.id, name: profile.name }),
-  });
+const readSession = async (signal: AbortSignal): Promise<Profile | null> => {
+  const session = await apiRequest('/auth/session', { schema: SessionSchema, signal });
+  return session.profile ?? null;
 };
 
-const forgettingMissingProfile = async <T>(request: Promise<T>): Promise<T> => {
+/**
+ * Runs a request that needs the session, signing the browser out when the session is over.
+ *
+ * @param client - Query client.
+ * @param request - Request to run.
+ * @returns The request result.
+ */
+const withSession = async <T>(client: QueryClient, request: Promise<T>): Promise<T> => {
   try {
     return await request;
   } catch (error) {
-    if (error instanceof ApiRequestError && error.status === 404)
-      useProfileStore.getState().setProfile(null);
+    if (isUnauthorized(error)) client.setQueryData(SERVER_QUERY_KEYS.session, null);
     throw error;
   }
+};
+
+/**
+ * Reads the signed-in account.
+ *
+ * @returns The session query: the profile, or null when nobody is signed in.
+ */
+export const useSession = () => {
+  const { online } = useServerStatus();
+  return useQuery({
+    queryKey: SERVER_QUERY_KEYS.session,
+    enabled: online,
+    staleTime: SESSION_STALE_MS,
+    queryFn: ({ signal }) => readSession(signal),
+  });
+};
+
+/**
+ * Reads the server and the signed-in account together.
+ *
+ * @returns Whether the server is online, whether either check is still running, whether the
+ * session could not be read, and the profile (null when nobody is signed in or offline).
+ */
+export const useAccount = () => {
+  const { online, checking } = useServerStatus();
+  const session = useSession();
+  return {
+    online,
+    checking: checking || (online && session.isPending),
+    failed: online && session.isError,
+    profile: online ? (session.data ?? null) : null,
+  };
+};
+
+/**
+ * Reads the signed-in account.
+ *
+ * @returns The profile, or null when nobody is signed in, the server is offline or the session is
+ * still being read.
+ */
+export const useProfile = (): Profile | null => useAccount().profile;
+
+const signedIn = (client: QueryClient, profile: Profile) => {
+  client.setQueryData(SERVER_QUERY_KEYS.session, profile);
+  void client.invalidateQueries({ queryKey: ['server', 'daily'] });
+};
+
+/**
+ * Creates an account, keeping the decks and history of this browser's profile from before
+ * accounts.
+ *
+ * @returns The register mutation.
+ */
+export const useRegister = () => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (credentials: Login) => {
+      const claimProfileId = readLegacyProfileId();
+      return apiRequest('/auth/register', {
+        method: 'POST',
+        body: { ...credentials, ...(claimProfileId && { claimProfileId }) },
+        schema: ProfileSchema,
+      });
+    },
+    onSuccess: (profile) => {
+      forgetLegacyProfile();
+      signedIn(client, profile);
+    },
+  });
+};
+
+/**
+ * Signs in with a username and password.
+ *
+ * @returns The login mutation.
+ */
+export const useLogin = () => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (credentials: Login) =>
+      apiRequest('/auth/login', { method: 'POST', body: credentials, schema: ProfileSchema }),
+    onSuccess: (profile) => signedIn(client, profile),
+  });
+};
+
+/**
+ * Signs out and forgets the account's data in this browser.
+ *
+ * @returns The logout mutation.
+ */
+export const useLogout = () => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => apiRequest('/auth/logout', { method: 'POST' }),
+    onSuccess: () => {
+      client.setQueryData(SERVER_QUERY_KEYS.session, null);
+      client.removeQueries({ queryKey: ['server', 'decks'] });
+      client.removeQueries({ queryKey: ['server', 'matches'] });
+      void client.invalidateQueries({ queryKey: ['server', 'daily'] });
+    },
+  });
 };
 
 /**
@@ -66,14 +163,16 @@ const forgettingMissingProfile = async <T>(request: Promise<T>): Promise<T> => {
  * @returns The decks query.
  */
 export const useServerDecks = () => {
+  const client = useQueryClient();
   const profile = useProfile();
-  const { online } = useServerStatus();
+  const profileId = profile?.id ?? '';
   return useQuery({
-    queryKey: SERVER_QUERY_KEYS.decks(profile?.id ?? 'none'),
-    enabled: online && !!profile,
+    queryKey: SERVER_QUERY_KEYS.decks(profileId),
+    enabled: !!profile,
     queryFn: ({ signal }) =>
-      forgettingMissingProfile(
-        apiRequest(`/profiles/${profile!.id}/decks`, { schema: z.array(DeckRecordSchema), signal }),
+      withSession(
+        client,
+        apiRequest(`/profiles/${profileId}/decks`, { schema: z.array(DeckRecordSchema), signal }),
       ),
   });
 };
@@ -85,15 +184,19 @@ export const useServerDecks = () => {
  */
 export const useSaveDeck = () => {
   const client = useQueryClient();
-  const profile = useProfile();
+  const profileId = useProfile()?.id ?? '';
+  const decksPath = `/profiles/${profileId}/decks`;
   return useMutation({
     mutationFn: ({ id, ...body }: SaveDeck & { id?: string }) =>
-      apiRequest(id ? `/profiles/${profile!.id}/decks/${id}` : `/profiles/${profile!.id}/decks`, {
-        method: id ? 'PUT' : 'POST',
-        body,
-        schema: DeckRecordSchema,
-      }),
-    onSuccess: () => client.invalidateQueries({ queryKey: SERVER_QUERY_KEYS.decks(profile!.id) }),
+      withSession(
+        client,
+        apiRequest(id ? `${decksPath}/${id}` : decksPath, {
+          method: id ? 'PUT' : 'POST',
+          body,
+          schema: DeckRecordSchema,
+        }),
+      ),
+    onSuccess: () => client.invalidateQueries({ queryKey: SERVER_QUERY_KEYS.decks(profileId) }),
   });
 };
 
@@ -104,28 +207,33 @@ export const useSaveDeck = () => {
  */
 export const useDeleteDeck = () => {
   const client = useQueryClient();
-  const profile = useProfile();
+  const profileId = useProfile()?.id ?? '';
   return useMutation({
     mutationFn: (deckId: string) =>
-      apiRequest(`/profiles/${profile!.id}/decks/${deckId}`, { method: 'DELETE' }),
-    onSuccess: () => client.invalidateQueries({ queryKey: SERVER_QUERY_KEYS.decks(profile!.id) }),
+      withSession(
+        client,
+        apiRequest(`/profiles/${profileId}/decks/${deckId}`, { method: 'DELETE' }),
+      ),
+    onSuccess: () => client.invalidateQueries({ queryKey: SERVER_QUERY_KEYS.decks(profileId) }),
   });
 };
 
 /**
- * Fetches the profile's match history.
+ * Fetches the account's match history.
  *
  * @returns The history query.
  */
 export const useMatchHistory = () => {
+  const client = useQueryClient();
   const profile = useProfile();
-  const { online } = useServerStatus();
+  const profileId = profile?.id ?? '';
   return useQuery({
-    queryKey: SERVER_QUERY_KEYS.matches(profile?.id ?? 'none'),
-    enabled: online && !!profile,
+    queryKey: SERVER_QUERY_KEYS.matches(profileId),
+    enabled: !!profile,
     queryFn: ({ signal }) =>
-      forgettingMissingProfile(
-        apiRequest(`/profiles/${profile!.id}/matches`, {
+      withSession(
+        client,
+        apiRequest(`/profiles/${profileId}/matches`, {
           schema: z.array(MatchSummarySchema),
           signal,
         }),
@@ -140,15 +248,18 @@ export const useMatchHistory = () => {
  */
 export const useRecordMatch = () => {
   const client = useQueryClient();
-  const profile = useProfile();
+  const profileId = useProfile()?.id ?? '';
   return useMutation({
     mutationFn: (match: CreateMatch) =>
-      apiRequest(`/profiles/${profile!.id}/matches`, {
-        method: 'POST',
-        body: match,
-        schema: MatchSummarySchema,
-      }),
-    onSuccess: () => client.invalidateQueries({ queryKey: SERVER_QUERY_KEYS.matches(profile!.id) }),
+      withSession(
+        client,
+        apiRequest(`/profiles/${profileId}/matches`, {
+          method: 'POST',
+          body: match,
+          schema: MatchSummarySchema,
+        }),
+      ),
+    onSuccess: () => client.invalidateQueries({ queryKey: SERVER_QUERY_KEYS.matches(profileId) }),
   });
 };
 
@@ -166,11 +277,8 @@ export const useMatchDetail = (id: string | null) =>
     queryFn: ({ signal }) => apiRequest(`/matches/${id}`, { schema: MatchDetailSchema, signal }),
   });
 
-const dailyLeaderboardPath = (date: string, profileId: string | undefined) =>
-  profileId ? `/daily/${date}/leaderboard?profileId=${profileId}` : `/daily/${date}/leaderboard`;
-
 /**
- * Fetches the daily challenge ranking of a day.
+ * Fetches the daily challenge ranking of a day, marking the signed-in player.
  *
  * @param date - Challenge day (YYYY-MM-DD).
  * @returns The ranking query (disabled while the server is offline).
@@ -182,35 +290,29 @@ export const useDailyLeaderboard = (date: string) => {
     queryKey: SERVER_QUERY_KEYS.daily(date, profile?.id ?? 'none'),
     enabled: online,
     queryFn: ({ signal }) =>
-      apiRequest(dailyLeaderboardPath(date, profile?.id), {
-        schema: DailyLeaderboardSchema,
-        signal,
-      }),
+      apiRequest(`/daily/${date}/leaderboard`, { schema: DailyLeaderboardSchema, signal }),
   });
 };
 
 /**
- * Sends a won daily challenge to the ranking.
+ * Sends a won daily challenge of the signed-in player to the ranking.
  *
  * @param date - Challenge day (YYYY-MM-DD).
- * @returns The submit mutation; it fails when there is no profile.
+ * @returns The submit mutation.
  */
 export const useSubmitDaily = (date: string) => {
   const client = useQueryClient();
-  const profile = useProfile();
+  const profileId = useProfile()?.id ?? 'none';
   return useMutation({
-    mutationFn: (actions: GameAction[]) => {
-      if (!profile) throw new Error('A server profile is needed for the daily ranking');
-      return forgettingMissingProfile(
+    mutationFn: (actions: GameAction[]) =>
+      withSession(
+        client,
         apiRequest(`/daily/${date}/entries`, {
           method: 'POST',
-          body: { profileId: profile.id, actions },
+          body: { actions },
           schema: DailyLeaderboardSchema,
         }),
-      );
-    },
-    onSuccess: (board) => {
-      if (profile) client.setQueryData(SERVER_QUERY_KEYS.daily(date, profile.id), board);
-    },
+      ),
+    onSuccess: (board) => client.setQueryData(SERVER_QUERY_KEYS.daily(date, profileId), board),
   });
 };

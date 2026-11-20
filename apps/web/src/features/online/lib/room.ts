@@ -1,4 +1,3 @@
-import type { DeckList } from '@gwent/engine';
 import type { TFunction } from 'i18next';
 import { mutatorText } from '@/shared/i18n/mutator-text';
 import type { RoomView } from '@gwent/shared';
@@ -14,20 +13,6 @@ export const phaseOf = (room: RoomView): OnlinePhase => {
   if (!room.you) return 'watching';
   return room.status === 'waiting' ? 'waiting' : 'playing';
 };
-
-/**
- * Builds the message that enters a room.
- *
- * @param name - Player name.
- * @param deck - Player deck.
- * @param profileId - Server profile that records the match.
- * @returns The entry message.
- */
-export const roomEntry = (name: string, deck: DeckList, profileId?: string) => ({
-  name,
-  deck,
-  ...(profileId ? { profileId } : {}),
-});
 
 /**
  * Lists the names of the match rules of a room.

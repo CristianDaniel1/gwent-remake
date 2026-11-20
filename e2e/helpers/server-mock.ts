@@ -20,6 +20,26 @@ export const mockServerDown = async (page: Page) => {
   await page.route(isApiUrl, (route) => route.abort('connectionrefused'));
 };
 
+/** Account the mocked server says is signed in. */
+const MOCK_ACCOUNT = {
+  id: '11111111-1111-4111-8111-111111111111',
+  name: 'Ciri',
+  username: 'ciri',
+  createdAt: '2026-01-01T00:00:00.000Z',
+};
+
+/**
+ * Answers the session check with a signed-in account.
+ *
+ * @param page - Page that will open the app.
+ */
+export const mockSignedIn = async (page: Page) => {
+  await page.route(
+    (url) => url.pathname === '/api/auth/session',
+    (route) => route.fulfill({ json: { profile: MOCK_ACCOUNT } }),
+  );
+};
+
 /**
  * Answers the health check as healthy and the API paths that match a pattern with a server error.
  *

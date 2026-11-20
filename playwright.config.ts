@@ -76,6 +76,7 @@ export default defineConfig({
               DATABASE_URL: TEST_DATABASE_URL ?? '',
               PORT: String(API_PORT),
               WEB_ORIGIN: `http://localhost:${WEB_PORT}`,
+              AUTH_RATE_LIMIT: '1000',
             },
           },
         ]

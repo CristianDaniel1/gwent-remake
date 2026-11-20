@@ -1,5 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { getOptionsToken } from '@nestjs/throttler';
 import {
   ApiErrorSchema,
   dailyDateOf,
@@ -19,6 +21,8 @@ import {
   MISSING_ID,
   P1_RESULT_BY_WINNER,
   TEST_DECKS,
+  TEST_DB,
+  TEST_PASSWORD,
 } from './constants/test.constants';
 import { playBotMatch } from './helpers/bot-match';
 import { findDailyMatch, type DailyMatch } from './helpers/daily-match';
@@ -28,18 +32,44 @@ const databaseUrl = inject('testDatabaseUrl');
 /** Time to find the daily matches the tests send (the bot plays several matches), in milliseconds. */
 const DAILY_MATCHES_TIMEOUT_MS = 60_000;
 
+/** Sign-in attempts per minute in the rate limit test. */
+const STRICT_AUTH_RATE_LIMIT = 3;
+
+/**
+ * Starts the application on the test database.
+ *
+ * @param authRateLimit - Sign-in attempts allowed per minute (default: the test configuration).
+ * @returns The started application.
+ */
+const startApp = async (authRateLimit?: number) => {
+  process.env.DATABASE_URL = databaseUrl ?? '';
+  const builder = Test.createTestingModule({ imports: [AppModule] });
+  if (authRateLimit) {
+    builder.overrideProvider(getOptionsToken()).useValue({
+      throttlers: [{ ttl: 60_000, limit: authRateLimit }],
+    });
+  }
+  const moduleRef = await builder.compile();
+  const app = moduleRef.createNestApplication<NestExpressApplication>({ logger: false });
+  configureApp(app);
+  await app.init();
+  return app;
+};
+
 describe.skipIf(!databaseUrl)('API (e2e, gwent_test database)', () => {
   let app: INestApplication;
   let prisma: PrismaService;
   const http = () => request(app.getHttpServer());
 
   beforeAll(async () => {
-    process.env.DATABASE_URL = databaseUrl ?? '';
-    const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
-    app = moduleRef.createNestApplication({ logger: false });
-    configureApp(app);
-    await app.init();
+    app = await startApp();
     prisma = app.get(PrismaService);
+    const [connected] = await prisma.$queryRaw<
+      { name: string }[]
+    >`SELECT current_database() AS name`;
+    if (connected?.name !== TEST_DB) {
+      throw new Error(`The tests would empty the database ${connected?.name}, not ${TEST_DB}`);
+    }
   });
 
   afterAll(async () => {
@@ -47,16 +77,27 @@ describe.skipIf(!databaseUrl)('API (e2e, gwent_test database)', () => {
   });
 
   beforeEach(async () => {
-    await prisma.$executeRaw`TRUNCATE "DailyEntry", "Match", "Deck", "Profile" CASCADE`;
+    await prisma.$executeRaw`TRUNCATE "DailyEntry", "Match", "Deck", "Session", "Profile" CASCADE`;
   });
 
-  const createProfile = async (name = 'Ciri') => {
-    const response = await http().post('/api/profiles').send({ name }).expect(201);
-    return ProfileSchema.parse(response.body);
+  /**
+   * Creates an account and keeps its session cookie in an agent.
+   *
+   * @param username - Login name.
+   * @param claimProfileId - Profile from before accounts to keep.
+   * @returns The agent that sends the cookie and the new profile.
+   */
+  const signUp = async (username = 'Ciri', claimProfileId?: string) => {
+    const agent = request.agent(app.getHttpServer());
+    const response = await agent
+      .post('/api/auth/register')
+      .send({ username, password: TEST_PASSWORD, ...(claimProfileId && { claimProfileId }) })
+      .expect(201);
+    return { agent, profile: ProfileSchema.parse(response.body) };
   };
 
-  const createDeck = async (profileId: string) => {
-    const response = await http()
+  const createDeck = async (agent: ReturnType<typeof request.agent>, profileId: string) => {
+    const response = await agent
       .post(`/api/profiles/${profileId}/decks`)
       .send({ name: 'Norte', deck: TEST_DECKS.p1 })
       .expect(201);
@@ -75,63 +116,111 @@ describe.skipIf(!databaseUrl)('API (e2e, gwent_test database)', () => {
     await http().get('/api/health').expect(200, { status: 'ok', database: 'ok' });
   });
 
-  describe('profiles', () => {
-    it('creates and reads a profile', async () => {
-      const profile = await createProfile();
-      const response = await http().get(`/api/profiles/${profile.id}`).expect(200);
-      expect(response.body).toEqual(profile);
+  describe('accounts', () => {
+    it('creates an account, keeps it signed in with an httpOnly cookie and signs it out', async () => {
+      const agent = request.agent(app.getHttpServer());
+      const created = await agent
+        .post('/api/auth/register')
+        .send({ username: 'Geralt', password: TEST_PASSWORD })
+        .expect(201);
+      expect(created.body).toMatchObject({ name: 'Geralt', username: 'geralt' });
+      expect(created.headers['set-cookie']?.[0]).toMatch(/^gwent_session=.+HttpOnly/);
+
+      const session = await agent.get('/api/auth/session').expect(200);
+      expect(session.body).toEqual({ profile: created.body });
+      await agent.post('/api/auth/logout').expect(204);
+      await agent.get('/api/auth/session').expect(200, {});
     });
 
-    it('renames a profile', async () => {
-      const profile = await createProfile();
-      const response = await http()
-        .patch(`/api/profiles/${profile.id}`)
-        .send({ name: 'Yennefer' })
+    it('signs in with the username in any casing', async () => {
+      await signUp('Geralt');
+      const agent = request.agent(app.getHttpServer());
+      await agent
+        .post('/api/auth/login')
+        .send({ username: 'GERALT', password: TEST_PASSWORD })
         .expect(200);
-      expect(response.body).toMatchObject({ id: profile.id, name: 'Yennefer' });
+      const session = await agent.get('/api/auth/session').expect(200);
+      expect(session.body.profile).toMatchObject({ username: 'geralt' });
     });
 
-    it('answers invalid data with VALIDATION_ERROR', async () => {
-      const response = await http().post('/api/profiles').send({ name: '' }).expect(400);
-      expect(toError(response.body)).toMatchObject({ error: 'VALIDATION_ERROR' });
+    it('answers a wrong password and an unknown username with the same message', async () => {
+      await signUp('Geralt');
+      const wrong = await http()
+        .post('/api/auth/login')
+        .send({ username: 'Geralt', password: 'not-the-password' })
+        .expect(401);
+      const unknown = await http()
+        .post('/api/auth/login')
+        .send({ username: 'Lambert', password: TEST_PASSWORD })
+        .expect(401);
+      expect(toError(wrong.body)).toEqual(toError(unknown.body));
+      expect(toError(wrong.body).message).toBe('Invalid username or password');
     });
 
-    it('answers an invalid id with BAD_REQUEST', async () => {
-      const response = await http().get('/api/profiles/not-a-uuid').expect(400);
-      expect(toError(response.body)).toMatchObject({ error: 'BAD_REQUEST' });
+    it('does not let two accounts share a username, whatever the casing', async () => {
+      await signUp('Geralt');
+      const response = await http()
+        .post('/api/auth/register')
+        .send({ username: 'geralt', password: TEST_PASSWORD })
+        .expect(409);
+      expect(toError(response.body)).toMatchObject({ error: 'CONFLICT' });
     });
 
-    it('answers a missing profile with NOT_FOUND', async () => {
-      const response = await http().get(`/api/profiles/${MISSING_ID}`).expect(404);
-      expect(toError(response.body)).toEqual({
-        statusCode: 404,
-        error: 'NOT_FOUND',
-        message: 'Profile not found',
+    it('answers an invalid username or a short password with VALIDATION_ERROR', async () => {
+      const name = await http()
+        .post('/api/auth/register')
+        .send({ username: 'gé', password: TEST_PASSWORD })
+        .expect(400);
+      expect(toError(name.body).error).toBe('VALIDATION_ERROR');
+      await http()
+        .post('/api/auth/register')
+        .send({ username: 'Geralt', password: '123' })
+        .expect(400);
+    });
+
+    it('keeps the decks of a profile from before accounts when it is claimed', async () => {
+      const old = await prisma.profile.create({ data: { name: 'Antigo' } });
+      await prisma.deck.create({
+        data: { profileId: old.id, name: 'Velho', faction: 'realms', leader: 22, cards: [] },
       });
-      await http().patch(`/api/profiles/${MISSING_ID}`).send({ name: 'Yennefer' }).expect(404);
+      const { agent, profile } = await signUp('Vesemir', old.id);
+      expect(profile.id).toBe(old.id);
+      const decks = await agent.get(`/api/profiles/${old.id}/decks`).expect(200);
+      expect(decks.body).toEqual([expect.objectContaining({ name: 'Velho' })]);
+    });
+
+    it('does not let a new account take over an account that already exists', async () => {
+      const { profile: owner } = await signUp('Vesemir');
+      const { profile: other } = await signUp('Eskel', owner.id);
+      expect(other.id).not.toBe(owner.id);
+    });
+
+    it('answers a browser without an account with an empty session, not an error', async () => {
+      await http().get('/api/auth/session').expect(200, {});
     });
   });
 
   describe('decks', () => {
     it('creates, updates, lists and deletes a deck', async () => {
-      const { id } = await createProfile();
-      const created = await createDeck(id);
-      await http()
+      const { agent, profile } = await signUp();
+      const { id } = profile;
+      const created = await createDeck(agent, id);
+      await agent
         .put(`/api/profiles/${id}/decks/${created.id}`)
         .send({ name: 'Norte 2', deck: TEST_DECKS.p1 })
         .expect(200);
-      const list = await http().get(`/api/profiles/${id}/decks`).expect(200);
+      const list = await agent.get(`/api/profiles/${id}/decks`).expect(200);
       expect(list.body).toEqual([
         expect.objectContaining({ name: 'Norte 2', deck: TEST_DECKS.p1 }),
       ]);
-      await http().delete(`/api/profiles/${id}/decks/${created.id}`).expect(204);
-      await http().get(`/api/profiles/${id}/decks`).expect(200, []);
+      await agent.delete(`/api/profiles/${id}/decks/${created.id}`).expect(204);
+      await agent.get(`/api/profiles/${id}/decks`).expect(200, []);
     });
 
     it('rejects an impossible deck with UNPROCESSABLE_ENTITY and the issues', async () => {
-      const { id } = await createProfile();
-      const response = await http()
-        .post(`/api/profiles/${id}/decks`)
+      const { agent, profile } = await signUp();
+      const response = await agent
+        .post(`/api/profiles/${profile.id}/decks`)
         .send({ name: 'Ruim', deck: IMPOSSIBLE_DECK })
         .expect(422);
       expect(toError(response.body)).toMatchObject({
@@ -140,31 +229,39 @@ describe.skipIf(!databaseUrl)('API (e2e, gwent_test database)', () => {
       });
     });
 
-    it("does not let a profile update or delete another profile's deck", async () => {
-      const owner = await createProfile('Ciri');
-      const intruder = await createProfile('Yennefer');
-      const deck = await createDeck(owner.id);
-      await http()
-        .put(`/api/profiles/${intruder.id}/decks/${deck.id}`)
+    it("does not let a player read or change another player's decks", async () => {
+      const owner = await signUp('Ciri');
+      const intruder = await signUp('Yennefer');
+      const deck = await createDeck(owner.agent, owner.profile.id);
+      const base = `/api/profiles/${owner.profile.id}/decks`;
+      const forbidden = await intruder.agent.get(base).expect(403);
+      expect(toError(forbidden.body).error).toBe('FORBIDDEN');
+      await intruder.agent
+        .put(`${base}/${deck.id}`)
         .send({ name: 'Roubado', deck: TEST_DECKS.p1 })
-        .expect(404);
-      await http().delete(`/api/profiles/${intruder.id}/decks/${deck.id}`).expect(404);
-      const list = await http().get(`/api/profiles/${owner.id}/decks`).expect(200);
-      expect(list.body).toEqual([expect.objectContaining({ name: 'Norte' })]);
+        .expect(403);
+      await intruder.agent.delete(`${base}/${deck.id}`).expect(403);
+      await http().get(base).expect(401);
     });
 
-    it('answers the decks of a missing profile with NOT_FOUND', async () => {
-      await http().get(`/api/profiles/${MISSING_ID}/decks`).expect(404);
+    it('accepts the profile id in uppercase', async () => {
+      const { agent, profile } = await signUp();
+      await agent.get(`/api/profiles/${profile.id.toUpperCase()}/decks`).expect(200, []);
+    });
+
+    it("answers a deck that is not the player's with NOT_FOUND", async () => {
+      const { agent, profile } = await signUp();
+      await agent.delete(`/api/profiles/${profile.id}/decks/${MISSING_ID}`).expect(404);
     });
   });
 
   describe('matches', () => {
     it('records a match by replaying it on the server and lists it in the history', async () => {
-      const { id } = await createProfile();
+      const { agent, profile } = await signUp();
       const { seed, decks, actions, winner } = playBotMatch(77);
 
-      const saved = await http()
-        .post(`/api/profiles/${id}/matches`)
+      const saved = await agent
+        .post(`/api/profiles/${profile.id}/matches`)
         .send({ seed, decks, actions })
         .expect(201);
       expect(MatchSummarySchema.parse(saved.body)).toMatchObject({
@@ -174,24 +271,30 @@ describe.skipIf(!databaseUrl)('API (e2e, gwent_test database)', () => {
         opponentName: null,
       });
 
-      const history = await http().get(`/api/profiles/${id}/matches`).expect(200);
+      const history = await agent.get(`/api/profiles/${profile.id}/matches`).expect(200);
       expect(history.body).toEqual([saved.body]);
       const detail = await http().get(`/api/matches/${saved.body.id}`).expect(200);
       expect(detail.body).toMatchObject({ seed, decks, actions });
     });
 
     it('rejects a tampered match with UNPROCESSABLE_ENTITY', async () => {
-      const { id } = await createProfile();
+      const { agent, profile } = await signUp();
       const { seed, decks, actions } = playBotMatch(77);
-      const response = await http()
-        .post(`/api/profiles/${id}/matches`)
+      const response = await agent
+        .post(`/api/profiles/${profile.id}/matches`)
         .send({ seed, decks, actions: actions.slice(0, -2) })
         .expect(422);
       expect(toError(response.body)).toMatchObject({ error: 'UNPROCESSABLE_ENTITY' });
     });
 
-    it('answers a missing profile or match with NOT_FOUND', async () => {
-      await http().get(`/api/profiles/${MISSING_ID}/matches`).expect(404);
+    it("keeps a player's history to that player", async () => {
+      const owner = await signUp('Ciri');
+      const intruder = await signUp('Yennefer');
+      await intruder.agent.get(`/api/profiles/${owner.profile.id}/matches`).expect(403);
+      await http().get(`/api/profiles/${owner.profile.id}/matches`).expect(401);
+    });
+
+    it('answers a missing match with NOT_FOUND', async () => {
       await http().get(`/api/matches/${MISSING_ID}`).expect(404);
     });
   });
@@ -199,8 +302,8 @@ describe.skipIf(!databaseUrl)('API (e2e, gwent_test database)', () => {
   describe('daily challenge', () => {
     const today = dailyDateOf(new Date());
     const old = shiftDailyDate(today, -3);
-    const submit = (date: string, profileId: string, actions: unknown[]) =>
-      http().post(`/api/daily/${date}/entries`).send({ profileId, actions });
+    const submit = (agent: ReturnType<typeof request.agent>, date: string, actions: unknown[]) =>
+      agent.post(`/api/daily/${date}/entries`).send({ actions });
     let matches: Record<'win' | 'otherWin' | 'loss' | 'oldWin', DailyMatch>;
 
     beforeAll(() => {
@@ -214,12 +317,12 @@ describe.skipIf(!databaseUrl)('API (e2e, gwent_test database)', () => {
     }, DAILY_MATCHES_TIMEOUT_MS);
 
     it('ranks a won challenge and keeps only the best score of each profile', async () => {
-      const geralt = await createProfile('Geralt');
+      const { agent } = await signUp('Geralt');
       const { win, otherWin } = matches;
       const [high, low] = win.score > otherWin.score ? [win, otherWin] : [otherWin, win];
 
-      await submit(today, geralt.id, high.actions).expect(200);
-      const response = await submit(today, geralt.id, low.actions).expect(200);
+      await submit(agent, today, high.actions).expect(200);
+      const response = await submit(agent, today, low.actions).expect(200);
       expect(DailyLeaderboardSchema.parse(response.body)).toEqual({
         date: today,
         entries: [{ rank: 1, name: 'Geralt', score: high.score, isYou: true }],
@@ -227,33 +330,54 @@ describe.skipIf(!databaseUrl)('API (e2e, gwent_test database)', () => {
       });
     });
 
-    it('lists the ranking without a profile and marks the asking one', async () => {
-      const ciri = await createProfile('Ciri');
-      await submit(today, ciri.id, matches.win.actions).expect(200);
+    it('lists the ranking without a session and marks the signed-in player', async () => {
+      const { agent } = await signUp('Ciri');
+      await submit(agent, today, matches.win.actions).expect(200);
 
       const anonymous = await http().get(`/api/daily/${today}/leaderboard`).expect(200);
       expect(anonymous.body).not.toHaveProperty('you');
-      expect(anonymous.body).toMatchObject({
-        entries: [{ name: 'Ciri', isYou: false }],
-      });
-      const own = await http()
-        .get(`/api/daily/${today}/leaderboard?profileId=${ciri.id}`)
-        .expect(200);
+      expect(anonymous.body).toMatchObject({ entries: [{ name: 'Ciri', isYou: false }] });
+      const own = await agent.get(`/api/daily/${today}/leaderboard`).expect(200);
       expect(own.body.you).toMatchObject({ rank: 1, isYou: true });
     });
 
     it('rejects a lost challenge and a closed day with UNPROCESSABLE_ENTITY', async () => {
-      const { id } = await createProfile();
-      const lost = await submit(today, id, matches.loss.actions).expect(422);
+      const { agent } = await signUp();
+      const lost = await submit(agent, today, matches.loss.actions).expect(422);
       expect(toError(lost.body).message).toBe('Only won challenges enter the ranking');
-      const closed = await submit(old, id, matches.oldWin.actions).expect(422);
+      const closed = await submit(agent, old, matches.oldWin.actions).expect(422);
       expect(toError(closed.body).message).toBe('The challenge of this day is closed');
     });
 
-    it('answers an invalid day with VALIDATION_ERROR and a missing profile with NOT_FOUND', async () => {
+    it('answers an invalid day with VALIDATION_ERROR and a challenge without a session with UNAUTHORIZED', async () => {
       const invalid = await http().get('/api/daily/2026-02-30/leaderboard').expect(400);
       expect(toError(invalid.body).error).toBe('VALIDATION_ERROR');
-      await submit(today, MISSING_ID, matches.win.actions).expect(404);
+      await http()
+        .post(`/api/daily/${today}/entries`)
+        .send({ actions: matches.win.actions })
+        .expect(401);
     });
+  });
+});
+
+describe.skipIf(!databaseUrl)('sign-in rate limit (e2e)', () => {
+  let app: INestApplication;
+
+  beforeAll(async () => {
+    app = await startApp(STRICT_AUTH_RATE_LIMIT);
+  });
+
+  afterAll(async () => {
+    await app?.close();
+  });
+
+  it('answers too many sign-in attempts with TOO_MANY_REQUESTS', async () => {
+    const attempt = () =>
+      request(app.getHttpServer())
+        .post('/api/auth/login')
+        .send({ username: 'Nobody', password: TEST_PASSWORD });
+    for (let index = 0; index < STRICT_AUTH_RATE_LIMIT; index++) await attempt().expect(401);
+    const blocked = await attempt().expect(429);
+    expect(ApiErrorSchema.parse(blocked.body).error).toBe('TOO_MANY_REQUESTS');
   });
 });

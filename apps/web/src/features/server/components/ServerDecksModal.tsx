@@ -3,8 +3,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/shared/ui/Button';
 import { Modal } from '@/shared/ui/Modal';
-import { useProfile, useServerStatus } from '../api/queries';
-import { ProfileForm } from './ProfileForm';
+import { useAccount } from '../api/queries';
+import { AccountForm } from './AccountForm';
 import { SaveDeckForm } from './SaveDeckForm';
 import { ServerDeckList } from './ServerDeckList';
 
@@ -16,15 +16,15 @@ interface ServerDecksModalProps {
 
 export const ServerDecksModal = ({ current, onLoad, onClose }: ServerDecksModalProps) => {
   const { t: translate } = useTranslation();
-  const { online, checking } = useServerStatus();
-  const profile = useProfile();
+  const { online, checking, failed, profile } = useAccount();
   const [message, setMessage] = useState<string | null>(null);
 
   const body = () => {
     if (checking) return null;
     if (!online)
       return <p className="max-w-[34cqw] text-center text-[1cqw]">{translate('server.offline')}</p>;
-    if (!profile) return <ProfileForm />;
+    if (failed) return <p role="alert">{translate('server.error')}</p>;
+    if (!profile) return <AccountForm />;
     return (
       <div className="flex w-[40cqw] flex-col gap-[0.8cqw] text-[1cqw]">
         <p className="text-[tan]">{translate('server.playingAs', { name: profile.name })}</p>

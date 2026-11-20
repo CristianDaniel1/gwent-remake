@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { config } from 'dotenv';
 import { Client } from 'pg';
 import type { TestProject } from 'vitest/node';
+import { TEST_DB } from './constants/test.constants';
 
 declare module 'vitest' {
   export interface ProvidedContext {
@@ -12,7 +13,6 @@ declare module 'vitest' {
 }
 
 const serverDir = resolve(import.meta.dirname, '..');
-const TEST_DB = 'gwent_test';
 
 /**
  * Prepares a test-only database (gwent_test) on the same Postgres as docker-compose:
@@ -43,5 +43,8 @@ export default async function setup(project: TestProject) {
     env: { ...process.env, DATABASE_URL: testUrl.toString() },
     stdio: 'ignore',
   });
+  // The workers start after this setup and inherit the variable: the application they import
+  // then connects to gwent_test, never to the development database of the .env file.
+  process.env.DATABASE_URL = testUrl.toString();
   project.provide('testDatabaseUrl', testUrl.toString());
 }

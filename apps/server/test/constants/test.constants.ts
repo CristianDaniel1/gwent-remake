@@ -1,11 +1,17 @@
 import { PREMADE_DECKS, type DeckList } from '@gwent/engine';
 import type { MatchResultKind } from '@gwent/shared';
 
+/** Database the e2e tests use (the only one they may empty). */
+export const TEST_DB = 'gwent_test';
+
 /** Profile id used by the unit tests. */
 export const PROFILE_ID = '11111111-1111-4111-8111-111111111111';
 
 /** Id of a second profile (the opponent, or the owner of someone else's data). */
 export const OTHER_PROFILE_ID = '22222222-2222-4222-8222-222222222222';
+
+/** Password of the accounts created by the tests. */
+export const TEST_PASSWORD = 'witcher-password';
 
 /** Valid UUID that never exists in the database. */
 export const MISSING_ID = '00000000-0000-4000-8000-000000000000';

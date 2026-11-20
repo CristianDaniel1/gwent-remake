@@ -10,6 +10,7 @@ import {
 import { dailyChallenge, dailyScore } from '@gwent/shared';
 import { waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
+import { apiServer, http, HttpResponse } from '@/test/msw';
 import { renderHookWithProviders } from '@/test/render';
 import { useDailyProgressStore } from '../store/daily-progress.store';
 import { useDailyResult } from './useDailyResult';
@@ -78,6 +79,33 @@ describe('useDailyResult', () => {
     rerender();
     renderResult(state, actions, attempt);
     await waitFor(() => expect(useDailyProgressStore.getState().progress?.attempts).toBe(1));
+  });
+
+  it('sends a win to the ranking once when the player is signed in', async () => {
+    const { state, actions } = playDaily('p1');
+    let sent = 0;
+    apiServer.use(
+      http.get('*/api/health', () => HttpResponse.json({ status: 'ok' })),
+      http.get('*/api/auth/session', () =>
+        HttpResponse.json({
+          profile: {
+            id: '11111111-1111-4111-8111-111111111111',
+            name: 'Ciri',
+            username: 'ciri',
+            createdAt: '2026-01-01T00:00:00.000Z',
+          },
+        }),
+      ),
+      http.post('*/api/daily/:date/entries', () => {
+        sent += 1;
+        return HttpResponse.json({ date: DATE, entries: [] });
+      }),
+    );
+    const origin = {};
+    const { result, rerender } = renderResult(state, actions, origin);
+    await waitFor(() => expect(result.current.status).toBe('saved'));
+    rerender();
+    expect(sent).toBe(1);
   });
 
   it('records nothing while the match is being played', () => {

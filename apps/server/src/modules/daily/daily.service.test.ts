@@ -79,7 +79,7 @@ describe('DailyService', () => {
   describe('submit', () => {
     it('saves the score of a won challenge', async () => {
       const match = winOf(TODAY);
-      await service.submit(TODAY, { profileId: PROFILE_ID, actions: match.actions });
+      await service.submit(TODAY, PROFILE_ID, { actions: match.actions });
       expect(repository.saveBest).toHaveBeenCalledWith(
         expect.objectContaining({ profileId: PROFILE_ID, date: TODAY, score: match.score }),
       );
@@ -87,26 +87,26 @@ describe('DailyService', () => {
 
     it("accepts yesterday's challenge for a match that ended after midnight", async () => {
       const match = winOf(YESTERDAY);
-      await service.submit(YESTERDAY, { profileId: PROFILE_ID, actions: match.actions });
+      await service.submit(YESTERDAY, PROFILE_ID, { actions: match.actions });
       expect(repository.saveBest).toHaveBeenCalledOnce();
     });
 
     it.each(CLOSED_DAYS)('rejects the closed day %s', async (date) => {
       const match = winOf(date);
-      const sending = service.submit(date, { profileId: PROFILE_ID, actions: match.actions });
+      const sending = service.submit(date, PROFILE_ID, { actions: match.actions });
       await expect(sending).rejects.toThrow('The challenge of this day is closed');
       expect(repository.saveBest).not.toHaveBeenCalled();
     });
 
     it('rejects a lost challenge', async () => {
-      const sending = service.submit(TODAY, { profileId: PROFILE_ID, actions: loss.actions });
+      const sending = service.submit(TODAY, PROFILE_ID, { actions: loss.actions });
       await expect(sending).rejects.toThrow('Only won challenges enter the ranking');
       expect(repository.saveBest).not.toHaveBeenCalled();
     });
 
     it('rejects the actions of another day', async () => {
       const match = winOf(OTHER_DAY);
-      const sending = service.submit(TODAY, { profileId: PROFILE_ID, actions: match.actions });
+      const sending = service.submit(TODAY, PROFILE_ID, { actions: match.actions });
       await expect(sending).rejects.toBeInstanceOf(UnprocessableEntityException);
       expect(repository.saveBest).not.toHaveBeenCalled();
     });

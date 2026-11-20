@@ -1,5 +1,6 @@
 import { test as base, expect, type BrowserContext, type Page } from '@playwright/test';
 import { trackPageErrors } from '../helpers/page-errors';
+import { AccountPage } from '../pages/account.page';
 import { DailyPage } from '../pages/daily.page';
 import { DeckBuilderPage } from '../pages/deck-builder.page';
 import { HistoryPage } from '../pages/history.page';
@@ -30,6 +31,7 @@ interface Fixtures {
   replay: ReplayPage;
   puzzles: PuzzlesPage;
   daily: DailyPage;
+  account: AccountPage;
 }
 
 export const test = base.extend<Fixtures>({
@@ -64,6 +66,10 @@ export const test = base.extend<Fixtures>({
 
   match: async ({ page }, use) => {
     await use(new MatchPage(page));
+  },
+
+  account: async ({ page }, use) => {
+    await use(new AccountPage(page));
   },
 
   deckBuilder: async ({ page }, use) => {

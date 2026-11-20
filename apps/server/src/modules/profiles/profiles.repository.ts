@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
+import type { NewAccount } from './interfaces/profile.interfaces';
 
 /** Database access for profiles. */
 @Injectable()
@@ -7,27 +8,35 @@ export class ProfilesRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   /**
-   * Inserts a profile.
+   * Inserts an account.
    *
-   * @param name - Player name.
+   * @param account - Name, username and password hash.
    * @returns The created row.
    */
-  create(name: string) {
-    return this.prisma.profile.create({ data: { name } });
+  createAccount(account: NewAccount) {
+    return this.prisma.profile.create({ data: account });
+  }
+
+  /**
+   * Turns a profile from before accounts into an account, only while it has no username.
+   *
+   * @param id - Profile id.
+   * @param account - Name, username and password hash.
+   * @returns How many profiles changed (0 or 1).
+   */
+  async claim(id: string, account: NewAccount): Promise<number> {
+    const { count } = await this.prisma.profile.updateMany({
+      where: { id, username: null },
+      data: account,
+    });
+    return count;
   }
 
   findById(id: string) {
     return this.prisma.profile.findUnique({ where: { id } });
   }
 
-  /**
-   * Changes the name of a profile.
-   *
-   * @param id - Profile id.
-   * @param name - New player name.
-   * @returns The updated row.
-   */
-  rename(id: string, name: string) {
-    return this.prisma.profile.update({ where: { id }, data: { name } });
+  findByUsername(username: string) {
+    return this.prisma.profile.findUnique({ where: { username } });
   }
 }

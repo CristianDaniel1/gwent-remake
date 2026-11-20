@@ -1,4 +1,5 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Post, UseGuards } from '@nestjs/common';
+import { ProfileOwnerGuard } from '../auth/guards/profile-owner.guard';
 import { CreateMatchDto } from './dto/create-match.dto';
 import { MatchesService } from './matches.service';
 
@@ -13,10 +14,12 @@ export class MatchesController {
    * @param profileId - Profile that played.
    * @param body - Seed, decks, mutators and actions of the match.
    * @returns The saved match summary.
-   * @throws NotFoundException - 404 when the profile does not exist.
+   * @throws UnauthorizedException - 401 without a session.
+   * @throws ForbiddenException - 403 for another player's profile.
    * @throws UnprocessableEntityException - 422 when the match cannot be replayed or did not finish.
    */
   @Post('profiles/:profileId/matches')
+  @UseGuards(ProfileOwnerGuard)
   recordMatch(@Param('profileId', ParseUUIDPipe) profileId: string, @Body() body: CreateMatchDto) {
     return this.matches.record(profileId, body);
   }
@@ -26,9 +29,11 @@ export class MatchesController {
    *
    * @param profileId - Profile id.
    * @returns The match summaries, newest first.
-   * @throws NotFoundException - 404 when the profile does not exist.
+   * @throws UnauthorizedException - 401 without a session.
+   * @throws ForbiddenException - 403 for another player's profile.
    */
   @Get('profiles/:profileId/matches')
+  @UseGuards(ProfileOwnerGuard)
   listHistory(@Param('profileId', ParseUUIDPipe) profileId: string) {
     return this.matches.history(profileId);
   }

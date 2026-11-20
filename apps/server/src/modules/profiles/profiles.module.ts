@@ -1,11 +1,9 @@
 import { Module } from '@nestjs/common';
-import { ProfilesController } from './profiles.controller';
 import { ProfilesRepository } from './profiles.repository';
 import { ProfilesService } from './profiles.service';
 
-/** Profiles; exports the service so decks and matches can check that a profile exists. */
+/** Player accounts; exports the service for sign-in, decks, matches and the daily challenge. */
 @Module({
-  controllers: [ProfilesController],
   providers: [ProfilesService, ProfilesRepository],
   exports: [ProfilesService],
 })

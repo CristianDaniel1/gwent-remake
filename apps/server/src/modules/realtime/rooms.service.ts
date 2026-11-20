@@ -17,7 +17,6 @@ import {
 import type {
   CreateRoom,
   EmoteId,
-  EnterRoom,
   JoinedRoom,
   LiveRoom,
   RoomClosedReason,
@@ -28,12 +27,13 @@ import { MATCH_RECORDER } from '../matches/constants/matches.constants';
 import type { MatchRecorder } from '../matches/interfaces/match-recorder.interface';
 import { MAX_MATCH_SEED, REALTIME_OPTIONS } from './constants/realtime.constants';
 import { RealtimeError } from './errors/realtime.error';
+import { isSameAccount } from './helpers/accounts';
 import { randomRoomCode } from './helpers/room-code';
 import { toRoomView } from './helpers/room-view';
 import { timeoutAction, waitingFor } from './helpers/turns';
 import type { RealtimeOptions } from './interfaces/realtime-options.interface';
 import type { RoomNotifier } from './interfaces/room-notifier.interface';
-import type { QueuedPlayer, Room, SeatLocation } from './interfaces/room.interfaces';
+import type { PlayerEntry, QueuedPlayer, Room, SeatLocation } from './interfaces/room.interfaces';
 
 /**
  * Multiplayer rooms, in memory. The server is the authority: it keeps the full state,
@@ -75,11 +75,11 @@ export class RoomsService implements OnModuleDestroy {
    * Creates a room and seats the player as p1.
    *
    * @param socketId - Player socket.
-   * @param request - Player name, deck, optional profile id and the match rules.
+   * @param request - Player name, deck, signed-in account and the match rules.
    * @returns The session token and the room.
    * @throws RealtimeError - ALREADY_IN_ROOM, INVALID_DECK or INVALID_MUTATORS.
    */
-  create(socketId: string, request: CreateRoom): JoinedRoom {
+  create(socketId: string, request: CreateRoom & PlayerEntry): JoinedRoom {
     this.assertFree(socketId);
     this.assertPlayable(request.deck);
     const mutators = [...new Set(request.mutators ?? [])];
@@ -102,16 +102,20 @@ export class RoomsService implements OnModuleDestroy {
    * Seats the player as p2 and starts the match.
    *
    * @param socketId - Player socket.
-   * @param request - Room code, player name, deck and optional profile id.
+   * @param request - Room code, player name, deck and signed-in account.
    * @returns The session token and the room.
-   * @throws RealtimeError - ALREADY_IN_ROOM, INVALID_DECK, ROOM_NOT_FOUND or ROOM_FULL.
+   * @throws RealtimeError - ALREADY_IN_ROOM, INVALID_DECK, ROOM_NOT_FOUND, ROOM_FULL or
+   * SAME_ACCOUNT (the host is signed in with the same account).
    */
-  join(socketId: string, request: EnterRoom & { code: string }): JoinedRoom {
+  join(socketId: string, request: PlayerEntry & { code: string }): JoinedRoom {
     this.assertFree(socketId);
     this.assertPlayable(request.deck);
     const room = this.rooms.get(request.code);
     if (!room) throw new RealtimeError('ROOM_NOT_FOUND');
     if (room.seats.p2) throw new RealtimeError('ROOM_FULL');
+    if (isSameAccount(room.seats.p1?.profileId, request.profileId)) {
+      throw new RealtimeError('SAME_ACCOUNT');
+    }
     const joined = this.seat(room, 'p2', socketId, request);
     this.startGame(room);
     return joined;
@@ -121,15 +125,19 @@ export class RoomsService implements OnModuleDestroy {
    * Quick match: the first player waits; the second is paired with them in a new room.
    *
    * @param socketId - Player socket.
-   * @param request - Player name, deck and optional profile id.
+   * @param request - Player name, deck and signed-in account.
    * @returns 0 when the player waits, 1 when they were paired.
    * @throws RealtimeError - ALREADY_IN_ROOM or INVALID_DECK.
    */
-  enqueue(socketId: string, request: EnterRoom): { waiting: number } {
+  enqueue(socketId: string, request: PlayerEntry): { waiting: number } {
     this.assertFree(socketId);
     this.assertPlayable(request.deck);
     this.dequeue(socketId);
     const partner = this.queue.shift();
+    if (partner && isSameAccount(partner.profileId, request.profileId)) {
+      this.queue.unshift(partner);
+      throw new RealtimeError('SAME_ACCOUNT');
+    }
     if (!partner) {
       this.queue.push({ ...request, socketId });
       return { waiting: 0 };
@@ -304,7 +312,7 @@ export class RoomsService implements OnModuleDestroy {
     return this.rooms.size;
   }
 
-  private seat(room: Room, player: PlayerId, socketId: string, request: EnterRoom): JoinedRoom {
+  private seat(room: Room, player: PlayerId, socketId: string, request: PlayerEntry): JoinedRoom {
     const token = randomUUID();
     room.seats[player] = {
       token,

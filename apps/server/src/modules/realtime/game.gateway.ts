@@ -28,10 +28,14 @@ import {
 } from '@gwent/shared';
 import type { z } from 'zod';
 import { describeError } from '../../common/helpers/describe-error';
+import { AuthService } from '../auth/auth.service';
+import { readSessionToken } from '../auth/helpers/session-cookie';
+import { hashSessionToken } from '../auth/helpers/session-token';
 import { RealtimeError } from './errors/realtime.error';
 import { RateLimiter } from './helpers/rate-limiter';
 import type { GameServer, GameSocket } from './interfaces/game-socket.interface';
 import type { RoomNotifier } from './interfaces/room-notifier.interface';
+import type { PlayerEntry } from './interfaces/room.interfaces';
 import { RoomsService } from './rooms.service';
 
 /**
@@ -46,11 +50,16 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect, RoomNoti
   @WebSocketServer()
   private readonly server!: GameServer;
 
-  constructor(private readonly rooms: RoomsService) {}
+  constructor(
+    private readonly rooms: RoomsService,
+    private readonly auth: AuthService,
+  ) {}
 
-  /** Registers the gateway as the way the rooms talk to the players. */
+  /** Registers the gateway as the way the rooms talk to the players and reads each new socket's account. */
   afterInit() {
     this.rooms.setNotifier(this);
+    this.server.use((socket, next) => void this.identify(socket, next));
+    this.auth.onLogout((tokenHash) => this.forgetSession(tokenHash));
   }
 
   /**
@@ -67,13 +76,13 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect, RoomNoti
    * Creates a room and seats the client as p1.
    *
    * @param client - Socket that sent the message.
-   * @param body - Player name, deck, optional profile id and the match rules.
+   * @param body - Player name, deck and the match rules.
    * @returns The session token and the room, or an error code.
    */
   @SubscribeMessage('room:create')
   createRoom(@ConnectedSocket() client: GameSocket, @MessageBody() body: unknown): Ack<JoinedRoom> {
     return this.handle(client, CreateRoomSchema, body, (request) =>
-      this.rooms.create(client.id, request),
+      this.rooms.create(client.id, { ...request, ...this.accountOf(client) }),
     );
   }
 
@@ -81,13 +90,13 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect, RoomNoti
    * Seats the client as p2 in a room and starts the match.
    *
    * @param client - Socket that sent the message.
-   * @param body - Room code, player name, deck and optional profile id.
+   * @param body - Room code, player name and deck.
    * @returns The session token and the room, or an error code.
    */
   @SubscribeMessage('room:join')
   joinRoom(@ConnectedSocket() client: GameSocket, @MessageBody() body: unknown): Ack<JoinedRoom> {
     return this.handle(client, JoinRoomSchema, body, (request) =>
-      this.rooms.join(client.id, request),
+      this.rooms.join(client.id, { ...request, ...this.accountOf(client) }),
     );
   }
 
@@ -95,7 +104,7 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect, RoomNoti
    * Enters the quick match queue, pairing the client with whoever is waiting.
    *
    * @param client - Socket that sent the message.
-   * @param body - Player name, deck and optional profile id.
+   * @param body - Player name and deck.
    * @returns 0 when the client waits, 1 when it was paired, or an error code.
    */
   @SubscribeMessage('queue:join')
@@ -104,7 +113,7 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect, RoomNoti
     @MessageBody() body: unknown,
   ): Ack<{ waiting: number }> {
     return this.handle(client, EnterRoomSchema, body, (request) =>
-      this.rooms.enqueue(client.id, request),
+      this.rooms.enqueue(client.id, { ...request, ...this.accountOf(client) }),
     );
   }
 
@@ -272,6 +281,53 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect, RoomNoti
    */
   emote(socketId: string, emote: RoomEmote) {
     this.server.to(socketId).emit('room:emote', emote);
+  }
+
+  /**
+   * Reads the account of a new socket from the session cookie of the handshake. A socket without
+   * a valid session plays anonymously.
+   *
+   * @param socket - Socket that is connecting.
+   * @param next - Lets the connection go on.
+   */
+  private async identify(socket: GameSocket, next: () => void) {
+    try {
+      const token = readSessionToken(socket.handshake.headers.cookie);
+      const profile = await this.auth.profileForToken(token);
+      if (profile && token) {
+        socket.data.profile = profile;
+        socket.data.sessionHash = hashSessionToken(token);
+      }
+    } catch (error) {
+      this.logger.error('Could not read the session of a socket', describeError(error));
+    } finally {
+      next();
+    }
+  }
+
+  /**
+   * Makes the sockets of a session that signed out play anonymously from now on.
+   *
+   * @param tokenHash - Hash of the token of the session that ended.
+   */
+  private forgetSession(tokenHash: string) {
+    for (const socket of this.server.sockets.sockets.values()) {
+      if (socket.data.sessionHash !== tokenHash) continue;
+      delete socket.data.profile;
+      delete socket.data.sessionHash;
+    }
+  }
+
+  /**
+   * Name and profile of a signed-in player: they play with the account name and the match goes to
+   * their history.
+   *
+   * @param client - Socket that sent the message.
+   * @returns The account fields to add to the request (none for an anonymous player).
+   */
+  private accountOf(client: GameSocket): Partial<PlayerEntry> {
+    const { profile } = client.data;
+    return profile ? { name: profile.name, profileId: profile.id } : {};
   }
 
   /**

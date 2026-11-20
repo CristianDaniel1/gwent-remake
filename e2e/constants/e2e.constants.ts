@@ -10,11 +10,8 @@ export const SETTINGS_STORAGE_KEY = 'gwent:settings';
 /** Version of the persisted settings (apps/web settings.store.ts); update both together. */
 export const SETTINGS_STORE_VERSION = 2;
 
-/** localStorage key of the server profile store (apps/web profile.store.ts). */
-export const PROFILE_STORAGE_KEY = 'gwent:profile';
-
-/** Version of the persisted profile (apps/web profile.store.ts); update both together. */
-export const PROFILE_STORE_VERSION = 1;
+/** Password of the accounts the suite creates. */
+export const E2E_PASSWORD = 'witcher-password';
 
 /** Console errors of a failed API request: the browser's own and the app's reportError ones. */
 export const FAILED_REQUEST_ERRORS = /Failed to load resource|^\[[^\]]+\]/;

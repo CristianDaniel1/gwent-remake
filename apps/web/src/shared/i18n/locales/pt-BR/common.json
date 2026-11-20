@@ -124,9 +124,6 @@
     "button": "Baralhos no servidor",
     "title": "Baralhos no servidor",
     "offline": "Servidor offline: seus baralhos ficam salvos só neste navegador. Para usar o servidor: docker compose up -d e pnpm dev:server.",
-    "profileName": "Seu nome",
-    "createProfile": "Criar perfil no servidor",
-    "profileHint": "Crie um perfil para guardar baralhos e o histórico de partidas no servidor.",
     "saveAs": "Nome do baralho",
     "save": "Salvar baralho atual",
     "load": "Carregar",
@@ -136,6 +133,27 @@
     "loaded": "Baralho carregado",
     "error": "Não foi possível falar com o servidor.",
     "playingAs": "Perfil: {{name}}"
+  },
+  "account": {
+    "menu": "Conta",
+    "title": "Conta",
+    "intro": "Com uma conta, seus baralhos e o histórico ficam no servidor e suas vitórias entram no ranking do desafio diário. Sem conta, o resto do jogo continua liberado.",
+    "signIn": "Entrar",
+    "signUp": "Criar conta",
+    "username": "Nome de usuário",
+    "password": "Senha",
+    "rules_one": "Nome de usuário: 3 a 20 letras, números ou _. Senha: pelo menos {{count}} caractere. Não há como recuperar a senha, então guarde-a bem.",
+    "rules_other": "Nome de usuário: 3 a 20 letras, números ou _. Senha: pelo menos {{count}} caracteres. Não há como recuperar a senha, então guarde-a bem.",
+    "signedInAs": "Conectado como {{name}}",
+    "signOut": "Sair da conta",
+    "errors": {
+      "invalidData": "Confira o nome de usuário e a senha.",
+      "invalidCredentials": "Nome de usuário ou senha incorretos.",
+      "usernameTaken": "Esse nome de usuário já existe.",
+      "tooManyAttempts": "Muitas tentativas. Espere um minuto e tente de novo."
+    },
+    "toRegister": "Ainda não tem conta? Criar uma",
+    "toLogin": "Já tem conta? Entrar"
   },
   "history": {
     "menu": "Histórico",
@@ -201,7 +219,8 @@
       "SESSION_NOT_FOUND": "A sala não existe mais.",
       "NOT_IN_ROOM": "Você não está numa sala.",
       "ILLEGAL_ACTION": "Jogada inválida.",
-      "INVALID_MUTATORS": "Mutador desconhecido."
+      "INVALID_MUTATORS": "Mutador desconhecido.",
+      "SAME_ACCOUNT": "Essa conta já está do outro lado da mesa."
     },
     "watch": "Assistir",
     "watchByCode": "Assistir pelo código",

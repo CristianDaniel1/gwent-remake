@@ -8,19 +8,43 @@ import { DeckSchema } from '../schemas/deck';
 const Uuid = z.uuid();
 const IsoDate = z.iso.datetime({ offset: true });
 
-// --- Profiles ---
+// --- Accounts ---
 
-export const CreateProfileSchema = z.object({
-  name: z.string().trim().min(1).max(40),
+/** Minimum length of a password. */
+export const PASSWORD_MIN_LENGTH = 8;
+
+/** Login name: letters, digits and underscore; unique without telling case apart. */
+export const UsernameSchema = z
+  .string()
+  .trim()
+  .min(3)
+  .max(20)
+  .regex(/^[A-Za-z0-9_]+$/);
+
+export const PasswordSchema = z.string().min(PASSWORD_MIN_LENGTH).max(128);
+
+export const LoginSchema = z.object({ username: UsernameSchema, password: PasswordSchema });
+export type Login = z.infer<typeof LoginSchema>;
+
+export const RegisterSchema = LoginSchema.extend({
+  /** Profile from before accounts kept by this browser: its decks and history move to the account. */
+  claimProfileId: Uuid.optional(),
 });
-export type CreateProfile = z.infer<typeof CreateProfileSchema>;
+export type Register = z.infer<typeof RegisterSchema>;
 
 export const ProfileSchema = z.object({
   id: Uuid,
+  /** Name shown to other players (the username with its casing). */
   name: z.string(),
+  /** Login name in lowercase. */
+  username: z.string(),
   createdAt: IsoDate,
 });
 export type Profile = z.infer<typeof ProfileSchema>;
+
+/** Who is signed in on this browser: no profile for a player without an account. */
+export const SessionSchema = z.object({ profile: ProfileSchema.optional() });
+export type Session = z.infer<typeof SessionSchema>;
 
 // --- Decks ---
 
@@ -150,7 +174,6 @@ export type ApiError = z.infer<typeof ApiErrorSchema>;
 
 /** Sends a won daily challenge: the server rebuilds the match of the day and replays it. */
 export const SubmitDailySchema = z.object({
-  profileId: Uuid,
   actions: z.array(GameActionSchema).min(1).max(MAX_MATCH_ACTIONS),
 });
 export type SubmitDaily = z.infer<typeof SubmitDailySchema>;

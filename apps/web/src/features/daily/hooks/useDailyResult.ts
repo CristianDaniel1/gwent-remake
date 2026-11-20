@@ -4,7 +4,8 @@ import { useProfile, useServerStatus, useSubmitDaily } from '@/features/server';
 import type { DailyAttempt, DailySubmissionStatus } from '../interfaces/progress';
 import { useDailyProgressStore } from '../store/daily-progress.store';
 
-const handled = new WeakSet<object>();
+const recorded = new WeakSet<object>();
+const submitted = new WeakSet<object>();
 
 const submissionStatus = (
   finished: boolean,
@@ -43,11 +44,16 @@ export const useDailyResult = ({ date, attempt }: DailyResultInput) => {
   const score = finished ? dailyScore(attempt.state) : null;
 
   useEffect(() => {
-    if (!attempt || !finished || handled.has(attempt.origin)) return;
-    handled.add(attempt.origin);
+    if (!attempt || !finished || recorded.has(attempt.origin)) return;
+    recorded.add(attempt.origin);
     recordAttempt(date, won ? score : null);
-    if (won && online && profile) mutate(attempt.actions);
-  }, [attempt, finished, won, score, date, online, profile, recordAttempt, mutate]);
+  }, [attempt, finished, won, score, date, recordAttempt]);
+
+  useEffect(() => {
+    if (!attempt || !won || !online || !profile || submitted.has(attempt.origin)) return;
+    submitted.add(attempt.origin);
+    mutate(attempt.actions);
+  }, [attempt, won, online, profile, mutate]);
 
   return { score, status: submissionStatus(finished, won, online, !!profile, submit) };
 };

@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AuthModule } from '../auth/auth.module';
 import { ProfilesModule } from '../profiles/profiles.module';
 import { MatchReplayer } from './match-replayer';
 import { MatchesController } from './matches.controller';
@@ -10,7 +11,7 @@ import { MatchesService } from './matches.service';
  * (the daily challenge checks matches).
  */
 @Module({
-  imports: [ProfilesModule],
+  imports: [ProfilesModule, AuthModule],
   controllers: [MatchesController],
   providers: [MatchesService, MatchesRepository, MatchReplayer],
   exports: [MatchesService, MatchReplayer],

@@ -23,13 +23,18 @@ export class DailyService {
    * profile's best score.
    *
    * @param date - Challenge day (YYYY-MM-DD).
-   * @param input - Profile and every action of the match.
+   * @param profileId - Profile that played.
+   * @param input - Every action of the match.
    * @returns The ranking of the day, with the profile's entry.
    * @throws NotFoundException - When the profile does not exist.
    * @throws UnprocessableEntityException - When the day is closed, the match cannot be replayed or
    * the player did not win.
    */
-  async submit(date: string, { profileId, actions }: SubmitDaily): Promise<DailyLeaderboard> {
+  async submit(
+    date: string,
+    profileId: string,
+    { actions }: SubmitDaily,
+  ): Promise<DailyLeaderboard> {
     if (!openDailyDates(this.clock.now()).includes(date)) {
       throw new UnprocessableEntityException('The challenge of this day is closed');
     }

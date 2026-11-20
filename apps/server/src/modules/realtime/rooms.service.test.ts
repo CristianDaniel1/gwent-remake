@@ -113,6 +113,29 @@ describe('RoomsService', () => {
       expect(notifier.lastRoom('queue-1')?.status).toBe('playing');
     });
 
+    it('does not seat one account on both sides of a room', () => {
+      const host = rooms.create(SOCKETS.p1, {
+        name: 'Geralt',
+        deck: TEST_DECKS.p1,
+        profileId: PROFILE_ID,
+      });
+      const sameAccount = { name: 'Geralt', deck: TEST_DECKS.p2, profileId: PROFILE_ID };
+      expect(() => rooms.join(SOCKETS.p2, { ...sameAccount, code: host.room.code })).toThrow(
+        'SAME_ACCOUNT',
+      );
+      expect(notifier.lastRoom(SOCKETS.p1)?.status).toBe('waiting');
+    });
+
+    it('keeps an account waiting in the quick match instead of pairing it with itself', () => {
+      const account = { name: 'Geralt', deck: TEST_DECKS.p1, profileId: PROFILE_ID };
+      rooms.enqueue('queue-1', account);
+      expect(() => rooms.enqueue('queue-2', account)).toThrow('SAME_ACCOUNT');
+      expect(rooms.enqueue('queue-3', { name: 'Ciri', deck: TEST_DECKS.p2 })).toEqual({
+        waiting: 1,
+      });
+      expect(notifier.joinedBy.get('queue-1')?.room.you).toBe('p1');
+    });
+
     it('does not pair a player who left the queue', () => {
       rooms.enqueue('queue-1', { name: 'Geralt', deck: TEST_DECKS.p1 });
       rooms.dequeue('queue-1');

@@ -1,16 +1,18 @@
 import { DEFAULT_SEED, SERVER_TAG, SLOW_TAG } from '../constants/e2e.constants';
 import { expect, test } from '../fixtures/test';
+import { uniqueUsername } from '../helpers/accounts';
 
 test.describe('Server profile and history', { tag: SERVER_TAG }, () => {
   test(
     'saves a deck, records a match and opens its replay from the history',
     { tag: SLOW_TAG },
-    async ({ page, deckBuilder, match, replay }) => {
-      const profileName = `E2E ${Date.now()}`;
+    async ({ page, deckBuilder, account, match, replay }) => {
+      const profileName = uniqueUsername('hist');
 
-      await test.step('create a profile and save the deck on the server', async () => {
+      await test.step('create an account and save the deck on the server', async () => {
         await deckBuilder.open();
-        await deckBuilder.createServerProfile(profileName);
+        await deckBuilder.openServerDecks();
+        await account.register(profileName);
         await expect(page.getByText(`Perfil: ${profileName}`)).toBeVisible();
         await deckBuilder.saveCurrentDeckOnServer();
         await expect(page.getByText('Baralho salvo no servidor')).toBeVisible();

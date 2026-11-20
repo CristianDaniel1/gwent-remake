@@ -12,3 +12,6 @@ export const MOVE_TIMEOUT_MS = 10_000;
 
 /** Timeout of the live matches request, in milliseconds. */
 export const LIVE_ROOMS_TIMEOUT_MS = 5000;
+
+/** Account id of a player who is not signed in, to tell when the connection must change. */
+export const ANONYMOUS_ACCOUNT = 'anonymous';

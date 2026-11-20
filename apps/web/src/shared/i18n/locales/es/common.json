@@ -124,9 +124,6 @@
     "button": "Mazos en el servidor",
     "title": "Mazos en el servidor",
     "offline": "Servidor desconectado: tus mazos se guardan solo en este navegador. Para usar el servidor: docker compose up -d y pnpm dev:server.",
-    "profileName": "Tu nombre",
-    "createProfile": "Crear perfil en el servidor",
-    "profileHint": "Crea un perfil para guardar mazos y el historial de partidas en el servidor.",
     "saveAs": "Nombre del mazo",
     "save": "Guardar mazo actual",
     "load": "Cargar",
@@ -136,6 +133,27 @@
     "loaded": "Mazo cargado",
     "error": "No se pudo conectar con el servidor.",
     "playingAs": "Perfil: {{name}}"
+  },
+  "account": {
+    "menu": "Cuenta",
+    "title": "Cuenta",
+    "intro": "Con una cuenta, tus mazos y el historial se guardan en el servidor y tus victorias entran en el ranking del desafío diario. Sin cuenta, el resto del juego sigue disponible.",
+    "signIn": "Entrar",
+    "signUp": "Crear cuenta",
+    "username": "Nombre de usuario",
+    "password": "Contraseña",
+    "rules_one": "Nombre de usuario: de 3 a 20 letras, números o _. Contraseña: al menos {{count}} carácter. No hay forma de recuperar la contraseña, así que guárdala bien.",
+    "rules_other": "Nombre de usuario: de 3 a 20 letras, números o _. Contraseña: al menos {{count}} caracteres. No hay forma de recuperar la contraseña, así que guárdala bien.",
+    "signedInAs": "Conectado como {{name}}",
+    "signOut": "Cerrar sesión",
+    "errors": {
+      "invalidData": "Revisa el nombre de usuario y la contraseña.",
+      "invalidCredentials": "Nombre de usuario o contraseña incorrectos.",
+      "usernameTaken": "Ese nombre de usuario ya existe.",
+      "tooManyAttempts": "Demasiados intentos. Espera un minuto y vuelve a intentarlo."
+    },
+    "toRegister": "¿Aún no tienes cuenta? Crea una",
+    "toLogin": "¿Ya tienes cuenta? Entra"
   },
   "history": {
     "menu": "Historial",
@@ -201,7 +219,8 @@
       "SESSION_NOT_FOUND": "La sala ya no existe.",
       "NOT_IN_ROOM": "No estás en una sala.",
       "ILLEGAL_ACTION": "Jugada no válida.",
-      "INVALID_MUTATORS": "Mutador desconocido."
+      "INVALID_MUTATORS": "Mutador desconocido.",
+      "SAME_ACCOUNT": "Esa cuenta ya está al otro lado de la mesa."
     },
     "watch": "Ver",
     "watchByCode": "Ver por código",

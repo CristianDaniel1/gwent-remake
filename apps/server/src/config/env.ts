@@ -7,6 +7,10 @@ export const EnvSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
   /** Frontend origin allowed by CORS. */
   WEB_ORIGIN: z.string().default('http://localhost:5173'),
+  /** Sign-in and account creation attempts per minute from one address. */
+  AUTH_RATE_LIMIT: z.coerce.number().int().min(1).default(10),
+  /** Proxies in front of the server (0 = none), so the rate limit sees each player's address. */
+  TRUST_PROXY: z.coerce.number().int().min(0).default(0),
 });
 
 export type Env = z.infer<typeof EnvSchema>;

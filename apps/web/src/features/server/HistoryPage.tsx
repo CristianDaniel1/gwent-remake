@@ -6,15 +6,14 @@ import { parseReplayFile } from '@/shared/lib/replay-file';
 import { BackButton } from '@/shared/ui/BackButton';
 import { FileButton } from '@/shared/ui/FileButton';
 import { Stage } from '@/shared/ui/Stage';
-import { useMatchHistory, useProfile, useServerStatus } from './api/queries';
+import { useAccount, useMatchHistory } from './api/queries';
 import { MatchHistoryTable } from './components/MatchHistoryTable';
-import { ProfileForm } from './components/ProfileForm';
+import { AccountForm } from './components/AccountForm';
 
 export const HistoryPage = () => {
   const { t: translate } = useTranslation();
   const navigate = useNavigate();
-  const { online, checking } = useServerStatus();
-  const profile = useProfile();
+  const { online, checking, failed, profile } = useAccount();
   const history = useMatchHistory();
   const [fileError, setFileError] = useState(false);
 
@@ -27,7 +26,8 @@ export const HistoryPage = () => {
   const content = () => {
     if (checking) return null;
     if (!online) return <p className="max-w-[40cqw] text-center">{translate('server.offline')}</p>;
-    if (!profile) return <ProfileForm />;
+    if (failed) return <p role="alert">{translate('server.error')}</p>;
+    if (!profile) return <AccountForm />;
     if (history.isError) return <p role="alert">{translate('server.error')}</p>;
     if (!history.data) return null;
     if (!history.data.length) return <p>{translate('history.empty')}</p>;

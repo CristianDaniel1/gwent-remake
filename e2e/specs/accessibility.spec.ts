@@ -102,6 +102,13 @@ const SCREENS: Screen[] = [
       await expect(page.getByRole('heading', { name: 'Histórico de partidas' })).toBeVisible();
     },
   },
+  {
+    name: 'account',
+    open: async (page) => {
+      await page.goto('/account');
+      await expect(page.getByRole('heading', { name: 'Conta' })).toBeVisible();
+    },
+  },
 ];
 
 test.describe('Accessibility', () => {

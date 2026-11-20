@@ -1,10 +1,5 @@
 import type { Page } from '@playwright/test';
-import {
-  PROFILE_STORAGE_KEY,
-  PROFILE_STORE_VERSION,
-  SETTINGS_STORAGE_KEY,
-  SETTINGS_STORE_VERSION,
-} from '../constants/e2e.constants';
+import { SETTINGS_STORAGE_KEY, SETTINGS_STORE_VERSION } from '../constants/e2e.constants';
 
 /** Settings a test can start with (a subset of the app's settings store). */
 export interface SeedSettings {
@@ -12,13 +7,6 @@ export interface SeedSettings {
   mutators?: string[];
   sound?: boolean;
   language?: string;
-}
-
-/** Server profile a test can start with, as the app keeps it in the browser. */
-export interface SeedProfile {
-  id: string;
-  name: string;
-  createdAt: string;
 }
 
 /**
@@ -44,12 +32,3 @@ const seedStore = async (page: Page, key: string, version: number, state: unknow
  */
 export const seedSettings = (page: Page, settings: SeedSettings) =>
   seedStore(page, SETTINGS_STORAGE_KEY, SETTINGS_STORE_VERSION, settings);
-
-/**
- * Stores a server profile before the app loads, as if the player had created it earlier.
- *
- * @param page - Page that will open the app.
- * @param profile - Profile to store.
- */
-export const seedProfile = (page: Page, profile: SeedProfile) =>
-  seedStore(page, PROFILE_STORAGE_KEY, PROFILE_STORE_VERSION, { profile });

@@ -124,9 +124,6 @@
     "button": "Server decks",
     "title": "Decks on the server",
     "offline": "Server offline: your decks are saved only in this browser. To use the server: docker compose up -d and pnpm dev:server.",
-    "profileName": "Your name",
-    "createProfile": "Create server profile",
-    "profileHint": "Create a profile to keep decks and match history on the server.",
     "saveAs": "Deck name",
     "save": "Save current deck",
     "load": "Load",
@@ -136,6 +133,27 @@
     "loaded": "Deck loaded",
     "error": "Couldn't reach the server.",
     "playingAs": "Profile: {{name}}"
+  },
+  "account": {
+    "menu": "Account",
+    "title": "Account",
+    "intro": "With an account, your decks and history are kept on the server and your wins enter the daily challenge ranking. Without one, the rest of the game stays open.",
+    "signIn": "Sign in",
+    "signUp": "Create account",
+    "username": "Username",
+    "password": "Password",
+    "rules_one": "Username: 3 to 20 letters, digits or _. Password: at least {{count}} character. There is no way to recover the password, so keep it safe.",
+    "rules_other": "Username: 3 to 20 letters, digits or _. Password: at least {{count}} characters. There is no way to recover the password, so keep it safe.",
+    "signedInAs": "Signed in as {{name}}",
+    "signOut": "Sign out",
+    "errors": {
+      "invalidData": "Check the username and the password.",
+      "invalidCredentials": "Wrong username or password.",
+      "usernameTaken": "This username is taken.",
+      "tooManyAttempts": "Too many attempts. Wait a minute and try again."
+    },
+    "toRegister": "No account yet? Create one",
+    "toLogin": "Already have an account? Sign in"
   },
   "history": {
     "menu": "History",
@@ -201,7 +219,8 @@
       "SESSION_NOT_FOUND": "That room no longer exists.",
       "NOT_IN_ROOM": "You're not in a room.",
       "ILLEGAL_ACTION": "Invalid move.",
-      "INVALID_MUTATORS": "Unknown mutator."
+      "INVALID_MUTATORS": "Unknown mutator.",
+      "SAME_ACCOUNT": "This account is already on the other side of the table."
     },
     "watch": "Watch",
     "watchByCode": "Watch by code",

@@ -11,15 +11,33 @@ datasource db {
   provider = "postgresql"
 }
 
-/// Local player (no login: the frontend keeps the profile id).
+/// Player account. Profiles from before accounts have no username until they are claimed.
 model Profile {
+  id           String       @id @default(uuid()) @db.Uuid
+  /// Name shown to other players (the username with the casing it was typed with)
+  name         String       @db.VarChar(40)
+  /// Login name in lowercase: unique, so nobody can take someone else's name
+  username     String?      @unique @db.VarChar(20)
+  /// argon2id hash; the password itself is never stored
+  passwordHash String?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  decks        Deck[]
+  matches      Match[]
+  daily        DailyEntry[]
+  sessions     Session[]
+}
+
+/// Signed-in browser. The cookie holds a random token; only its SHA-256 is stored.
+model Session {
   id        String   @id @default(uuid()) @db.Uuid
-  name      String   @db.VarChar(40)
+  tokenHash String   @unique @db.Char(64)
+  profileId String   @db.Uuid
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
   createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  decks     Deck[]
-  matches   Match[]
-  daily     DailyEntry[]
+
+  @@index([profileId])
 }
 
 /// Deck saved on the server. `cards` holds the [id, count] pairs (deck file format),

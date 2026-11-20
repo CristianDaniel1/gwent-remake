@@ -12,11 +12,10 @@ export const ROOM_CODE_LENGTH = 5;
 
 const PlayerNameSchema = z.string().trim().min(1).max(40);
 
+/** Enters a room. A signed-in player plays with the account name and the match goes to its history. */
 export const EnterRoomSchema = z.object({
   name: PlayerNameSchema,
   deck: DeckSchema,
-  /** Server profile of the player, if any: the finished match goes to its history. */
-  profileId: z.uuid().optional(),
 });
 export type EnterRoom = z.infer<typeof EnterRoomSchema>;
 
@@ -121,7 +120,8 @@ export type RealtimeErrorCode =
   | 'NOT_IN_ROOM'
   | 'ILLEGAL_ACTION'
   | 'RATE_LIMITED'
-  | 'ALREADY_IN_ROOM';
+  | 'ALREADY_IN_ROOM'
+  | 'SAME_ACCOUNT';
 
 export type Ack<T> = { ok: true; data: T } | { ok: false; error: RealtimeErrorCode };
 

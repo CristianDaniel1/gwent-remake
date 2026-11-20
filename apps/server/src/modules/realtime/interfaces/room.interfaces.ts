@@ -38,7 +38,12 @@ export interface Room {
   turnTimer?: NodeJS.Timeout;
 }
 
+/** A player entering a room: the message plus the signed-in account, read from the session. */
+export interface PlayerEntry extends EnterRoom {
+  profileId?: string | undefined;
+}
+
 /** A player waiting in the quick match queue. */
-export interface QueuedPlayer extends EnterRoom {
+export interface QueuedPlayer extends PlayerEntry {
   socketId: string;
 }

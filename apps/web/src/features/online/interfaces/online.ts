@@ -39,32 +39,31 @@ export interface OnlineState {
    *
    * @param name - Player name.
    * @param deck - Player deck.
-   * @param profileId - Server profile that records the match.
    * @param mutators - Match rules of the room.
    */
-  createRoom(
-    name: string,
-    deck: DeckList,
-    profileId?: string,
-    mutators?: readonly string[],
-  ): Promise<void>;
+  createRoom(name: string, deck: DeckList, mutators?: readonly string[]): Promise<void>;
   /**
    * Joins a room by its code.
    *
    * @param code - Room code.
    * @param name - Player name.
    * @param deck - Player deck.
-   * @param profileId - Server profile that records the match.
    */
-  joinRoom(code: string, name: string, deck: DeckList, profileId?: string): Promise<void>;
+  joinRoom(code: string, name: string, deck: DeckList): Promise<void>;
   /**
    * Joins the matchmaking queue.
    *
    * @param name - Player name.
    * @param deck - Player deck.
-   * @param profileId - Server profile that records the match.
    */
-  quickMatch(name: string, deck: DeckList, profileId?: string): Promise<void>;
+  quickMatch(name: string, deck: DeckList): Promise<void>;
+  /**
+   * Tells which account is signed in. The next request outside a room opens a new connection when
+   * the current one was opened by another account (or before the account was known).
+   *
+   * @param accountId - Signed-in profile id, or "anonymous".
+   */
+  syncAccount(accountId: string): void;
   /** Leaves the matchmaking queue. */
   cancelSearch(): void;
   /** Asks the opponent for a rematch. */

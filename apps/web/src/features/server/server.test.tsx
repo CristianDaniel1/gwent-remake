@@ -1,21 +1,49 @@
 import { PREMADE_DECKS, type DeckList } from '@gwent/engine';
-import type { DeckRecord, MatchSummary } from '@gwent/shared';
+import type { DeckRecord, MatchSummary, Profile } from '@gwent/shared';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { apiServer, http, HttpResponse } from '@/test/msw';
 import { renderWithProviders } from '@/test/render';
+import { AccountPage } from './AccountPage';
 import { ServerDecksModal } from './components/ServerDecksModal';
+import { LEGACY_PROFILE_KEY } from './constants/account';
 import { HistoryPage } from './HistoryPage';
-import { useProfileStore } from './store/profile.store';
 
-const PROFILE = { id: '11111111-1111-4111-8111-111111111111', name: 'Ciri' };
+const PROFILE: Profile = {
+  id: '11111111-1111-4111-8111-111111111111',
+  name: 'Ciri',
+  username: 'ciri',
+  createdAt: '2026-01-01T00:00:00.000Z',
+};
+const PASSWORD = 'witcher-password';
 const deck = PREMADE_DECKS[0] as DeckList;
+
+const unauthorized = () =>
+  HttpResponse.json(
+    { statusCode: 401, error: 'UNAUTHORIZED', message: 'Sign in to continue' },
+    { status: 401 },
+  );
 
 const online = () =>
   apiServer.use(http.get('*/api/health', () => HttpResponse.json({ status: 'ok' })));
 
-afterEach(() => useProfileStore.setState({ profile: null }));
+const signedIn = () => {
+  online();
+  apiServer.use(http.get('*/api/auth/session', () => HttpResponse.json({ profile: PROFILE })));
+};
+
+const signedOut = () => {
+  online();
+  apiServer.use(http.get('*/api/auth/session', () => HttpResponse.json({})));
+};
+
+const fillAccountForm = async () => {
+  await userEvent.type(await screen.findByLabelText('Nome de usuário'), 'Ciri');
+  await userEvent.type(screen.getByLabelText('Senha'), PASSWORD);
+};
+
+afterEach(() => localStorage.clear());
 
 describe('server decks', () => {
   it('explains and keeps working when the server is down', async () => {
@@ -23,28 +51,20 @@ describe('server decks', () => {
     expect(await screen.findByText(/Servidor offline/)).toBeInTheDocument();
   });
 
-  it('creates the profile by name when there is none', async () => {
-    online();
+  it('signs in from the decks window when nobody is signed in', async () => {
+    signedOut();
     apiServer.use(
-      http.post('*/api/profiles', async ({ request }) => {
-        const { name } = (await request.json()) as { name: string };
-        return HttpResponse.json(
-          { id: PROFILE.id, name, createdAt: '2026-01-01T00:00:00.000Z' },
-          { status: 201 },
-        );
-      }),
+      http.post('*/api/auth/login', () => HttpResponse.json(PROFILE)),
       http.get('*/api/profiles/:id/decks', () => HttpResponse.json([])),
     );
     renderWithProviders(<ServerDecksModal current={deck} onLoad={vi.fn()} onClose={vi.fn()} />);
-    await userEvent.type(await screen.findByLabelText('Seu nome'), 'Ciri');
-    await userEvent.click(screen.getByRole('button', { name: 'Criar perfil no servidor' }));
+    await fillAccountForm();
+    await userEvent.click(screen.getByRole('button', { name: 'Entrar' }));
     expect(await screen.findByText('Perfil: Ciri')).toBeInTheDocument();
-    expect(useProfileStore.getState().profile).toEqual(PROFILE);
   });
 
   it('saves the current deck and loads a deck from the server', async () => {
-    online();
-    useProfileStore.setState({ profile: PROFILE });
+    signedIn();
     const saved: DeckRecord[] = [];
     apiServer.use(
       http.get('*/api/profiles/:id/decks', () => HttpResponse.json(saved)),
@@ -69,10 +89,75 @@ describe('server decks', () => {
   });
 });
 
+describe('account', () => {
+  it('creates an account that keeps the profile this browser had before accounts', async () => {
+    signedOut();
+    localStorage.setItem(
+      LEGACY_PROFILE_KEY,
+      JSON.stringify({ state: { profile: { id: PROFILE.id, name: 'Ciri' } }, version: 1 }),
+    );
+    let sent: unknown;
+    apiServer.use(
+      http.post('*/api/auth/register', async ({ request }) => {
+        sent = await request.json();
+        return HttpResponse.json(PROFILE, { status: 201 });
+      }),
+    );
+    renderWithProviders(<AccountPage />);
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Ainda não tem conta? Criar uma' }),
+    );
+    await fillAccountForm();
+    expect(screen.getByText(/Não há como recuperar a senha/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Criar conta' }));
+
+    expect(await screen.findByText('Conectado como Ciri')).toBeInTheDocument();
+    expect(sent).toEqual({ username: 'Ciri', password: PASSWORD, claimProfileId: PROFILE.id });
+    expect(localStorage.getItem(LEGACY_PROFILE_KEY)).toBeNull();
+  });
+
+  it('tells when the username is taken', async () => {
+    signedOut();
+    apiServer.use(
+      http.post('*/api/auth/register', () =>
+        HttpResponse.json(
+          { statusCode: 409, error: 'CONFLICT', message: 'Username already taken' },
+          { status: 409 },
+        ),
+      ),
+    );
+    renderWithProviders(<AccountPage />);
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Ainda não tem conta? Criar uma' }),
+    );
+    await fillAccountForm();
+    await userEvent.click(screen.getByRole('button', { name: 'Criar conta' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Esse nome de usuário já existe.');
+  });
+
+  it('tells when the username or the password is wrong', async () => {
+    signedOut();
+    apiServer.use(http.post('*/api/auth/login', unauthorized));
+    renderWithProviders(<AccountPage />);
+    await fillAccountForm();
+    await userEvent.click(screen.getByRole('button', { name: 'Entrar' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Nome de usuário ou senha incorretos.',
+    );
+  });
+
+  it('signs out', async () => {
+    signedIn();
+    apiServer.use(http.post('*/api/auth/logout', () => new HttpResponse(null, { status: 204 })));
+    renderWithProviders(<AccountPage />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Sair da conta' }));
+    expect(await screen.findByLabelText('Nome de usuário')).toBeInTheDocument();
+  });
+});
+
 describe('HistoryPage', () => {
   it("lists the matches with opponent, result and round scores from the profile's side", async () => {
-    online();
-    useProfileStore.setState({ profile: PROFILE });
+    signedIn();
     const match: MatchSummary = {
       id: '33333333-3333-4333-8333-333333333333',
       mode: 'online',
@@ -93,37 +178,27 @@ describe('HistoryPage', () => {
     expect(await screen.findByText('Vitória')).toBeInTheDocument();
     expect(screen.getByText('Reinos do Norte')).toBeInTheDocument();
     expect(screen.getByText('Monstros')).toBeInTheDocument();
-    expect(screen.getByText('Ciri')).toBeInTheDocument();
+    expect(screen.getAllByText('Ciri').length).toBeGreaterThan(0);
     expect(screen.getByText(/50–40\s+30–20/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Assistir replay de/ })).toBeInTheDocument();
   });
 
   it('shows an error when the opened replay file is invalid', async () => {
-    online();
-    useProfileStore.setState({ profile: PROFILE });
+    signedIn();
     apiServer.use(http.get('*/api/profiles/:id/matches', () => HttpResponse.json([])));
     const { container } = renderWithProviders(<HistoryPage />);
-    const input = container.querySelector<HTMLInputElement>('input[type=file]')!;
+    const input = container.querySelector<HTMLInputElement>('input[type=file]');
+    if (!input) throw new Error('no file input');
     await userEvent.upload(input, new File(['{}'], 'replay.json', { type: 'application/json' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Esse arquivo não é um replay válido.',
     );
   });
 
-  it('goes back to the profile form when the profile was deleted on the server (404)', async () => {
-    online();
-    useProfileStore.setState({ profile: PROFILE });
-    apiServer.use(
-      http.get('*/api/profiles/:id/matches', () =>
-        HttpResponse.json(
-          { statusCode: 404, error: 'NOT_FOUND', message: 'Profile not found' },
-          { status: 404 },
-        ),
-      ),
-    );
+  it('goes back to the sign-in form when the session is over (401)', async () => {
+    signedIn();
+    apiServer.use(http.get('*/api/profiles/:id/matches', unauthorized));
     renderWithProviders(<HistoryPage />);
-    expect(
-      await screen.findByRole('button', { name: 'Criar perfil no servidor' }),
-    ).toBeInTheDocument();
+    expect(await screen.findByLabelText('Nome de usuário')).toBeInTheDocument();
   });
 });

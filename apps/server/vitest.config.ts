@@ -11,5 +11,7 @@ export default defineConfig({
     globalSetup: ['./test/global-setup.ts'],
     include: ['src/**/*.test.ts', 'test/**/*.e2e.test.ts'],
     hookTimeout: 30_000,
+    // Many accounts are created per minute: the sign-in rate limit has its own test
+    env: { AUTH_RATE_LIMIT: '1000' },
   },
 });

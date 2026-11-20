@@ -1,7 +1,6 @@
 import { FAILED_REQUEST_ERRORS } from '../constants/e2e.constants';
 import { expect, test } from '../fixtures/test';
-import { mockServerDown, mockServerError } from '../helpers/server-mock';
-import { seedProfile } from '../helpers/storage';
+import { mockServerDown, mockServerError, mockSignedIn } from '../helpers/server-mock';
 
 test.describe('Server unavailable', () => {
   test.use({ allowedConsoleErrors: FAILED_REQUEST_ERRORS });
@@ -35,11 +34,7 @@ test.describe('Server unavailable', () => {
   });
 
   test('shows an error when the history cannot be loaded', async ({ page, history }) => {
-    await seedProfile(page, {
-      id: '11111111-1111-4111-8111-111111111111',
-      name: 'Ciri',
-      createdAt: '2026-01-01T00:00:00.000Z',
-    });
+    await mockSignedIn(page);
     await mockServerError(page, /^\/api\/profiles\/[^/]+\/matches$/);
     await history.open();
     await expect(page.getByRole('alert')).toHaveText('Não foi possível falar com o servidor.');
