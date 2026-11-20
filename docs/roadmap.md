@@ -13,13 +13,13 @@ Esforço: **P** (até 1 dia), **M** (alguns dias), **G** (uma semana ou mais).
 | 3   | [Estatísticas e conquistas](#3-estatísticas-e-conquistas)                         | M       | 1 (opcional) |          |
 | 4   | [Quebra-cabeças](#4-quebra-cabeças)                                               | M       | —            | ✅ Feito |
 | 5   | [Desafio diário](#5-desafio-diário)                                               | P       | 4 (opcional) | ✅ Feito |
-| 6   | [Bot mais forte (ISMCTS)](#6-bot-mais-forte-ismcts)                               | M       | —            |          |
+| 6   | [Bot mais forte (ISMCTS)](#6-bot-mais-forte-ismcts)                               | M       | —            | Testado  |
 | 7   | [Campanha (taverna)](#7-campanha-taverna)                                         | G       | 3            |          |
 | 8   | [Código de baralho](#8-código-de-baralho)                                         | P       | —            | ✅ Feito |
 | 9   | [Emotes no multiplayer](#9-emotes-no-multiplayer)                                 | P       | —            | ✅ Feito |
 | 10  | [Torneio entre amigos](#10-torneio-entre-amigos)                                  | G       | 1            |          |
 | 11  | [Tutorial interativo](#11-tutorial-interativo)                                    | M       | 4            | ✅ Feito |
-| 12  | [Celular e PWA](#12-celular-e-pwa)                                                | M       | —            |          |
+| 12  | [Celular e PWA](#12-celular-e-pwa)                                                | M       | —            | ✅ Feito |
 
 ---
 
@@ -160,6 +160,10 @@ conquistas ("vença sem usar o líder", "ganhe uma rodada com 100+ pontos").
 
 ## 6. Bot mais forte (ISMCTS)
 
+> **Testado e não lançado** ([ADR 011](adr/011-pwa-e-experimento-ismcts.md)). O ISMCTS não ficou acima
+> do Difícil: com os tempos do jogo, fez 49 × 59 em 110 partidas. O limite é a simulação com o bot
+> por regras. O próximo passo é uma política de simulação melhor, e só depois uma árvore.
+
 **Objetivo:** um nível acima do Difícil.
 
 - Trocar a busca plana por **ISMCTS** (Information Set Monte Carlo Tree Search): uma árvore sobre o
@@ -222,6 +226,13 @@ desbloqueando cartas como no Witcher 3.
   carta", "agora na fileira de cerco"). Os passos podem esperar ações específicas do engine.
 
 ## 12. Celular e PWA
+
+> ✅ **Feito** ([ADR 011](adr/011-pwa-e-experimento-ismcts.md)). `vite-plugin-pwa` com manifesto (tela cheia,
+> paisagem, ícones gerados do favicon) e service worker: código, estilos e ícones ficam em cache na
+> instalação (cerca de 1,3 MB); imagens, sons e fontes entram em cache na primeira vez em que são
+> usados. Uma versão nova aparece num aviso com **Atualizar**, para não recarregar no meio de uma
+> partida. Em telas de toque, os botões pequenos da partida (passar, sair, configurações) ganham uma
+> área de toque maior sem mudar o visual, e o botão de atalhos de teclado some.
 
 **Objetivo:** jogar no celular deitado e instalar como app.
 

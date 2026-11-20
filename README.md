@@ -44,6 +44,8 @@ Além do jogo original, o projeto tem:
 - **Código de baralho:** compartilhe um baralho como um texto curto (`NR-24-…`).
 - **Histórico** de partidas no servidor, que reproduz cada partida para conferir o resultado.
 - **Teclado, controle de videogame e acessibilidade** (leitores de tela e navegação sem mouse).
+- **Celular e app instalável (PWA):** joga com o aparelho deitado e funciona offline depois de
+  carregado uma vez.
 - **Três idiomas:** português, inglês e espanhol.
 - **Testes automatizados:** unitários, de API e e2e.
 
@@ -107,6 +109,9 @@ local), apague o `apps/server/.env` e rode `pnpm db:setup` de novo.
 - **Quebra-cabeças:** situações na última rodada para vencer (com dica); o progresso fica no navegador.
 - **Desafio diário:** a mesma partida para todos no dia (seed, baralhos e regras saem da data).
   Tente quantas vezes quiser; o navegador guarda as tentativas e a melhor margem.
+- **Instalar como app:** no celular ou no Chrome/Edge, use "Instalar app" / "Adicionar à tela inicial".
+  As imagens e os sons ficam salvos à medida que aparecem, então o que já foi visto funciona offline.
+  O service worker só existe no build (`pnpm --filter @gwent/web build && pnpm --filter @gwent/web preview`).
 - `/game?seed=123` repete a mesma partida (útil para reproduzir bugs).
 - **Configurações** (menu ou engrenagem): idioma (pt-BR, en, es), notificações, sons e música.
 
