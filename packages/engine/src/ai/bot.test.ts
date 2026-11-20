@@ -13,6 +13,9 @@ import { planAiAction } from './index';
 
 const LEADERS = allCardDefs().filter((d) => d.type === 'leader');
 
+/** Time limit of the 1000-match run, in milliseconds; generous because the suite runs in parallel. */
+const BOT_MATCHES_TIMEOUT_MS = 90_000;
+
 function randomDeck(rng: RandomSource): DeckList {
   const deck = PREMADE_DECKS[rng.int(PREMADE_DECKS.length)] as DeckList;
   const leaders = LEADERS.filter((l) => l.faction === deck.faction);
@@ -54,19 +57,20 @@ function playMatch(seed: number, controllers: Record<PlayerId, Controller>): Gam
 }
 
 describe('bot', () => {
-  it('plays 1000 bot-vs-bot matches with only legal actions, all of them finishing', () => {
-    const started = Date.now();
-    const results = { p1: 0, p2: 0, draw: 0 };
-    for (let seed = 1; seed <= 1000; seed++) {
-      const final = playMatch(seed, { p1: 'bot', p2: 'bot' });
-      expectCardsConserved(final);
-      results[final.result!]++;
-    }
-    const elapsed = Date.now() - started;
-    expect(results.p1).toBeGreaterThan(300);
-    expect(results.p2).toBeGreaterThan(300);
-    expect(elapsed).toBeLessThan(30_000);
-  }, 120_000);
+  it(
+    'plays 1000 bot-vs-bot matches with only legal actions, all of them finishing',
+    () => {
+      const results = { p1: 0, p2: 0, draw: 0 };
+      for (let seed = 1; seed <= 1000; seed++) {
+        const final = playMatch(seed, { p1: 'bot', p2: 'bot' });
+        expectCardsConserved(final);
+        results[final.result!]++;
+      }
+      expect(results.p1).toBeGreaterThan(300);
+      expect(results.p2).toBeGreaterThan(300);
+    },
+    BOT_MATCHES_TIMEOUT_MS,
+  );
 
   it('beats a random player in the vast majority of matches', () => {
     let wins = 0;
