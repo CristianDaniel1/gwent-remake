@@ -114,6 +114,12 @@
     "codeInvalid": "Código de mazo no válido."
   },
   "rotateHint": "Gira el dispositivo para jugar mejor",
+  "appUpdate": {
+    "title": "Actualización del juego",
+    "available": "Hay una nueva versión del juego.",
+    "reload": "Actualizar",
+    "later": "Después"
+  },
   "server": {
     "button": "Mazos en el servidor",
     "title": "Mazos en el servidor",

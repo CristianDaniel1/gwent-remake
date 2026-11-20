@@ -114,6 +114,12 @@
     "codeInvalid": "Código de baralho inválido."
   },
   "rotateHint": "Gire o aparelho para jogar melhor",
+  "appUpdate": {
+    "title": "Atualização do jogo",
+    "available": "Há uma nova versão do jogo.",
+    "reload": "Atualizar",
+    "later": "Depois"
+  },
   "server": {
     "button": "Baralhos no servidor",
     "title": "Baralhos no servidor",

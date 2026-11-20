@@ -114,6 +114,12 @@
     "codeInvalid": "Invalid deck code."
   },
   "rotateHint": "Rotate your device for a better view",
+  "appUpdate": {
+    "title": "Game update",
+    "available": "A new version of the game is available.",
+    "reload": "Update",
+    "later": "Later"
+  },
   "server": {
     "button": "Server decks",
     "title": "Decks on the server",
