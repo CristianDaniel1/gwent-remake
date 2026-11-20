@@ -11,14 +11,14 @@ Esforço: **P** (até 1 dia), **M** (alguns dias), **G** (uma semana ou mais).
 | 1   | [Contas de usuário e partida ranqueada](#1-contas-de-usuário-e-partida-ranqueada) | G       | —            |          |
 | 2   | [Mutadores no online](#2-mutadores-no-online)                                     | P       | —            | ✅ Feito |
 | 3   | [Estatísticas e conquistas](#3-estatísticas-e-conquistas)                         | M       | 1 (opcional) |          |
-| 4   | [Quebra-cabeças](#4-quebra-cabeças)                                               | M       | —            |          |
-| 5   | [Desafio diário](#5-desafio-diário)                                               | P       | 4 (opcional) |          |
+| 4   | [Quebra-cabeças](#4-quebra-cabeças)                                               | M       | —            | ✅ Feito |
+| 5   | [Desafio diário](#5-desafio-diário)                                               | P       | 4 (opcional) | ✅ Feito |
 | 6   | [Bot mais forte (ISMCTS)](#6-bot-mais-forte-ismcts)                               | M       | —            |          |
 | 7   | [Campanha (taverna)](#7-campanha-taverna)                                         | G       | 3            |          |
 | 8   | [Código de baralho](#8-código-de-baralho)                                         | P       | —            | ✅ Feito |
 | 9   | [Emotes no multiplayer](#9-emotes-no-multiplayer)                                 | P       | —            | ✅ Feito |
 | 10  | [Torneio entre amigos](#10-torneio-entre-amigos)                                  | G       | 1            |          |
-| 11  | [Tutorial interativo](#11-tutorial-interativo)                                    | M       | 4            |          |
+| 11  | [Tutorial interativo](#11-tutorial-interativo)                                    | M       | 4            | ✅ Feito |
 | 12  | [Celular e PWA](#12-celular-e-pwa)                                                | M       | —            |          |
 
 ---
@@ -132,6 +132,11 @@ conquistas ("vença sem usar o líder", "ganhe uma rodada com 100+ pontos").
 
 ## 4. Quebra-cabeças
 
+> ✅ **Feito** ([ADR 010](adr/010-quebra-cabecas-tutorial-e-desafio-diario.md)). `scenario()` virou API
+> pública com `ScenarioSpecSchema`; 6 quebra-cabeças em `data/puzzles.json`, sempre na última
+> rodada, contra o bot fácil ou normal. Em vez de rodar o bot difícil, um solucionador exato
+> (`solvePuzzle`) garante nos testes que cada um tem solução e que passar de cara não resolve.
+
 **Objetivo:** situações montadas ("vença esta rodada com as cartas da mão") com solução.
 
 - O engine já aceita qualquer estado: um quebra-cabeça é um `ScenarioSpec` (o mesmo formato de
@@ -141,6 +146,10 @@ conquistas ("vença sem usar o líder", "ganhe uma rodada com 100+ pontos").
   solução.
 
 ## 5. Desafio diário
+
+> ✅ **Feito** ([ADR 010](adr/010-quebra-cabecas-tutorial-e-desafio-diario.md)). `dailyChallenge(data)` no
+> `shared`; progresso do dia no navegador; ranking em `POST /daily/:date/entries` e
+> `GET /daily/:date/leaderboard` (o servidor reproduz a partida; pontuação = soma das margens).
 
 **Objetivo:** todo mundo joga a mesma partida no dia (mesma seed, mesmos baralhos, talvez mutadores).
 
@@ -202,6 +211,10 @@ desbloqueando cartas como no Witcher 3.
 - Depende de contas (feature 1) para saber quem é quem entre as partidas.
 
 ## 11. Tutorial interativo
+
+> ✅ **Feito** ([ADR 010](adr/010-quebra-cabecas-tutorial-e-desafio-diario.md)). 3 lições em
+> `data/tutorial.json`; cada passo explica ou espera uma jogada (`ActionPattern`), e o tabuleiro só
+> oferece essa jogada (`actionFilter` no store do jogo), com a carta destacada.
 
 **Objetivo:** ensinar as regras jogando.
 
