@@ -43,6 +43,7 @@ export { allCardDefs, findCardDef, getCardDef } from './data/catalog';
 export { DeckListSchema } from './data/deck-schema';
 export { PREMADE_DECKS, premadeDecksFor } from './data/premade';
 export { findPuzzle, PUZZLES } from './data/puzzles';
+export { findLesson, TUTORIAL_LESSONS } from './data/tutorial';
 
 // Rules
 export { applyAction, type ActionErrorCode, type ActionResult } from './core/apply-action';
@@ -88,6 +89,7 @@ export {
 } from './core/scenario';
 export {
   createPuzzleGame,
+  FinalRoundScenarioSchema,
   PUZZLE_LEVELS,
   PUZZLE_OPPONENTS,
   PUZZLE_PLAYER,
@@ -102,6 +104,16 @@ export {
   type PuzzleOutcome,
   type PuzzleSolution,
 } from './puzzles/puzzle';
+export {
+  ActionPatternSchema,
+  createLessonGame,
+  matchesPattern,
+  TutorialLessonSchema,
+  TutorialStepSchema,
+  type ActionPattern,
+  type TutorialLesson,
+  type TutorialStep,
+} from './tutorial/tutorial';
 
 // Multiplayer: what each player can see
 export { projectEvents, projectFor } from './view/project';

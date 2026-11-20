@@ -1,11 +1,11 @@
 // Engine test utilities (not exported by the public API).
 import { produce } from 'immer';
 import { expect } from 'vitest';
-import { allCardDefs } from '../data/catalog';
+import { plainDeck } from '../core/scenario';
 import { applyAction, type ActionResult } from '../core/apply-action';
 import { createGame } from '../core/create-game';
 import type { GameAction } from '../model/actions';
-import { COMBAT_ROWS, type DeckList, type Faction } from '../model/card';
+import { COMBAT_ROWS, type Faction } from '../model/card';
 import type { GameEvent } from '../model/events';
 import {
   cardDefId,
@@ -15,24 +15,6 @@ import {
   type PlayerId,
 } from '../model/ids';
 import type { GameState } from '../model/state';
-
-/** Deck with every ability-free unit of the faction + neutral ones (pure rules, no effects). */
-export function plainDeck(faction: Faction): DeckList {
-  const defs = allCardDefs();
-  const leader = defs.find((d) => d.type === 'leader' && d.faction === faction);
-  if (!leader) throw new Error(`No leader for ${faction}`);
-  const cards = defs
-    .filter(
-      (d) =>
-        d.type === 'unit' &&
-        !d.hero &&
-        d.count > 0 &&
-        d.abilities.length === 0 &&
-        (d.faction === faction || d.faction === 'neutral'),
-    )
-    .map((d) => [d.id, d.count] as const);
-  return { faction, leader: leader.id, cards };
-}
 
 export interface TestGameOptions {
   seed?: number;
@@ -113,3 +95,5 @@ export function expectCardsConserved(state: GameState): void {
   expect(new Set(ids).size).toBe(ids.length);
   expect([...ids].sort()).toEqual(Object.keys(state.cards).sort());
 }
+
+export { plainDeck };

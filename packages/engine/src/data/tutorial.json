@@ -1,0 +1,113 @@
+[
+  {
+    "id": "basics",
+    "scenario": {
+      "p1": {
+        "health": 1,
+        "hand": [13, 38, 27]
+      },
+      "p2": {
+        "health": 1,
+        "passed": true,
+        "close": [136],
+        "ranged": [120]
+      }
+    },
+    "steps": [
+      {
+        "id": "goal"
+      },
+      {
+        "id": "close",
+        "expect": {
+          "type": "PLAY_CARD",
+          "card": 13
+        }
+      },
+      {
+        "id": "ranged",
+        "expect": {
+          "type": "PLAY_CARD",
+          "card": 38
+        }
+      },
+      {
+        "id": "pass",
+        "expect": {
+          "type": "PASS"
+        }
+      }
+    ]
+  },
+  {
+    "id": "special-cards",
+    "scenario": {
+      "p1": {
+        "health": 1,
+        "hand": [2, 5],
+        "ranged": [38, 44]
+      },
+      "p2": {
+        "health": 1,
+        "passed": true,
+        "close": [111, 136],
+        "siege": [109]
+      }
+    },
+    "steps": [
+      {
+        "id": "weather",
+        "expect": {
+          "type": "PLAY_CARD",
+          "card": 2
+        }
+      },
+      {
+        "id": "horn",
+        "expect": {
+          "type": "PLAY_CARD",
+          "card": 5,
+          "row": "ranged"
+        }
+      }
+    ]
+  },
+  {
+    "id": "spies-and-heroes",
+    "scenario": {
+      "p1": {
+        "health": 1,
+        "hand": [47],
+        "deck": [39, 51]
+      },
+      "p2": {
+        "health": 1,
+        "passed": true,
+        "close": [111, 136]
+      }
+    },
+    "steps": [
+      {
+        "id": "spy",
+        "expect": {
+          "type": "PLAY_CARD",
+          "card": 47
+        }
+      },
+      {
+        "id": "hero",
+        "expect": {
+          "type": "PLAY_CARD",
+          "card": 39
+        }
+      },
+      {
+        "id": "last",
+        "expect": {
+          "type": "PLAY_CARD",
+          "card": 51
+        }
+      }
+    ]
+  }
+]
