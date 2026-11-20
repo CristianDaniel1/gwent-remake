@@ -14,6 +14,7 @@ export const MATCH_SUMMARY_SELECT = {
   mutators: true,
   result: true,
   rounds: true,
+  reward: true,
   createdAt: true,
 } as const satisfies Prisma.MatchSelect;
 

@@ -21,6 +21,7 @@ import {
   type GameUpdate,
   type JoinedRoom,
   type LiveRoom,
+  type RealtimeErrorCode,
   type RoomClosedReason,
   type RoomEmote,
   type RoomView,
@@ -30,6 +31,7 @@ import type { z } from 'zod';
 import { describeError } from '../../common/helpers/describe-error';
 import { AuthService } from '../auth/auth.service';
 import { readSessionToken } from '../auth/helpers/session-cookie';
+import { CollectionService } from '../collection/collection.service';
 import { hashSessionToken } from '../auth/helpers/session-token';
 import { RealtimeError } from './errors/realtime.error';
 import { RateLimiter } from './helpers/rate-limiter';
@@ -53,6 +55,7 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect, RoomNoti
   constructor(
     private readonly rooms: RoomsService,
     private readonly auth: AuthService,
+    private readonly collection: CollectionService,
   ) {}
 
   /** Registers the gateway as the way the rooms talk to the players and reads each new socket's account. */
@@ -76,14 +79,19 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect, RoomNoti
    * Creates a room and seats the client as p1.
    *
    * @param client - Socket that sent the message.
-   * @param body - Player name, deck and the match rules.
+   * @param body - Player name, deck, the match rules and the card mode.
    * @returns The session token and the room, or an error code.
    */
   @SubscribeMessage('room:create')
-  createRoom(@ConnectedSocket() client: GameSocket, @MessageBody() body: unknown): Ack<JoinedRoom> {
-    return this.handle(client, CreateRoomSchema, body, (request) =>
-      this.rooms.create(client.id, { ...request, ...this.accountOf(client) }),
-    );
+  createRoom(
+    @ConnectedSocket() client: GameSocket,
+    @MessageBody() body: unknown,
+  ): Promise<Ack<JoinedRoom>> {
+    return this.handleAsync(client, CreateRoomSchema, body, async (request) => {
+      const entry = { ...request, ...this.accountOf(client) };
+      if (request.cardMode === 'collection') await this.ensureOwned(entry);
+      return this.rooms.create(client.id, entry);
+    });
   }
 
   /**
@@ -94,10 +102,15 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect, RoomNoti
    * @returns The session token and the room, or an error code.
    */
   @SubscribeMessage('room:join')
-  joinRoom(@ConnectedSocket() client: GameSocket, @MessageBody() body: unknown): Ack<JoinedRoom> {
-    return this.handle(client, JoinRoomSchema, body, (request) =>
-      this.rooms.join(client.id, { ...request, ...this.accountOf(client) }),
-    );
+  joinRoom(
+    @ConnectedSocket() client: GameSocket,
+    @MessageBody() body: unknown,
+  ): Promise<Ack<JoinedRoom>> {
+    return this.handleAsync(client, JoinRoomSchema, body, async (request) => {
+      const entry = { ...request, ...this.accountOf(client) };
+      if (this.rooms.cardModeOf(request.code) === 'collection') await this.ensureOwned(entry);
+      return this.rooms.join(client.id, entry);
+    });
   }
 
   /**
@@ -351,10 +364,52 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect, RoomNoti
     try {
       return { ok: true, data: run(parsed.data) };
     } catch (error) {
-      if (error instanceof RealtimeError) return { ok: false, error: error.code };
-      this.logger.error('Message failed', describeError(error));
-      return { ok: false, error: 'INVALID_MESSAGE' };
+      return this.toFailure(error);
     }
+  }
+
+  /**
+   * Runs a message whose answer needs the database: rate limit, validation and error handling.
+   *
+   * @param client - Socket that sent the message.
+   * @param schema - Schema of the message body.
+   * @param body - Raw message body.
+   * @param run - Service call with the validated body.
+   * @returns The service result, or the error code to send back.
+   */
+  private async handleAsync<S extends z.ZodType, T>(
+    client: GameSocket,
+    schema: S,
+    body: unknown,
+    run: (request: z.infer<S>) => Promise<T>,
+  ): Promise<Ack<T>> {
+    if (!this.limiter.take(client.id)) return { ok: false, error: 'RATE_LIMITED' };
+    const parsed = schema.safeParse(body);
+    if (!parsed.success) return { ok: false, error: 'INVALID_MESSAGE' };
+    try {
+      const data = await run(parsed.data);
+      return { ok: true, data };
+    } catch (error) {
+      return this.toFailure(error);
+    }
+  }
+
+  private toFailure(error: unknown): { ok: false; error: RealtimeErrorCode } {
+    if (error instanceof RealtimeError) return { ok: false, error: error.code };
+    this.logger.error('Message failed', describeError(error));
+    return { ok: false, error: 'INVALID_MESSAGE' };
+  }
+
+  /**
+   * Checks that a player of a collection room is signed in and owns every card of the deck.
+   *
+   * @param entry - Player entering the room.
+   * @throws RealtimeError - ACCOUNT_REQUIRED or CARDS_NOT_OWNED.
+   */
+  private async ensureOwned(entry: PlayerEntry) {
+    if (!entry.profileId) throw new RealtimeError('ACCOUNT_REQUIRED');
+    const issues = await this.collection.deckIssues(entry.profileId, entry.deck);
+    if (issues.length) throw new RealtimeError('CARDS_NOT_OWNED');
   }
 
   /**

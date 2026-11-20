@@ -60,6 +60,7 @@ test.describe('Account', { tag: SERVER_TAG }, () => {
     'records an online match between two accounts in the history of both',
     { tag: SLOW_TAG },
     async ({ browser }) => {
+      test.slow();
       const players = await Promise.all(
         ['host', 'guest'].map(async (role) => {
           const context = await browser.newContext();

@@ -111,7 +111,11 @@
     "codeCopyFailed": "No se pudo copiar: selecciona el código y cópialo manualmente.",
     "codePaste": "Pega el código de otro mazo",
     "codeLoad": "Cargar",
-    "codeInvalid": "Código de mazo no válido."
+    "codeInvalid": "Código de mazo no válido.",
+    "notOwned_one": "El mazo tiene {{count}} carta que no tienes.",
+    "notOwned_other": "El mazo tiene {{count}} cartas que no tienes.",
+    "fitCollection": "Quitar las cartas que no tengo",
+    "leaderNotOwned": "No tienes este líder: elige otro."
   },
   "rotateHint": "Gira el dispositivo para jugar mejor",
   "appUpdate": {
@@ -220,7 +224,9 @@
       "NOT_IN_ROOM": "No estás en una sala.",
       "ILLEGAL_ACTION": "Jugada no válida.",
       "INVALID_MUTATORS": "Mutador desconocido.",
-      "SAME_ACCOUNT": "Esa cuenta ya está al otro lado de la mesa."
+      "SAME_ACCOUNT": "Esa cuenta ya está al otro lado de la mesa.",
+      "ACCOUNT_REQUIRED": "Las salas con cartas de la colección necesitan una cuenta.",
+      "CARDS_NOT_OWNED": "Tu mazo tiene cartas que aún no tienes en la colección."
     },
     "watch": "Ver",
     "watchByCode": "Ver por código",
@@ -452,5 +458,30 @@
         }
       }
     }
-  }
+  },
+  "cardMode": {
+    "title": "Cartas",
+    "free": "Todas las cartas",
+    "collection": "Mi colección",
+    "hint": {
+      "free": "Arma el mazo con cualquier carta del juego.",
+      "collection": "Solo las cartas que tu cuenta ya ganó."
+    },
+    "needAccount": "Entra en una cuenta para jugar con tu colección.",
+    "room": "Solo cartas de la colección"
+  },
+  "collection": {
+    "menu": "Colección",
+    "title": "Colección",
+    "intro": "Cada victoria contra la computadora da la siguiente carta de la ruta de la facción de tu mazo. La primera victoria del día en el desafío diario también da una carta.",
+    "owned": "{{owned}} de {{total}} cartas",
+    "next": "Siguiente carta",
+    "remaining_one": "Falta {{count}} victoria para completar la ruta",
+    "remaining_other": "Faltan {{count}} victorias para completar la ruta",
+    "complete": "Ruta completa",
+    "locked": "Héroes y líderes especiales",
+    "lockedHint": "Vendrán de los logros y de la campaña.",
+    "needAccount": "Crea una cuenta o entra para tener una colección."
+  },
+  "rewardCard": "Nueva carta para la colección: {{card}}"
 }

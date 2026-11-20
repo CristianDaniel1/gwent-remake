@@ -29,4 +29,5 @@ export const toRoomView = (room: Room, you: PlayerId | null): RoomView => ({
   seats: { p1: toSeatView(room.seats.p1), p2: toSeatView(room.seats.p2) },
   spectators: room.spectators.size,
   mutators: [...room.mutators],
+  cardMode: room.cardMode,
 });

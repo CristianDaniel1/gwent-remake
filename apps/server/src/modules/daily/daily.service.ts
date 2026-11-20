@@ -1,6 +1,7 @@
 import { Inject, Injectable, UnprocessableEntityException } from '@nestjs/common';
 import { dailyChallenge, dailyScore, type DailyLeaderboard, type SubmitDaily } from '@gwent/shared';
 import { MatchReplayer } from '../matches/match-replayer';
+import { CollectionService } from '../collection/collection.service';
 import { ProfilesService } from '../profiles/profiles.service';
 import { DAILY_CLOCK, DAILY_LEADERBOARD_LIMIT } from './constants/daily.constants';
 import { openDailyDates } from './helpers/daily-dates';
@@ -16,16 +17,17 @@ export class DailyService {
     private readonly profiles: ProfilesService,
     private readonly replayer: MatchReplayer,
     @Inject(DAILY_CLOCK) private readonly clock: DailyClock,
+    private readonly collection: CollectionService,
   ) {}
 
   /**
    * Records a won daily challenge: rebuilds the match of the day, replays the actions and keeps the
-   * profile's best score.
+   * profile's best score. The first win of the day gives the next card of the deck's faction track.
    *
    * @param date - Challenge day (YYYY-MM-DD).
    * @param profileId - Profile that played.
    * @param input - Every action of the match.
-   * @returns The ranking of the day, with the profile's entry.
+   * @returns The ranking of the day, with the profile's entry and the card won, if any.
    * @throws NotFoundException - When the profile does not exist.
    * @throws UnprocessableEntityException - When the day is closed, the match cannot be replayed or
    * the player did not win.
@@ -44,8 +46,14 @@ export class DailyService {
     if (result !== 'win') {
       throw new UnprocessableEntityException('Only won challenges enter the ranking');
     }
-    await this.entries.saveBest({ profileId, date, score: dailyScore(state), rounds, actions });
-    return this.leaderboard(date, profileId);
+    const score = dailyScore(state);
+    const firstWin = await this.entries.saveBest({ profileId, date, score, rounds, actions });
+    const board = await this.leaderboard(date, profileId);
+    if (!firstWin) return board;
+    const reward = await this.collection.grantNext(profileId, decks.p1.faction);
+    if (reward === undefined) return board;
+    await this.entries.setReward(profileId, date, reward);
+    return { ...board, reward };
   }
 
   /**

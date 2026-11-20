@@ -1,9 +1,12 @@
-import { Logger } from '@nestjs/common';
+import { ConflictException, Logger } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { OTHER_PROFILE_ID, PROFILE_ID, TEST_DECKS } from '../../../test/constants/test.constants';
 import { playBotMatch } from '../../../test/helpers/bot-match';
+import { Prisma } from '../../generated/prisma/client';
+import { CollectionService } from '../collection/collection.service';
 import { ProfilesService } from '../profiles/profiles.service';
+import type { MatchSummaryRow } from './interfaces/match.interfaces';
 import type { OnlineMatchRecord } from './interfaces/match-recorder.interface';
 import { MatchReplayer } from './match-replayer';
 import { MatchesRepository } from './matches.repository';
@@ -51,6 +54,7 @@ describe('MatchesService.recordOnline', () => {
         MatchReplayer,
         { provide: MatchesRepository, useValue: repository },
         { provide: ProfilesService, useValue: profiles },
+        { provide: CollectionService, useValue: { grantNext: vi.fn() } },
       ],
     }).compile();
     service = moduleRef.get(MatchesService);
@@ -106,5 +110,102 @@ describe('MatchesService.recordOnline', () => {
     const recording = service.recordOnline(onlineMatch(7, { p1: PROFILE_ID }));
     await expect(recording).resolves.toBeUndefined();
     expect(logError).toHaveBeenCalledOnce();
+  });
+});
+
+/** Card the fake collection gives for a win. */
+const REWARD_CARD = 61;
+
+/**
+ * Finds a seed whose bot match ends with the wanted winner.
+ *
+ * @param winner - Seat that must win.
+ * @returns The seed.
+ */
+const seedWonBy = (winner: 'p1' | 'p2') => {
+  for (let seed = 1; seed < 100; seed++) if (playBotMatch(seed).winner === winner) return seed;
+  throw new Error('no seed gives the wanted winner');
+};
+
+/**
+ * Builds the summary row the repository returns for a saved match.
+ *
+ * @param reward - Card stored with the match.
+ * @returns A valid summary row.
+ */
+const summaryRow = (reward: number | null = null): MatchSummaryRow => ({
+  id: '33333333-3333-4333-8333-333333333333',
+  mode: 'bot',
+  side: 'p1',
+  faction: TEST_DECKS.p1.faction,
+  opponent: TEST_DECKS.p2.faction,
+  opponentName: null,
+  mutators: [],
+  result: 'win',
+  rounds: [],
+  reward,
+  createdAt: new Date('2026-11-20T12:00:00Z'),
+});
+
+describe('MatchesService.record', () => {
+  let service: MatchesService;
+  const repository = {
+    create: vi.fn<MatchesRepository['create']>(),
+    setReward: vi.fn<MatchesRepository['setReward']>(),
+  };
+  const collection = { grantNext: vi.fn<CollectionService['grantNext']>() };
+
+  beforeEach(async () => {
+    vi.resetAllMocks();
+    repository.create.mockResolvedValue(summaryRow());
+    repository.setReward.mockResolvedValue(summaryRow(REWARD_CARD));
+    collection.grantNext.mockResolvedValue(REWARD_CARD);
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        MatchesService,
+        MatchReplayer,
+        { provide: MatchesRepository, useValue: repository },
+        { provide: ProfilesService, useValue: { ensureExists: () => Promise.resolve() } },
+        { provide: CollectionService, useValue: collection },
+      ],
+    }).compile();
+    service = moduleRef.get(MatchesService);
+  });
+
+  const record = (seed: number) => {
+    const { decks, actions } = playBotMatch(seed);
+    return service.record(PROFILE_ID, { seed, decks, actions });
+  };
+
+  it("gives the next card of the deck's faction for a win", async () => {
+    const summary = await record(seedWonBy('p1'));
+    expect(collection.grantNext).toHaveBeenCalledWith(PROFILE_ID, TEST_DECKS.p1.faction);
+    expect(summary.reward).toBe(REWARD_CARD);
+  });
+
+  it('gives no card for a loss', async () => {
+    const summary = await record(seedWonBy('p2'));
+    expect(collection.grantNext).not.toHaveBeenCalled();
+    expect(summary).not.toHaveProperty('reward');
+  });
+
+  it('refuses the same match twice, so it is never rewarded twice', async () => {
+    repository.create.mockRejectedValue(
+      new Prisma.PrismaClientKnownRequestError('duplicate', {
+        code: 'P2002',
+        clientVersion: 'test',
+      }),
+    );
+    await expect(record(seedWonBy('p1'))).rejects.toBeInstanceOf(ConflictException);
+    expect(collection.grantNext).not.toHaveBeenCalled();
+  });
+
+  it('saves the same fingerprint for the same match', async () => {
+    const seed = seedWonBy('p1');
+    await record(seed);
+    await record(seed);
+    const [first, second] = repository.create.mock.calls.map(([entry]) => entry.fingerprint);
+    expect(first).toMatch(/^[0-9a-f]{64}$/);
+    expect(second).toBe(first);
   });
 });

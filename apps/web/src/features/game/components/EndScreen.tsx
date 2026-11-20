@@ -1,7 +1,9 @@
+import { findCardDef } from '@gwent/engine';
 import { m } from 'motion/react';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { sfx } from '@/shared/audio/audio-manager';
+import { useCardText } from '@/shared/i18n/useCardText';
 import { assets } from '@/shared/lib/assets';
 import { cn } from '@/shared/lib/cn';
 import { Button } from '@/shared/ui/Button';
@@ -34,6 +36,8 @@ export const EndScreen = ({
 }: EndScreenProps) => {
   const { t: translate } = useTranslation();
   const recording = useMatchRecording(match);
+  const cardText = useCardText();
+  const rewardDef = recording.reward === undefined ? undefined : findCardDef(recording.reward);
   const { state, human, opponent } = match;
   const outcome = outcomeFor(state.result, human);
   useEffect(() => sfx.play(OUTCOME_SOUNDS[outcome]), [outcome]);
@@ -60,12 +64,20 @@ export const EndScreen = ({
           { id: opponent, name: opponentName },
         ]}
       />
-      {recording !== 'idle' && (
+      {recording.status !== 'idle' && (
         <p
           role="status"
-          className={cn('text-[1cqw]', recording === 'saved' ? 'text-lime-300' : 'text-[tan]')}
+          className={cn(
+            'text-[1cqw]',
+            recording.status === 'saved' ? 'text-lime-300' : 'text-[tan]',
+          )}
         >
-          {translate(`record.${recording}`)}
+          {translate(`record.${recording.status}`)}
+        </p>
+      )}
+      {rewardDef && (
+        <p role="status" className="text-[1.2cqw] text-gold-light">
+          {translate('rewardCard', { card: cardText(rewardDef).name })}
         </p>
       )}
       {note && (

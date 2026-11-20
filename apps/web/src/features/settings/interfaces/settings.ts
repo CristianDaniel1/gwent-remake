@@ -1,4 +1,5 @@
 import type { AiDifficulty } from '@gwent/engine';
+import type { CardMode } from '@gwent/shared';
 import type { Language } from '@/shared/i18n';
 
 export interface Settings {
@@ -9,6 +10,8 @@ export interface Settings {
   music: boolean;
   botDifficulty: AiDifficulty;
   mutators: string[];
+  /** Cards the decks use against the computer: any card or the account's collection. */
+  cardMode: CardMode;
 }
 
 export interface SettingsState extends Settings {

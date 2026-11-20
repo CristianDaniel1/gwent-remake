@@ -111,7 +111,11 @@
     "codeCopyFailed": "Não foi possível copiar: selecione o código e copie manualmente.",
     "codePaste": "Colar código de outro baralho",
     "codeLoad": "Carregar",
-    "codeInvalid": "Código de baralho inválido."
+    "codeInvalid": "Código de baralho inválido.",
+    "notOwned_one": "O baralho tem {{count}} carta que você não tem.",
+    "notOwned_other": "O baralho tem {{count}} cartas que você não tem.",
+    "fitCollection": "Tirar as cartas que não tenho",
+    "leaderNotOwned": "Você não tem este líder: escolha outro."
   },
   "rotateHint": "Gire o aparelho para jogar melhor",
   "appUpdate": {
@@ -220,7 +224,9 @@
       "NOT_IN_ROOM": "Você não está numa sala.",
       "ILLEGAL_ACTION": "Jogada inválida.",
       "INVALID_MUTATORS": "Mutador desconhecido.",
-      "SAME_ACCOUNT": "Essa conta já está do outro lado da mesa."
+      "SAME_ACCOUNT": "Essa conta já está do outro lado da mesa.",
+      "ACCOUNT_REQUIRED": "Salas com cartas da coleção precisam de uma conta.",
+      "CARDS_NOT_OWNED": "Seu baralho tem cartas que você ainda não tem na coleção."
     },
     "watch": "Assistir",
     "watchByCode": "Assistir pelo código",
@@ -452,5 +458,30 @@
         }
       }
     }
-  }
+  },
+  "cardMode": {
+    "title": "Cartas",
+    "free": "Todas as cartas",
+    "collection": "Minha coleção",
+    "hint": {
+      "free": "Monte o baralho com qualquer carta do jogo.",
+      "collection": "Só as cartas que sua conta já ganhou."
+    },
+    "needAccount": "Entre numa conta para jogar com a sua coleção.",
+    "room": "Só cartas da coleção"
+  },
+  "collection": {
+    "menu": "Coleção",
+    "title": "Coleção",
+    "intro": "Cada vitória contra o computador dá a próxima carta da trilha da facção do seu baralho. A primeira vitória do dia no desafio diário também dá uma carta.",
+    "owned": "{{owned}} de {{total}} cartas",
+    "next": "Próxima carta",
+    "remaining_one": "Falta {{count}} vitória para completar a trilha",
+    "remaining_other": "Faltam {{count}} vitórias para completar a trilha",
+    "complete": "Trilha completa",
+    "locked": "Heróis e líderes especiais",
+    "lockedHint": "Virão das conquistas e da campanha.",
+    "needAccount": "Crie uma conta ou entre para ter uma coleção."
+  },
+  "rewardCard": "Nova carta para a coleção: {{card}}"
 }

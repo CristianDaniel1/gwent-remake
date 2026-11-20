@@ -49,6 +49,21 @@ export class MatchesRepository {
     });
   }
 
+  /**
+   * Records the card a match won.
+   *
+   * @param id - Match id.
+   * @param reward - Card given.
+   * @returns The summary columns of the updated row.
+   */
+  setReward(id: string, reward: number) {
+    return this.prisma.match.update({
+      where: { id },
+      data: { reward },
+      select: MATCH_SUMMARY_SELECT,
+    });
+  }
+
   findById(id: string) {
     return this.prisma.match.findUnique({ where: { id } });
   }

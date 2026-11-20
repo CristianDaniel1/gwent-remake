@@ -18,6 +18,7 @@ const ROOM: RoomView = {
   },
   spectators: 0,
   mutators: [],
+  cardMode: 'free',
 };
 
 const initial = useOnlineStore.getState();

@@ -15,6 +15,7 @@ import {
   type PlayerId,
 } from '@gwent/engine';
 import type {
+  CardMode,
   CreateRoom,
   EmoteId,
   JoinedRoom,
@@ -77,13 +78,18 @@ export class RoomsService implements OnModuleDestroy {
    * @param socketId - Player socket.
    * @param request - Player name, deck, signed-in account and the match rules.
    * @returns The session token and the room.
-   * @throws RealtimeError - ALREADY_IN_ROOM, INVALID_DECK or INVALID_MUTATORS.
+   * @throws RealtimeError - ALREADY_IN_ROOM, INVALID_DECK, INVALID_MUTATORS or ACCOUNT_REQUIRED (a
+   * collection room needs an account).
    */
   create(socketId: string, request: CreateRoom & PlayerEntry): JoinedRoom {
     this.assertFree(socketId);
     this.assertPlayable(request.deck);
     const mutators = [...new Set(request.mutators ?? [])];
     if (!mutators.every((id) => getMutator(id))) throw new RealtimeError('INVALID_MUTATORS');
+    const cardMode = request.cardMode ?? 'free';
+    if (cardMode === 'collection' && !request.profileId) {
+      throw new RealtimeError('ACCOUNT_REQUIRED');
+    }
     const room: Room = {
       code: this.newCode(),
       seats: { p1: null, p2: null },
@@ -93,6 +99,7 @@ export class RoomsService implements OnModuleDestroy {
       actions: [],
       spectators: new Set(),
       mutators,
+      cardMode,
     };
     this.rooms.set(room.code, room);
     return this.seat(room, 'p1', socketId, request);
@@ -104,8 +111,9 @@ export class RoomsService implements OnModuleDestroy {
    * @param socketId - Player socket.
    * @param request - Room code, player name, deck and signed-in account.
    * @returns The session token and the room.
-   * @throws RealtimeError - ALREADY_IN_ROOM, INVALID_DECK, ROOM_NOT_FOUND, ROOM_FULL or
-   * SAME_ACCOUNT (the host is signed in with the same account).
+   * @throws RealtimeError - ALREADY_IN_ROOM, INVALID_DECK, ROOM_NOT_FOUND, ROOM_FULL,
+   * ACCOUNT_REQUIRED (a collection room needs an account) or SAME_ACCOUNT (the host is signed in
+   * with the same account).
    */
   join(socketId: string, request: PlayerEntry & { code: string }): JoinedRoom {
     this.assertFree(socketId);
@@ -113,6 +121,9 @@ export class RoomsService implements OnModuleDestroy {
     const room = this.rooms.get(request.code);
     if (!room) throw new RealtimeError('ROOM_NOT_FOUND');
     if (room.seats.p2) throw new RealtimeError('ROOM_FULL');
+    if (room.cardMode === 'collection' && !request.profileId) {
+      throw new RealtimeError('ACCOUNT_REQUIRED');
+    }
     if (isSameAccount(room.seats.p1?.profileId, request.profileId)) {
       throw new RealtimeError('SAME_ACCOUNT');
     }
@@ -217,6 +228,7 @@ export class RoomsService implements OnModuleDestroy {
           round: room.state.round,
           spectators: room.spectators.size,
           mutators: [...room.mutators],
+          cardMode: room.cardMode,
         },
       ];
     });
@@ -305,6 +317,16 @@ export class RoomsService implements OnModuleDestroy {
       () => this.runSafely(room, () => this.close(room, 'opponentTimedOut')),
       this.options.disconnectGraceMs,
     );
+  }
+
+  /**
+   * Tells which cards the decks of a room may use.
+   *
+   * @param code - Room code.
+   * @returns The card mode, or undefined for an unknown room.
+   */
+  cardModeOf(code: string): CardMode | undefined {
+    return this.rooms.get(code)?.cardMode;
   }
 
   /** Rooms open right now (for tests and logs). */

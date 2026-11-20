@@ -1,5 +1,5 @@
 import type { DeckList } from '@gwent/engine';
-import { ROOM_CODE_LENGTH } from '@gwent/shared';
+import { ROOM_CODE_LENGTH, type CardMode } from '@gwent/shared';
 import { useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useShallow } from 'zustand/react/shallow';
@@ -36,6 +36,7 @@ export const JoinPanel = ({ deck }: JoinPanelProps) => {
   const [name, setName] = useState('');
   const [code, setCode] = useState('');
   const [mutators, setMutators] = useState<string[]>([]);
+  const [cardMode, setCardMode] = useState<CardMode>('free');
   const nameId = useId();
   const codeId = useId();
   const playerName = profile?.name ?? (name.trim() || translate('match.you'));
@@ -71,11 +72,21 @@ export const JoinPanel = ({ deck }: JoinPanelProps) => {
         <Button disabled={connecting} onClick={() => void quickMatch(playerName, deck)}>
           {translate('online.quickMatch')}
         </Button>
-        <Button disabled={connecting} onClick={() => void createRoom(playerName, deck, mutators)}>
+        <Button
+          disabled={connecting}
+          onClick={() => void createRoom(playerName, deck, mutators, cardMode)}
+        >
           {translate('online.createRoom')}
         </Button>
       </div>
-      <RoomRulesButton mutators={mutators} disabled={connecting} onChange={setMutators} />
+      <RoomRulesButton
+        mutators={mutators}
+        cardMode={cardMode}
+        hasAccount={!!profile}
+        disabled={connecting}
+        onChange={setMutators}
+        onCardMode={setCardMode}
+      />
       <form
         className="flex items-center gap-[0.6cqw]"
         onSubmit={(event) => {

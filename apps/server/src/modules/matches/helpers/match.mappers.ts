@@ -23,8 +23,9 @@ const toJson = (value: unknown) => value as Prisma.InputJsonValue;
  * @param entry - Profile and match to save.
  * @returns The column values of the match row.
  */
-export const toMatchColumns = ({ profileId, match }: MatchHistoryEntry) => ({
+export const toMatchColumns = ({ profileId, match, fingerprint }: MatchHistoryEntry) => ({
   profileId,
+  fingerprint,
   seed: BigInt(match.seed),
   mode: match.mode,
   side: match.side,
@@ -44,8 +45,12 @@ export const toMatchColumns = ({ profileId, match }: MatchHistoryEntry) => ({
  * @param row - Match summary row.
  * @returns The match summary as the API returns it.
  */
-export const toMatchSummary = (row: MatchSummaryRow): MatchSummary =>
-  MatchSummarySchema.parse({ ...row, createdAt: row.createdAt.toISOString() });
+export const toMatchSummary = ({ reward, ...row }: MatchSummaryRow): MatchSummary =>
+  MatchSummarySchema.parse({
+    ...row,
+    ...(reward !== null && { reward }),
+    createdAt: row.createdAt.toISOString(),
+  });
 
 /**
  * Converts a full match row into the API format, validating the stored JSON.
@@ -53,9 +58,10 @@ export const toMatchSummary = (row: MatchSummaryRow): MatchSummary =>
  * @param row - Match row.
  * @returns The match with seed, decks and actions.
  */
-export const toMatchDetail = (row: Match): MatchDetail =>
+export const toMatchDetail = ({ reward, ...row }: Match): MatchDetail =>
   MatchDetailSchema.parse({
     ...row,
+    ...(reward !== null && { reward }),
     seed: Number(row.seed),
     createdAt: row.createdAt.toISOString(),
   });

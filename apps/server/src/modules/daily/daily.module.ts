@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module';
+import { CollectionModule } from '../collection/collection.module';
 import { MatchesModule } from '../matches/matches.module';
 import { ProfilesModule } from '../profiles/profiles.module';
 import { DAILY_CLOCK } from './constants/daily.constants';
@@ -12,7 +13,7 @@ const systemClock: DailyClock = { now: () => new Date() };
 
 /** Daily challenge ranking. */
 @Module({
-  imports: [ProfilesModule, MatchesModule, AuthModule],
+  imports: [ProfilesModule, MatchesModule, AuthModule, CollectionModule],
   controllers: [DailyController],
   providers: [DailyService, DailyRepository, { provide: DAILY_CLOCK, useValue: systemClock }],
 })

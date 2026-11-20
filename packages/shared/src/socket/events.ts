@@ -1,6 +1,6 @@
 import type { GameEvent, GameState, PlayerId } from '@gwent/engine';
 import { z } from 'zod';
-import { GameActionSchema, MutatorsSchema } from '../api/schemas';
+import { CardModeSchema, GameActionSchema, MutatorsSchema, type CardMode } from '../api/schemas';
 import { DeckSchema } from '../schemas/deck';
 
 // Multiplayer contracts (Socket.IO). The server validates messages with these schemas;
@@ -23,6 +23,8 @@ export type EnterRoom = z.infer<typeof EnterRoomSchema>;
 export const CreateRoomSchema = EnterRoomSchema.extend({
   /** Engine mutator ids; missing means none. */
   mutators: MutatorsSchema.optional(),
+  /** Cards the decks may use; missing means free. Collection rooms need an account. */
+  cardMode: CardModeSchema.optional(),
 });
 export type CreateRoom = z.infer<typeof CreateRoomSchema>;
 
@@ -73,6 +75,8 @@ export interface RoomView {
   spectators: number;
   /** Match rules chosen by the host (engine mutator ids). */
   mutators: string[];
+  /** Cards the decks may use, chosen by the host. */
+  cardMode: CardMode;
 }
 
 /** What a spectator receives: the match without any hand (projectFor with no viewer). */
@@ -89,6 +93,8 @@ export interface LiveRoom {
   spectators: number;
   /** Match rules of the room (engine mutator ids). */
   mutators: string[];
+  /** Cards the decks may use. */
+  cardMode: CardMode;
 }
 
 /** State visible to the player (projectFor) + events from the last move (projectEvents). */
@@ -121,7 +127,9 @@ export type RealtimeErrorCode =
   | 'ILLEGAL_ACTION'
   | 'RATE_LIMITED'
   | 'ALREADY_IN_ROOM'
-  | 'SAME_ACCOUNT';
+  | 'SAME_ACCOUNT'
+  | 'ACCOUNT_REQUIRED'
+  | 'CARDS_NOT_OWNED';
 
 export type Ack<T> = { ok: true; data: T } | { ok: false; error: RealtimeErrorCode };
 

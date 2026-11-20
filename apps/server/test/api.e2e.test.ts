@@ -2,12 +2,15 @@ import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { getOptionsToken } from '@nestjs/throttler';
+import { rewardTrack } from '@gwent/engine';
 import {
   ApiErrorSchema,
+  dailyChallenge,
   dailyDateOf,
   DailyLeaderboardSchema,
   DeckRecordSchema,
   MatchSummarySchema,
+  CollectionSchema,
   ProfileSchema,
   shiftDailyDate,
 } from '@gwent/shared';
@@ -77,7 +80,7 @@ describe.skipIf(!databaseUrl)('API (e2e, gwent_test database)', () => {
   });
 
   beforeEach(async () => {
-    await prisma.$executeRaw`TRUNCATE "DailyEntry", "Match", "Deck", "Session", "Profile" CASCADE`;
+    await prisma.$executeRaw`TRUNCATE "DailyEntry", "Match", "Deck", "Session", "CollectionCard", "Profile" CASCADE`;
   });
 
   /**
@@ -299,6 +302,54 @@ describe.skipIf(!databaseUrl)('API (e2e, gwent_test database)', () => {
     });
   });
 
+  describe('collection', () => {
+    const seedWonByP1 = () => {
+      for (let seed = 1; seed < 100; seed++) if (playBotMatch(seed).winner === 'p1') return seed;
+      throw new Error('no seed won by p1');
+    };
+
+    it('starts with the starter cards and the first card of each reward track', async () => {
+      const { agent, profile } = await signUp();
+      const response = await agent.get(`/api/profiles/${profile.id}/collection`).expect(200);
+      const collection = CollectionSchema.parse(response.body);
+      expect(collection.cards.length).toBeGreaterThan(50);
+      expect(collection.tracks.realms).toEqual({
+        next: rewardTrack('realms')[0],
+        remaining: rewardTrack('realms').length,
+      });
+    });
+
+    it('gives a card for a recorded win, and only once for the same match', async () => {
+      const { agent, profile } = await signUp();
+      const seed = seedWonByP1();
+      const { decks, actions } = playBotMatch(seed);
+      const faction = decks.p1.faction;
+      const [firstCard] = rewardTrack(faction);
+
+      const saved = await agent
+        .post(`/api/profiles/${profile.id}/matches`)
+        .send({ seed, decks, actions })
+        .expect(201);
+      expect(saved.body.reward).toBe(firstCard);
+      const response = await agent.get(`/api/profiles/${profile.id}/collection`).expect(200);
+      expect(CollectionSchema.parse(response.body).tracks[faction]?.remaining).toBe(
+        rewardTrack(faction).length - 1,
+      );
+
+      const again = await agent
+        .post(`/api/profiles/${profile.id}/matches`)
+        .send({ seed, decks, actions })
+        .expect(409);
+      expect(toError(again.body).message).toBe('This match was already recorded');
+    });
+
+    it("keeps a player's collection to that player", async () => {
+      const owner = await signUp('Ciri');
+      const intruder = await signUp('Yennefer');
+      await intruder.agent.get(`/api/profiles/${owner.profile.id}/collection`).expect(403);
+    });
+  });
+
   describe('daily challenge', () => {
     const today = dailyDateOf(new Date());
     const old = shiftDailyDate(today, -3);
@@ -321,7 +372,8 @@ describe.skipIf(!databaseUrl)('API (e2e, gwent_test database)', () => {
       const { win, otherWin } = matches;
       const [high, low] = win.score > otherWin.score ? [win, otherWin] : [otherWin, win];
 
-      await submit(agent, today, high.actions).expect(200);
+      const first = await submit(agent, today, high.actions).expect(200);
+      expect(first.body.reward).toBe(rewardTrack(dailyChallenge(today).decks.p1.faction)[0]);
       const response = await submit(agent, today, low.actions).expect(200);
       expect(DailyLeaderboardSchema.parse(response.body)).toEqual({
         date: today,

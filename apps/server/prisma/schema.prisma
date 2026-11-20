@@ -26,6 +26,17 @@ model Profile {
   matches      Match[]
   daily        DailyEntry[]
   sessions     Session[]
+  cards        CollectionCard[]
+}
+
+/// Copies of a card an account won. The collection is the starter cards (engine) plus these rows.
+model CollectionCard {
+  profileId String  @db.Uuid
+  profile   Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  cardId    Int
+  count     Int
+
+  @@id([profileId, cardId])
 }
 
 /// Signed-in browser. The cookie holds a random token; only its SHA-256 is stored.
@@ -80,8 +91,13 @@ model Match {
   /// Extra match rules (engine mutator ids)
   mutators     Json        @default("[]")
   actions      Json
+  /// Card the win added to the collection, if any
+  reward       Int?
+  /// SHA-256 of seed, decks and actions: the same match is recorded (and rewarded) only once
+  fingerprint  String?     @db.Char(64)
   createdAt    DateTime    @default(now())
 
+  @@unique([profileId, fingerprint])
   @@index([profileId, createdAt])
 }
 
@@ -97,6 +113,8 @@ model DailyEntry {
   score     Int
   rounds    Json
   actions   Json
+  /// Card the first win of the day added to the collection, if any
+  reward    Int?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

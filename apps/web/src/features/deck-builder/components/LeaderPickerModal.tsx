@@ -1,4 +1,4 @@
-import { leadersOf, type Faction } from '@gwent/engine';
+import { leadersOf, type CardCounts, type Faction } from '@gwent/engine';
 import { useTranslation } from 'react-i18next';
 import { CAROUSEL_DETAILS } from '@/shared/constants/carousel';
 import { useCardText } from '@/shared/i18n/useCardText';
@@ -9,6 +9,7 @@ import { GameCard } from '@/shared/ui/GameCard';
 interface LeaderPickerModalProps {
   faction: Faction;
   current: number;
+  owned?: CardCounts | undefined;
   onPick: (leader: number) => void;
   onClose: () => void;
 }
@@ -16,12 +17,13 @@ interface LeaderPickerModalProps {
 export const LeaderPickerModal = ({
   faction,
   current,
+  owned,
   onPick,
   onClose,
 }: LeaderPickerModalProps) => {
   const { t: translate } = useTranslation();
   const cardText = useCardText();
-  const leaders = leadersOf(faction);
+  const leaders = leadersOf(faction).filter((def) => !owned || owned.has(def.id));
   const items = leaders.map((def) => ({
     key: String(def.id),
     label: cardText(def).name,
@@ -41,7 +43,10 @@ export const LeaderPickerModal = ({
     <Carousel
       title={translate('deckBuilder.chooseLeader')}
       items={items}
-      startIndex={leaders.findIndex((def) => def.id === current)}
+      startIndex={Math.max(
+        0,
+        leaders.findIndex((def) => def.id === current),
+      )}
       selectLabel={translate('match.pick')}
       onSelect={(index) => {
         const leader = leaders[index];

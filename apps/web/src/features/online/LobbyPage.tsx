@@ -59,7 +59,14 @@ export const LobbyPage = () => {
       );
     }
     if (phase === 'waiting' && room)
-      return <RoomCodePanel code={room.code} mutators={room.mutators} onCancel={leave} />;
+      return (
+        <RoomCodePanel
+          code={room.code}
+          mutators={room.mutators}
+          cardMode={room.cardMode}
+          onCancel={leave}
+        />
+      );
     return <JoinPanel deck={deck} />;
   };
 

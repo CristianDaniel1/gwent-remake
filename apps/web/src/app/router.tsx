@@ -17,6 +17,10 @@ export const router = createBrowserRouter([
         }),
       },
       {
+        path: 'collection',
+        lazy: async () => ({ Component: (await import('@/features/collection')).CollectionPage }),
+      },
+      {
         path: 'account',
         lazy: async () => ({ Component: (await import('@/features/server')).AccountPage }),
       },

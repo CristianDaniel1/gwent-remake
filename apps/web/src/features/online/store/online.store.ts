@@ -97,11 +97,11 @@ export const useOnlineStore = create<OnlineState>()((set, get) => {
     emotes: NO_EMOTES,
     opponentMuted: false,
 
-    createRoom: async (name, deck, mutators = []) => {
+    createRoom: async (name, deck, mutators = [], cardMode = 'free') => {
       const joined = await request<JoinedRoom>((connection) =>
         connection
           .timeout(REQUEST_TIMEOUT_MS)
-          .emitWithAck('room:create', { name, deck, mutators: [...mutators] }),
+          .emitWithAck('room:create', { name, deck, mutators: [...mutators], cardMode }),
       );
       if (joined) enterRoom(joined);
     },
@@ -201,11 +201,12 @@ export const useOnlineStore = create<OnlineState>()((set, get) => {
     },
 
     liveRooms: async () => {
+      const connection = connect();
       try {
-        const response = await connect().timeout(LIVE_ROOMS_TIMEOUT_MS).emitWithAck('rooms:live');
+        const response = await connection.timeout(LIVE_ROOMS_TIMEOUT_MS).emitWithAck('rooms:live');
         return response.ok ? response.data : [];
       } catch (error) {
-        reportError('online: live rooms', error);
+        if (connection === socket) reportError('online: live rooms', error);
         return [];
       }
     },

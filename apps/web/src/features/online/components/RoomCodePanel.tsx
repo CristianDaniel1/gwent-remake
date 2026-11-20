@@ -1,3 +1,4 @@
+import type { CardMode } from '@gwent/shared';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { reportError } from '@/shared/lib/report-error';
@@ -7,10 +8,11 @@ import { RoomRules } from './RoomRules';
 interface RoomCodePanelProps {
   code: string;
   mutators: readonly string[];
+  cardMode?: CardMode | undefined;
   onCancel: () => void;
 }
 
-export const RoomCodePanel = ({ code, mutators, onCancel }: RoomCodePanelProps) => {
+export const RoomCodePanel = ({ code, mutators, cardMode, onCancel }: RoomCodePanelProps) => {
   const { t: translate } = useTranslation();
   const [copied, setCopied] = useState(false);
 
@@ -32,7 +34,7 @@ export const RoomCodePanel = ({ code, mutators, onCancel }: RoomCodePanelProps) 
       >
         {code}
       </p>
-      <RoomRules mutators={mutators} />
+      <RoomRules mutators={mutators} cardMode={cardMode} />
       <div className="flex gap-[0.8cqw]">
         <Button onClick={() => void copyCode()}>
           {copied ? translate('online.copied') : translate('online.copy')}

@@ -1,4 +1,4 @@
-import { COMBAT_ROWS } from '@gwent/engine';
+import { COMBAT_ROWS, FACTIONS } from '@gwent/engine';
 import { z } from 'zod';
 import { DeckSchema } from '../schemas/deck';
 
@@ -45,6 +45,30 @@ export type Profile = z.infer<typeof ProfileSchema>;
 /** Who is signed in on this browser: no profile for a player without an account. */
 export const SessionSchema = z.object({ profile: ProfileSchema.optional() });
 export type Session = z.infer<typeof SessionSchema>;
+
+// --- Card collection ---
+
+/** Which cards a deck may use: any card (free) or only the cards the account owns. */
+export const CARD_MODES = ['free', 'collection'] as const;
+export const CardModeSchema = z.enum(CARD_MODES);
+export type CardMode = z.infer<typeof CardModeSchema>;
+
+const CardCountSchema = z.tuple([z.number().int().nonnegative(), z.number().int().positive()]);
+
+export const RewardTrackSchema = z.object({
+  /** Card the next win with this faction gives; missing when the track is complete. */
+  next: z.number().int().nonnegative().optional(),
+  /** Cards still to win in this track. */
+  remaining: z.number().int().nonnegative(),
+});
+export type RewardTrack = z.infer<typeof RewardTrackSchema>;
+
+export const CollectionSchema = z.object({
+  /** Copies owned of each card, as [cardId, count] pairs (leaders count once). */
+  cards: z.array(CardCountSchema),
+  tracks: z.record(z.enum(FACTIONS), RewardTrackSchema),
+});
+export type Collection = z.infer<typeof CollectionSchema>;
 
 // --- Decks ---
 
@@ -132,6 +156,8 @@ export const MatchSummarySchema = z.object({
   rounds: z.array(RoundSummarySchema),
   /** Extra match rules that were on. */
   mutators: MutatorsSchema,
+  /** Card the win added to the collection, if any. */
+  reward: z.number().int().nonnegative().optional(),
   createdAt: IsoDate,
 });
 export type MatchSummary = z.infer<typeof MatchSummarySchema>;
@@ -193,5 +219,7 @@ export const DailyLeaderboardSchema = z.object({
   entries: z.array(DailyEntrySchema),
   /** The asking profile's entry, also when it is outside the top of the list. */
   you: DailyEntrySchema.optional(),
+  /** Card the first win of the day added to the collection (only in the answer to that win). */
+  reward: z.number().int().nonnegative().optional(),
 });
 export type DailyLeaderboard = z.infer<typeof DailyLeaderboardSchema>;

@@ -77,7 +77,7 @@ describe('DailyGamePage', () => {
   it("starts today's match against the normal bot", () => {
     renderWithProviders(<DailyGamePage />);
     const match = useGameStore.getState().match;
-    if (match?.mode !== 'local' || match.origin.kind !== 'setup') throw new Error('no daily match');
+    if (match?.mode !== 'local' || match.origin.kind !== 'daily') throw new Error('no daily match');
     const { seed, decks, mutators } = dailyChallenge(TODAY);
     expect(match.origin.setup).toMatchObject({ seed, decks, mutators, difficulty: 'normal' });
   });

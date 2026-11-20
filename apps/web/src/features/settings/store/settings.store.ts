@@ -1,4 +1,5 @@
 import { AI_DIFFICULTIES, allMutatorIds, type AiDifficulty } from '@gwent/engine';
+import { CARD_MODES, type CardMode } from '@gwent/shared';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { sfx } from '@/shared/audio/audio-manager';
@@ -37,6 +38,9 @@ const sanitize = (persisted: unknown): Settings => {
           ),
         ]
       : DEFAULT_SETTINGS.mutators,
+    cardMode: (CARD_MODES as readonly unknown[]).includes(saved.cardMode)
+      ? (saved.cardMode as CardMode)
+      : DEFAULT_SETTINGS.cardMode,
   };
 };
 
@@ -60,6 +64,7 @@ export const useSettingsStore = create<SettingsState>()(
         music,
         botDifficulty,
         mutators,
+        cardMode,
       }) => ({
         language,
         notifications,
@@ -68,6 +73,7 @@ export const useSettingsStore = create<SettingsState>()(
         music,
         botDifficulty,
         mutators,
+        cardMode,
       }),
       merge: (persisted, current) => ({ ...current, ...sanitize(persisted) }),
       migrate: (persisted) => sanitize(persisted),

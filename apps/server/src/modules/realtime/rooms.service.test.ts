@@ -113,6 +113,29 @@ describe('RoomsService', () => {
       expect(notifier.lastRoom('queue-1')?.status).toBe('playing');
     });
 
+    it('opens collection rooms only for accounts and keeps them to accounts', () => {
+      expect(() =>
+        rooms.create(SOCKETS.p1, { name: 'Geralt', deck: TEST_DECKS.p1, cardMode: 'collection' }),
+      ).toThrow('ACCOUNT_REQUIRED');
+      const host = rooms.create(SOCKETS.p1, {
+        name: 'Geralt',
+        deck: TEST_DECKS.p1,
+        profileId: PROFILE_ID,
+        cardMode: 'collection',
+      });
+      expect(host.room.cardMode).toBe('collection');
+      expect(rooms.cardModeOf(host.room.code)).toBe('collection');
+      expect(() =>
+        rooms.join(SOCKETS.p2, { name: 'Ciri', deck: TEST_DECKS.p2, code: host.room.code }),
+      ).toThrow('ACCOUNT_REQUIRED');
+    });
+
+    it('opens free rooms by default', () => {
+      const { host } = startRoom();
+      expect(host.room.cardMode).toBe('free');
+      expect(rooms.liveRooms()[0]?.cardMode).toBe('free');
+    });
+
     it('does not seat one account on both sides of a room', () => {
       const host = rooms.create(SOCKETS.p1, {
         name: 'Geralt',
@@ -366,6 +389,7 @@ describe('RoomsService', () => {
           round: 0,
           spectators: 1,
           mutators: [],
+          cardMode: 'free',
         },
       ]);
     });

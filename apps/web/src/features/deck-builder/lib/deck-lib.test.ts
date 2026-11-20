@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { addCopy, copiesLeft, removeCopy } from './deck-edit';
 import { deckToJson, parseDeckFile } from './deck-file';
 import { matchesFilter } from './filters';
+import { collectionCards } from './panel-cards';
 
 const empty: DeckList = { faction: 'realms', leader: 22, cards: [] };
 const DECOY = 1;
@@ -29,6 +30,22 @@ describe('deck editing', () => {
     expect(removeCopy(deck, DECOY).cards).toEqual([[DECOY, 1]]);
     expect(removeCopy(removeCopy(deck, DECOY), DECOY).cards).toEqual([]);
     expect(removeCopy(empty, DECOY)).toBe(empty);
+  });
+});
+
+describe('collectionCards', () => {
+  const copiesOf = (cards: ReturnType<typeof collectionCards>, cardId: number) =>
+    cards.find((card) => card.def.id === cardId)?.count ?? 0;
+
+  it('offers every copy of every card in the free mode', () => {
+    expect(copiesOf(collectionCards(empty), DECOY)).toBe(3);
+  });
+
+  it('offers only the copies the account owns and has not put in the deck yet', () => {
+    const owned = new Map([[DECOY, 2]]);
+    expect(copiesOf(collectionCards(empty, owned), DECOY)).toBe(2);
+    expect(copiesOf(collectionCards(addCopy(empty, DECOY), owned), DECOY)).toBe(1);
+    expect(copiesOf(collectionCards(empty, owned), BALLISTA)).toBe(0);
   });
 });
 

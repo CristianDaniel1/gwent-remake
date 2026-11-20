@@ -7,6 +7,7 @@ import { Button } from '@/shared/ui/Button';
 import { Modal } from '@/shared/ui/Modal';
 import { MutatorPicker } from '@/shared/ui/MutatorPicker';
 import { cn } from '@/shared/lib/cn';
+import { CardModePicker } from './CardModePicker';
 import { DifficultyPicker } from './DifficultyPicker';
 import { UNDERLINED_LINK } from '../constants/styles';
 
@@ -15,6 +16,7 @@ export const MatchOptions = () => {
   const [open, setOpen] = useState(false);
   const difficulty = useSettingsStore((store) => store.botDifficulty);
   const mutators = useSettingsStore((store) => store.mutators);
+  const cardMode = useSettingsStore((store) => store.cardMode);
   const update = useSettingsStore((store) => store.update);
 
   return (
@@ -23,6 +25,7 @@ export const MatchOptions = () => {
         <span className="text-[0.9cqw] text-[tan]">
           {translate(`difficulty.${difficulty}`)}
           {!!mutators.length && ` · ${translate('matchOptions.rules', { count: mutators.length })}`}
+          {cardMode === 'collection' && ` · ${translate('cardMode.collection')}`}
         </span>
         <button
           type="button"
@@ -42,6 +45,7 @@ export const MatchOptions = () => {
           >
             <div className="flex flex-col items-center gap-[1.4cqw]">
               <DifficultyPicker />
+              <CardModePicker />
               <MutatorPicker
                 value={mutators}
                 hint={translate('mutators.hint')}

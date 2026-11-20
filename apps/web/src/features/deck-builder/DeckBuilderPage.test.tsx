@@ -1,9 +1,10 @@
-import { deckStats, leadersOf } from '@gwent/engine';
+import { deckStats, FACTIONS, leadersOf, rewardTrack, STARTER_COLLECTION } from '@gwent/engine';
 import { encodeDeckCode } from '@gwent/shared';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { useSettingsStore } from '@/features/settings';
+import { apiServer, http, HttpResponse } from '@/test/msw';
 import { renderWithProviders } from '@/test/render';
 import { DeckBuilderPage } from './DeckBuilderPage';
 import { selectCurrentDeck, useDecksStore } from './store/decks.store';
@@ -13,6 +14,49 @@ const currentDeck = () => selectCurrentDeck(useDecksStore.getState());
 
 beforeEach(() => useDecksStore.setState(initial, true));
 afterEach(() => localStorage.clear());
+
+describe('DeckBuilderPage with the collection', () => {
+  const signedInWithStarter = () =>
+    apiServer.use(
+      http.get('*/api/health', () => HttpResponse.json({ status: 'ok' })),
+      http.get('*/api/auth/session', () =>
+        HttpResponse.json({
+          profile: {
+            id: '11111111-1111-4111-8111-111111111111',
+            name: 'Ciri',
+            username: 'ciri',
+            createdAt: '2026-01-01T00:00:00.000Z',
+          },
+        }),
+      ),
+      http.get('*/api/profiles/:id/collection', () =>
+        HttpResponse.json({
+          cards: [...STARTER_COLLECTION],
+          tracks: Object.fromEntries(FACTIONS.map((faction) => [faction, { remaining: 0 }])),
+        }),
+      ),
+    );
+
+  afterEach(() => useSettingsStore.getState().update({ cardMode: 'free' }));
+
+  it('blocks a deck with cards the account does not own until they are removed', async () => {
+    signedInWithStarter();
+    useSettingsStore.getState().update({ cardMode: 'collection' });
+    const [missing] = rewardTrack('realms');
+    if (missing === undefined) throw new Error('empty realms track');
+    const deck = currentDeck();
+    useDecksStore.setState((state) => ({
+      decks: { ...state.decks, realms: { ...deck, cards: [...deck.cards, [missing, 1]] } },
+    }));
+    renderWithProviders(<DeckBuilderPage />);
+
+    expect(await screen.findByText('O baralho tem 1 carta que você não tem.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Iniciar jogo' })).toBeDisabled();
+    await userEvent.click(screen.getByRole('button', { name: 'Tirar as cartas que não tenho' }));
+    expect(currentDeck().cards.some(([cardId]) => cardId === missing)).toBe(false);
+    expect(screen.queryByText(/que você não tem/)).not.toBeInTheDocument();
+  });
+});
 
 describe('DeckBuilderPage', () => {
   it('shows the current faction and a deck ready to play', () => {

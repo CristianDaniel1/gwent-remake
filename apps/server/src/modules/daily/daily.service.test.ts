@@ -1,16 +1,18 @@
 import { UnprocessableEntityException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { shiftDailyDate } from '@gwent/shared';
+import { dailyChallenge, shiftDailyDate } from '@gwent/shared';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PROFILE_ID } from '../../../test/constants/test.constants';
 import { findDailyMatch, type DailyMatch } from '../../../test/helpers/daily-match';
 import { MatchReplayer } from '../matches/match-replayer';
+import { CollectionService } from '../collection/collection.service';
 import { ProfilesService } from '../profiles/profiles.service';
 import { DAILY_CLOCK } from './constants/daily.constants';
 import { DailyRepository } from './daily.repository';
 import { DailyService } from './daily.service';
 
 const TODAY = '2026-11-19';
+const REWARD_CARD = 61;
 const clock = { now: () => new Date(`${TODAY}T12:00:00Z`) };
 const YESTERDAY = shiftDailyDate(TODAY, -1);
 const CLOSED_DAYS = [shiftDailyDate(TODAY, -2), shiftDailyDate(TODAY, 1)];
@@ -54,13 +56,16 @@ describe('DailyService', () => {
     listTop: vi.fn<DailyRepository['listTop']>(),
     findEntry: vi.fn<DailyRepository['findEntry']>(),
     countAhead: vi.fn<DailyRepository['countAhead']>(),
+    setReward: vi.fn<DailyRepository['setReward']>(),
   };
+  const collection = { grantNext: vi.fn<CollectionService['grantNext']>() };
   const profiles = { ensureExists: vi.fn<ProfilesService['ensureExists']>() };
   let service: DailyService;
 
   beforeEach(async () => {
     vi.resetAllMocks();
-    repository.saveBest.mockResolvedValue();
+    repository.saveBest.mockResolvedValue(true);
+    collection.grantNext.mockResolvedValue(REWARD_CARD);
     repository.listTop.mockResolvedValue([]);
     repository.findEntry.mockResolvedValue(null);
     profiles.ensureExists.mockResolvedValue();
@@ -71,6 +76,7 @@ describe('DailyService', () => {
         { provide: DailyRepository, useValue: repository },
         { provide: ProfilesService, useValue: profiles },
         { provide: DAILY_CLOCK, useValue: clock },
+        { provide: CollectionService, useValue: collection },
       ],
     }).compile();
     service = moduleRef.get(DailyService);
@@ -83,6 +89,23 @@ describe('DailyService', () => {
       expect(repository.saveBest).toHaveBeenCalledWith(
         expect.objectContaining({ profileId: PROFILE_ID, date: TODAY, score: match.score }),
       );
+    });
+
+    it("gives the next card of the deck's faction on the first win of the day", async () => {
+      const board = await service.submit(TODAY, PROFILE_ID, { actions: winOf(TODAY).actions });
+      expect(collection.grantNext).toHaveBeenCalledWith(
+        PROFILE_ID,
+        dailyChallenge(TODAY).decks.p1.faction,
+      );
+      expect(repository.setReward).toHaveBeenCalledWith(PROFILE_ID, TODAY, REWARD_CARD);
+      expect(board.reward).toBe(REWARD_CARD);
+    });
+
+    it('gives no card for a later win of the same day', async () => {
+      repository.saveBest.mockResolvedValue(false);
+      const board = await service.submit(TODAY, PROFILE_ID, { actions: winOf(TODAY).actions });
+      expect(collection.grantNext).not.toHaveBeenCalled();
+      expect(board).not.toHaveProperty('reward');
     });
 
     it("accepts yesterday's challenge for a match that ended after midnight", async () => {

@@ -27,6 +27,7 @@ import { ABILITY_ANIMATION_MS } from '../constants/timings';
 import { BURN_MS } from '../constants/timings';
 import { SPOTLIGHT_MS } from '../constants/timings';
 import type { MatchOrigin, OnlineMatch } from '../interfaces/match';
+import type { MatchSetup } from '../interfaces/setup';
 import { createDelay, createHold, createSequencer } from './schedulers';
 import { type Step } from '../interfaces/schedulers';
 import type { GameStore } from '../interfaces/game-store';
@@ -158,29 +159,34 @@ export const useGameStore = create<GameStore>()(
         });
       };
 
+      const startLocal = (origin: Extract<MatchOrigin, { setup: MatchSetup }>) => {
+        stopPresenting();
+        const { setup } = origin;
+        const { state, events } = createGame(setup);
+        set({
+          match: {
+            mode: 'local',
+            origin,
+            state,
+            human: 'p1',
+            opponent: 'p2',
+            botRandom: randomFrom({ state: deriveSeed(setup.seed, 'bot') }),
+            difficulty: setup.difficulty ?? 'normal',
+            actions: [],
+          },
+          ...empty(),
+        });
+        absorb(events, 'p1');
+      };
+
       return {
         match: null,
         actionFilter: null,
         ...empty(),
 
-        startMatch: (setup) => {
-          stopPresenting();
-          const { state, events } = createGame(setup);
-          set({
-            match: {
-              mode: 'local',
-              origin: { kind: 'setup', setup },
-              state,
-              human: 'p1',
-              opponent: 'p2',
-              botRandom: randomFrom({ state: deriveSeed(setup.seed, 'bot') }),
-              difficulty: setup.difficulty ?? 'normal',
-              actions: [],
-            },
-            ...empty(),
-          });
-          absorb(events, 'p1');
-        },
+        startMatch: (setup) => startLocal({ kind: 'setup', setup }),
+
+        startDaily: (setup) => startLocal({ kind: 'daily', setup }),
 
         startPuzzle: (puzzle) =>
           startPosition(

@@ -1,5 +1,6 @@
 import type { DeckList, PlayerId } from '@gwent/engine';
 import type {
+  CardMode,
   EmoteId,
   ServerToClientEvents,
   ClientToServerEvents,
@@ -40,8 +41,14 @@ export interface OnlineState {
    * @param name - Player name.
    * @param deck - Player deck.
    * @param mutators - Match rules of the room.
+   * @param cardMode - Cards the decks may use (free by default).
    */
-  createRoom(name: string, deck: DeckList, mutators?: readonly string[]): Promise<void>;
+  createRoom(
+    name: string,
+    deck: DeckList,
+    mutators?: readonly string[],
+    cardMode?: CardMode,
+  ): Promise<void>;
   /**
    * Joins a room by its code.
    *

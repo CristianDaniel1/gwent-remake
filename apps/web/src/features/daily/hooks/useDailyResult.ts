@@ -31,7 +31,8 @@ interface DailyResultInput {
  * Records a finished daily attempt in this browser and sends a win to the server ranking.
  *
  * @param input - Challenge day and the attempt on the board.
- * @returns The margin of the attempt (null until it ends) and the ranking status.
+ * @returns The margin of the attempt (null until it ends), the ranking status and the card the
+ * first win of the day gave.
  */
 export const useDailyResult = ({ date, attempt }: DailyResultInput) => {
   const { online } = useServerStatus();
@@ -55,5 +56,9 @@ export const useDailyResult = ({ date, attempt }: DailyResultInput) => {
     mutate(attempt.actions);
   }, [attempt, won, online, profile, mutate]);
 
-  return { score, status: submissionStatus(finished, won, online, !!profile, submit) };
+  return {
+    score,
+    status: submissionStatus(finished, won, online, !!profile, submit),
+    reward: submit.data?.reward,
+  };
 };

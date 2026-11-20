@@ -44,14 +44,14 @@ describe('JoinPanel', () => {
     expect(await screen.findByText('Conectado como Vesemir')).toBeInTheDocument();
     expect(screen.queryByLabelText('Seu nome')).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Criar sala' }));
-    expect(createRoom).toHaveBeenCalledWith('Vesemir', DECK, []);
+    expect(createRoom).toHaveBeenCalledWith('Vesemir', DECK, [], 'free');
   });
 
   it('creates a room without rules by default', async () => {
     const { createRoom } = renderPanel();
     await userEvent.type(screen.getByLabelText('Seu nome'), 'Geralt');
     await userEvent.click(screen.getByRole('button', { name: 'Criar sala' }));
-    expect(createRoom).toHaveBeenCalledWith('Geralt', DECK, []);
+    expect(createRoom).toHaveBeenCalledWith('Geralt', DECK, [], 'free');
   });
 
   it('creates a room with the rules chosen for it', async () => {
@@ -63,7 +63,27 @@ describe('JoinPanel', () => {
     expect(screen.getByRole('button', { name: /Regras da sala · 1 mutador/ })).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Criar sala' }));
-    expect(createRoom).toHaveBeenCalledWith(expect.any(String), DECK, ['noLeaders']);
+    expect(createRoom).toHaveBeenCalledWith(expect.any(String), DECK, ['noLeaders'], 'free');
+  });
+
+  it('creates a room with the cards of the collection when chosen', async () => {
+    const { createRoom } = renderPanel();
+    await userEvent.click(screen.getByRole('button', { name: 'Regras da sala' }));
+    const dialog = screen.getByRole('dialog', { name: 'Regras da sala' });
+    await userEvent.click(within(dialog).getByRole('radio', { name: 'Minha coleção' }));
+    expect(
+      within(dialog).getByText('Entre numa conta para jogar com a sua coleção.'),
+    ).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Fechar' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Criar sala' }));
+    expect(createRoom).toHaveBeenCalledWith(expect.any(String), DECK, [], 'collection');
+  });
+
+  it('shows that a room uses only the cards of the collection', () => {
+    renderWithProviders(
+      <RoomCodePanel code="ABCDE" mutators={[]} cardMode="collection" onCancel={vi.fn()} />,
+    );
+    expect(screen.getByText('Só cartas da coleção')).toBeInTheDocument();
   });
 
   it('enters the quick match without asking for rules', async () => {

@@ -50,6 +50,10 @@ export const MenuPage = () => {
           <MenuItem label={translate('puzzles.menu')} onClick={() => void navigate('/puzzles')} />
           <MenuItem label={translate('tutorial.menu')} onClick={() => void navigate('/tutorial')} />
           <MenuItem label={translate('online.menu')} onClick={() => void navigate('/online')} />
+          <MenuItem
+            label={translate('collection.menu')}
+            onClick={() => void navigate('/collection')}
+          />
           <MenuItem label={translate('history.menu')} onClick={() => void navigate('/history')} />
           <MenuItem label={translate('account.menu')} onClick={() => void navigate('/account')} />
           <MenuItem label={translate('menu.settings')} onClick={() => setSettingsOpen(true)} />

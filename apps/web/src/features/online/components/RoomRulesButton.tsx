@@ -4,15 +4,27 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/shared/ui/Button';
 import { Modal } from '@/shared/ui/Modal';
+import { CardModeChoice } from '@/shared/ui/CardModeChoice';
 import { MutatorPicker } from '@/shared/ui/MutatorPicker';
+import type { CardMode } from '@gwent/shared';
 
 interface RoomRulesButtonProps {
   mutators: readonly string[];
+  cardMode: CardMode;
+  hasAccount: boolean;
   disabled: boolean;
   onChange: (mutators: string[]) => void;
+  onCardMode: (mode: CardMode) => void;
 }
 
-export const RoomRulesButton = ({ mutators, disabled, onChange }: RoomRulesButtonProps) => {
+export const RoomRulesButton = ({
+  mutators,
+  cardMode,
+  hasAccount,
+  disabled,
+  onChange,
+  onCardMode,
+}: RoomRulesButtonProps) => {
   const { t: translate } = useTranslation();
   const [open, setOpen] = useState(false);
 
@@ -27,6 +39,7 @@ export const RoomRulesButton = ({ mutators, disabled, onChange }: RoomRulesButto
         <SlidersHorizontal aria-hidden className="size-[1cqw]" />
         {translate('online.roomRules')}
         {!!mutators.length && ` · ${translate('matchOptions.rules', { count: mutators.length })}`}
+        {cardMode === 'collection' && ` · ${translate('cardMode.collection')}`}
       </button>
       <AnimatePresence>
         {open && (
@@ -35,11 +48,14 @@ export const RoomRulesButton = ({ mutators, disabled, onChange }: RoomRulesButto
             title={translate('online.roomRules')}
             footer={<Button onClick={() => setOpen(false)}>{translate('match.close')}</Button>}
           >
-            <MutatorPicker
-              value={mutators}
-              hint={translate('online.roomRulesHint')}
-              onChange={onChange}
-            />
+            <div className="flex flex-col items-center gap-[1.4cqw]">
+              <CardModeChoice value={cardMode} hasAccount={hasAccount} onChange={onCardMode} />
+              <MutatorPicker
+                value={mutators}
+                hint={translate('online.roomRulesHint')}
+                onChange={onChange}
+              />
+            </div>
           </Modal>
         )}
       </AnimatePresence>

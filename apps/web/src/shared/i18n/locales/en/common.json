@@ -111,7 +111,11 @@
     "codeCopyFailed": "Could not copy: select the code and copy it manually.",
     "codePaste": "Paste the code of another deck",
     "codeLoad": "Load",
-    "codeInvalid": "Invalid deck code."
+    "codeInvalid": "Invalid deck code.",
+    "notOwned_one": "The deck has {{count}} card you do not own.",
+    "notOwned_other": "The deck has {{count}} cards you do not own.",
+    "fitCollection": "Remove the cards I do not own",
+    "leaderNotOwned": "You do not own this leader: pick another."
   },
   "rotateHint": "Rotate your device for a better view",
   "appUpdate": {
@@ -220,7 +224,9 @@
       "NOT_IN_ROOM": "You're not in a room.",
       "ILLEGAL_ACTION": "Invalid move.",
       "INVALID_MUTATORS": "Unknown mutator.",
-      "SAME_ACCOUNT": "This account is already on the other side of the table."
+      "SAME_ACCOUNT": "This account is already on the other side of the table.",
+      "ACCOUNT_REQUIRED": "Collection rooms need an account.",
+      "CARDS_NOT_OWNED": "Your deck has cards your collection does not have yet."
     },
     "watch": "Watch",
     "watchByCode": "Watch by code",
@@ -452,5 +458,30 @@
         }
       }
     }
-  }
+  },
+  "cardMode": {
+    "title": "Cards",
+    "free": "Every card",
+    "collection": "My collection",
+    "hint": {
+      "free": "Build the deck with any card of the game.",
+      "collection": "Only the cards your account has won."
+    },
+    "needAccount": "Sign in to play with your collection.",
+    "room": "Collection cards only"
+  },
+  "collection": {
+    "menu": "Collection",
+    "title": "Collection",
+    "intro": "Every win against the computer gives the next card of the track of your deck's faction. The first win of the day in the daily challenge gives a card too.",
+    "owned": "{{owned}} of {{total}} cards",
+    "next": "Next card",
+    "remaining_one": "{{count}} win left to complete the track",
+    "remaining_other": "{{count}} wins left to complete the track",
+    "complete": "Track complete",
+    "locked": "Special heroes and leaders",
+    "lockedHint": "They will come from achievements and the campaign.",
+    "needAccount": "Create an account or sign in to have a collection."
+  },
+  "rewardCard": "New card for the collection: {{card}}"
 }

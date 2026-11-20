@@ -2,17 +2,32 @@ import { useEffect } from 'react';
 import { useProfile, useRecordMatch, useServerStatus } from '@/features/server';
 import type { BoardMatch } from '../interfaces/match';
 import type { MatchSetup } from '../interfaces/setup';
-import type { RecordingStatus } from '../interfaces/recording';
+import type { MatchRecording, RecordingStatus } from '../interfaces/recording';
 
 const recorded = new WeakSet<MatchSetup>();
+
+const recordingStatus = (
+  finished: boolean,
+  online: boolean,
+  hasProfile: boolean,
+  request: { isPending: boolean; isError: boolean; isSuccess: boolean },
+  wasRecorded: boolean,
+): RecordingStatus => {
+  if (!finished) return 'idle';
+  if (!online) return 'offline';
+  if (!hasProfile) return 'noProfile';
+  if (request.isPending) return 'saving';
+  if (request.isError) return 'error';
+  return request.isSuccess || wasRecorded ? 'saved' : 'saving';
+};
 
 /**
  * Sends a finished match against the computer to the server history (puzzles are not recorded).
  *
  * @param match - Match on the board.
- * @returns The sending status.
+ * @returns The sending status and the card the win gave.
  */
-export const useMatchRecording = (match: BoardMatch | null): RecordingStatus => {
+export const useMatchRecording = (match: BoardMatch | null): MatchRecording => {
   const { online } = useServerStatus();
   const profile = useProfile();
   const record = useRecordMatch();
@@ -31,10 +46,7 @@ export const useMatchRecording = (match: BoardMatch | null): RecordingStatus => 
     });
   }, [local, setup, finished, online, profile, record]);
 
-  if (!finished) return 'idle';
-  if (!online) return 'offline';
-  if (!profile) return 'noProfile';
-  if (record.isPending) return 'saving';
-  if (record.isError) return 'error';
-  return record.isSuccess || (setup && recorded.has(setup)) ? 'saved' : 'saving';
+  const wasRecorded = !!setup && recorded.has(setup);
+  const status = recordingStatus(finished, online, !!profile, record, wasRecorded);
+  return { status, reward: record.data?.reward };
 };

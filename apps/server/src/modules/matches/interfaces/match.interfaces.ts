@@ -18,6 +18,8 @@ export interface NewMatch extends CreateMatch {
 export interface MatchHistoryEntry {
   profileId: string;
   match: NewMatch;
+  /** Identifies the match, so it is saved only once per profile. */
+  fingerprint: string;
 }
 
 /** Row returned by the history list. */

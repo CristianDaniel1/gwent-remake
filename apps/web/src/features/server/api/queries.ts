@@ -1,4 +1,5 @@
 import {
+  CollectionSchema,
   DailyLeaderboardSchema,
   DeckRecordSchema,
   MatchDetailSchema,
@@ -152,6 +153,7 @@ export const useLogout = () => {
       client.setQueryData(SERVER_QUERY_KEYS.session, null);
       client.removeQueries({ queryKey: ['server', 'decks'] });
       client.removeQueries({ queryKey: ['server', 'matches'] });
+      client.removeQueries({ queryKey: ['server', 'collection'] });
       void client.invalidateQueries({ queryKey: ['server', 'daily'] });
     },
   });
@@ -259,7 +261,32 @@ export const useRecordMatch = () => {
           schema: MatchSummarySchema,
         }),
       ),
-    onSuccess: () => client.invalidateQueries({ queryKey: SERVER_QUERY_KEYS.matches(profileId) }),
+    onSuccess: (summary) => {
+      void client.invalidateQueries({ queryKey: SERVER_QUERY_KEYS.matches(profileId) });
+      if (summary.reward !== undefined) {
+        void client.invalidateQueries({ queryKey: SERVER_QUERY_KEYS.collection(profileId) });
+      }
+    },
+  });
+};
+
+/**
+ * Fetches the cards of the signed-in account and the next reward of each faction.
+ *
+ * @returns The collection query (disabled without an account).
+ */
+export const useCollection = () => {
+  const client = useQueryClient();
+  const profile = useProfile();
+  const profileId = profile?.id ?? '';
+  return useQuery({
+    queryKey: SERVER_QUERY_KEYS.collection(profileId),
+    enabled: !!profile,
+    queryFn: ({ signal }) =>
+      withSession(
+        client,
+        apiRequest(`/profiles/${profileId}/collection`, { schema: CollectionSchema, signal }),
+      ),
   });
 };
 
@@ -313,6 +340,11 @@ export const useSubmitDaily = (date: string) => {
           schema: DailyLeaderboardSchema,
         }),
       ),
-    onSuccess: (board) => client.setQueryData(SERVER_QUERY_KEYS.daily(date, profileId), board),
+    onSuccess: (board) => {
+      client.setQueryData(SERVER_QUERY_KEYS.daily(date, profileId), board);
+      if (board.reward !== undefined) {
+        void client.invalidateQueries({ queryKey: SERVER_QUERY_KEYS.collection(profileId) });
+      }
+    },
   });
 };

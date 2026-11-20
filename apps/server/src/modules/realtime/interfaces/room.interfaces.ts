@@ -1,5 +1,5 @@
 import type { DeckList, GameAction, GameState, PlayerId } from '@gwent/engine';
-import type { EnterRoom, RoomStatus } from '@gwent/shared';
+import type { CardMode, EnterRoom, RoomStatus } from '@gwent/shared';
 
 /** A player's place at the table. */
 export interface Seat {
@@ -35,6 +35,8 @@ export interface Room {
   spectators: Set<string>;
   /** Match rules chosen by the host (engine mutator ids, no repeats). */
   mutators: string[];
+  /** Cards the decks may use, chosen by the host. */
+  cardMode: CardMode;
   turnTimer?: NodeJS.Timeout;
 }
 

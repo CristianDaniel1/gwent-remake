@@ -10,6 +10,7 @@ export interface MatchBase {
 /** How a match against the computer was created: a regular match, a puzzle or a lesson. */
 export type MatchOrigin =
   | { kind: 'setup'; setup: MatchSetup }
+  | { kind: 'daily'; setup: MatchSetup }
   | { kind: 'puzzle'; puzzleId: string }
   | { kind: 'lesson'; lessonId: string };
 

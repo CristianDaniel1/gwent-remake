@@ -1,4 +1,10 @@
-import { findCardDef, validateDeck, type DeckList } from '@gwent/engine';
+import {
+  collectionIssues,
+  findCardDef,
+  validateDeck,
+  type CardCounts,
+  type DeckList,
+} from '@gwent/engine';
 import { AnimatePresence } from 'motion/react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -13,15 +19,27 @@ interface DeckSummaryProps {
   deck: DeckList;
   onLeader: (leader: number) => void;
   onStart: () => void;
+  /** Cards of the account when playing with the collection. */
+  owned?: CardCounts | undefined;
+  onFitCollection: () => void;
 }
 
-export const DeckSummary = ({ deck, onLeader, onStart }: DeckSummaryProps) => {
+export const DeckSummary = ({
+  deck,
+  onLeader,
+  onStart,
+  owned,
+  onFitCollection,
+}: DeckSummaryProps) => {
   const { t: translate } = useTranslation();
   const { t: translateGame } = useTranslation('game');
   const cardText = useCardText();
   const issueText = useIssueText();
   const [choosingLeader, setChoosingLeader] = useState(false);
   const issues = validateDeck(deck);
+  const missing = owned ? collectionIssues(deck, owned) : [];
+  const leaderMissing = missing.some((issue) => issue.cardId === deck.leader);
+  const missingCards = missing.filter((issue) => issue.cardId !== deck.leader);
   const leader = findCardDef(deck.leader);
 
   return (
@@ -40,6 +58,27 @@ export const DeckSummary = ({ deck, onLeader, onStart }: DeckSummaryProps) => {
 
       <DeckStats deck={deck} />
 
+      {!!missing.length && (
+        <div
+          role="alert"
+          className="flex flex-col items-center gap-[0.3cqw] text-[0.85cqw] text-amber-300"
+        >
+          {leaderMissing && <p>{translate('deckBuilder.leaderNotOwned')}</p>}
+          {!!missingCards.length && (
+            <>
+              <p>{translate('deckBuilder.notOwned', { count: missingCards.length })}</p>
+              <button
+                type="button"
+                onClick={onFitCollection}
+                className="cursor-pointer text-gold-light underline underline-offset-2 hover:text-gold"
+              >
+                {translate('deckBuilder.fitCollection')}
+              </button>
+            </>
+          )}
+        </div>
+      )}
+
       {issues.length ? (
         <div role="alert" className="text-[0.85cqw] text-red-300">
           <p>{translate('deckBuilder.issuesTitle')}</p>
@@ -53,7 +92,7 @@ export const DeckSummary = ({ deck, onLeader, onStart }: DeckSummaryProps) => {
         <p className="text-[0.85cqw] text-lime-300">{translate('deckBuilder.ready')}</p>
       )}
 
-      <Button disabled={!!issues.length} onClick={onStart}>
+      <Button disabled={!!issues.length || !!missing.length} onClick={onStart}>
         {translateGame('deck.startGame')}
       </Button>
 
@@ -62,6 +101,7 @@ export const DeckSummary = ({ deck, onLeader, onStart }: DeckSummaryProps) => {
           <LeaderPickerModal
             faction={deck.faction}
             current={deck.leader}
+            owned={owned}
             onPick={(id) => {
               onLeader(id);
               setChoosingLeader(false);

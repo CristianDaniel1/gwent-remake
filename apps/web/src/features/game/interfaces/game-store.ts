@@ -39,6 +39,12 @@ export interface GameStore {
    */
   startMatch(setup: MatchSetup): void;
   /**
+   * Starts the daily challenge (it goes to the daily ranking, not to the match history).
+   *
+   * @param setup - Seed, decks, difficulty and rules of the challenge.
+   */
+  startDaily(setup: MatchSetup): void;
+  /**
    * Starts a puzzle against its bot.
    *
    * @param puzzle - Puzzle to play.

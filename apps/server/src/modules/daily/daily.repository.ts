@@ -14,18 +14,35 @@ export class DailyRepository {
    * so two entries sent at the same time cannot overwrite a better one.
    *
    * @param entry - Profile, day, score, rounds and actions.
+   * @returns True when this is the profile's first win of the day.
    */
-  async saveBest(entry: NewDailyEntry): Promise<void> {
+  async saveBest(entry: NewDailyEntry): Promise<boolean> {
     const rounds = JSON.stringify(entry.rounds);
     const actions = JSON.stringify(entry.actions);
-    await this.prisma.$executeRaw`
+    const saved = await this.prisma.$queryRaw<{ inserted: boolean }[]>`
       INSERT INTO "DailyEntry" ("id", "profileId", "date", "score", "rounds", "actions", "updatedAt")
       VALUES (${randomUUID()}::uuid, ${entry.profileId}::uuid, ${entry.date}, ${entry.score},
               ${rounds}::jsonb, ${actions}::jsonb, NOW())
       ON CONFLICT ("profileId", "date") DO UPDATE
         SET "score" = EXCLUDED."score", "rounds" = EXCLUDED."rounds",
             "actions" = EXCLUDED."actions", "updatedAt" = NOW()
-        WHERE "DailyEntry"."score" < EXCLUDED."score"`;
+        WHERE "DailyEntry"."score" < EXCLUDED."score"
+      RETURNING (xmax = 0) AS "inserted"`;
+    return saved[0]?.inserted === true;
+  }
+
+  /**
+   * Records the card the first win of a day gave.
+   *
+   * @param profileId - Profile id.
+   * @param date - Challenge day.
+   * @param reward - Card given.
+   */
+  async setReward(profileId: string, date: string, reward: number) {
+    await this.prisma.dailyEntry.update({
+      where: { profileId_date: { profileId, date } },
+      data: { reward },
+    });
   }
 
   /**

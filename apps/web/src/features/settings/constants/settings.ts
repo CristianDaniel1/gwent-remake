@@ -9,4 +9,5 @@ export const DEFAULT_SETTINGS: Settings = {
   music: false,
   botDifficulty: 'normal',
   mutators: [],
+  cardMode: 'free',
 };

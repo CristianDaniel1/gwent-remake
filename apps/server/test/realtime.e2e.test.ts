@@ -13,6 +13,8 @@ import { AuthModule } from '../src/modules/auth/auth.module';
 import { AuthService } from '../src/modules/auth/auth.service';
 import { SESSION_COOKIE } from '../src/modules/auth/constants/auth.constants';
 import { hashSessionToken } from '../src/modules/auth/helpers/session-token';
+import { CollectionModule } from '../src/modules/collection/collection.module';
+import { CollectionService } from '../src/modules/collection/collection.service';
 import { RATE_LIMIT_BURST } from '../src/modules/realtime/constants/realtime.constants';
 import { MatchesModule } from '../src/modules/matches/matches.module';
 import { MatchesService } from '../src/modules/matches/matches.service';
@@ -58,6 +60,21 @@ const logoutListeners: ((tokenHash: string) => void)[] = [];
   exports: [AuthService],
 })
 class NoDatabaseAuthModule {}
+
+/** Missing cards the fake collection reports for every deck (empty = the whole deck is owned). */
+const missingCards: { cardId: number; count: number; owned: number }[] = [];
+
+/** No database here: the collection answers what the test sets in missingCards. */
+@Module({
+  providers: [
+    {
+      provide: CollectionService,
+      useValue: { deckIssues: () => Promise.resolve([...missingCards]) },
+    },
+  ],
+  exports: [CollectionService],
+})
+class NoDatabaseCollectionModule {}
 
 type Client = Socket<ServerToClientEvents, ClientToServerEvents>;
 
@@ -107,6 +124,8 @@ describe('multiplayer over Socket.IO (e2e, no database)', () => {
       .useModule(NoDatabaseMatchesModule)
       .overrideModule(AuthModule)
       .useModule(NoDatabaseAuthModule)
+      .overrideModule(CollectionModule)
+      .useModule(NoDatabaseCollectionModule)
       .compile();
     app = moduleRef.createNestApplication({ logger: false });
     await app.listen(0);
@@ -187,6 +206,56 @@ describe('multiplayer over Socket.IO (e2e, no database)', () => {
     });
     if (!created.ok) throw new Error(created.error);
     expect(created.data.room.seats.p1?.name).toBe('Geralt');
+  });
+
+  describe('collection rooms', () => {
+    afterEach(() => missingCards.splice(0));
+
+    it('opens a collection room for an account that owns its deck', async () => {
+      const host = connectPlayer(SIGNED_IN_TOKEN);
+      const created = await host.socket.emitWithAck('room:create', {
+        name: 'Vesemir',
+        deck: TEST_DECKS.p1,
+        cardMode: 'collection',
+      });
+      if (!created.ok) throw new Error(created.error);
+      expect(created.data.room.cardMode).toBe('collection');
+    });
+
+    it('refuses a deck with cards the account does not own', async () => {
+      missingCards.push({ cardId: 61, count: 1, owned: 0 });
+      const host = connectPlayer(SIGNED_IN_TOKEN);
+      const created = await host.socket.emitWithAck('room:create', {
+        name: 'Vesemir',
+        deck: TEST_DECKS.p1,
+        cardMode: 'collection',
+      });
+      expect(created).toEqual({ ok: false, error: 'CARDS_NOT_OWNED' });
+    });
+
+    it('needs an account to create or join a collection room', async () => {
+      const anonymous = connectPlayer();
+      const refused = await anonymous.socket.emitWithAck('room:create', {
+        name: 'Geralt',
+        deck: TEST_DECKS.p1,
+        cardMode: 'collection',
+      });
+      expect(refused).toEqual({ ok: false, error: 'ACCOUNT_REQUIRED' });
+
+      const host = connectPlayer(SIGNED_IN_TOKEN);
+      const created = await host.socket.emitWithAck('room:create', {
+        name: 'Vesemir',
+        deck: TEST_DECKS.p1,
+        cardMode: 'collection',
+      });
+      if (!created.ok) throw new Error(created.error);
+      const joined = await anonymous.socket.emitWithAck('room:join', {
+        name: 'Geralt',
+        deck: TEST_DECKS.p2,
+        code: created.data.room.code,
+      });
+      expect(joined).toEqual({ ok: false, error: 'ACCOUNT_REQUIRED' });
+    });
   });
 
   it('seats an anonymous player with the name they typed', async () => {

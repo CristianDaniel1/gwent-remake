@@ -1,4 +1,4 @@
-import { validateDeck, type DeckList } from '@gwent/engine';
+import { collectionIssues, fitToCollection, validateDeck, type DeckList } from '@gwent/engine';
 import { Server } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import { useEffect, useState } from 'react';
@@ -14,6 +14,7 @@ import { CardPanel } from './components/CardPanel';
 import { DeckSummary } from './components/DeckSummary';
 import { FactionHeader } from './components/FactionHeader';
 import { OpponentPicker } from './components/OpponentPicker';
+import { useCardPool } from './hooks/useCardPool';
 import { useDeckFileReader } from './hooks/useDeckFileReader';
 import { collectionCards, deckCards } from './lib/panel-cards';
 import { selectCurrentDeck, useDecksStore } from './store/decks.store';
@@ -36,6 +37,8 @@ export const DeckBuilderPage = () => {
   );
   const { message, setMessage, readDeck } = useDeckFileReader();
   const [serverOpen, setServerOpen] = useState(false);
+  const { owned } = useCardPool();
+  const ownsDeck = !owned || !collectionIssues(deck, owned).length;
   useEffect(() => sfx.play('menu_opening'), []);
 
   const importOwnDeck = (text: string) => {
@@ -86,7 +89,7 @@ export const DeckBuilderPage = () => {
 
         <CardPanel
           title={translateGame('deck.cardCollection')}
-          cards={collectionCards(deck)}
+          cards={collectionCards(deck, owned)}
           actionLabel={(name) => translate('deckBuilder.addCard', { card: name })}
           onCardClick={(def) => {
             sfx.play('ui_card_bank');
@@ -98,8 +101,12 @@ export const DeckBuilderPage = () => {
           <DeckSummary
             deck={deck}
             onLeader={setLeader}
+            owned={owned}
+            onFitCollection={() => {
+              if (owned) importDeck(fitToCollection(deck, owned));
+            }}
             onStart={() => {
-              if (!validateDeck(deck).length) void navigate('/game');
+              if (!validateDeck(deck).length && ownsDeck) void navigate('/game');
             }}
           />
           <OpponentPicker

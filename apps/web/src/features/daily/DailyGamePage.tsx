@@ -1,17 +1,20 @@
+import { findCardDef } from '@gwent/engine';
 import { dailyChallenge, dailyDateOf, type DailyChallenge } from '@gwent/shared';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { Board, useBotTurn, useGameSounds, useGameStore, useUiStore } from '@/features/game';
+import { useCardText } from '@/shared/i18n/useCardText';
 import { useDailyResult } from './hooks/useDailyResult';
 import { formatScore } from './lib/progress';
 
 export const DailyGamePage = () => {
   const { t: translate } = useTranslation();
+  const cardText = useCardText();
   const navigate = useNavigate();
   const [challenge] = useState(() => dailyChallenge(dailyDateOf(new Date())));
   const match = useGameStore((store) => store.match);
-  const startMatch = useGameStore((store) => store.startMatch);
+  const startDaily = useGameStore((store) => store.startDaily);
   const leave = useGameStore((store) => store.leave);
   const resetUi = useUiStore((store) => store.reset);
   useBotTurn();
@@ -20,9 +23,9 @@ export const DailyGamePage = () => {
   const start = useCallback(
     ({ seed, decks, difficulty, mutators }: DailyChallenge) => {
       resetUi();
-      startMatch({ seed, decks, difficulty, mutators });
+      startDaily({ seed, decks, difficulty, mutators });
     },
-    [resetUi, startMatch],
+    [resetUi, startDaily],
   );
 
   useEffect(() => {
@@ -33,13 +36,15 @@ export const DailyGamePage = () => {
     };
   }, [challenge, start, leave, resetUi]);
 
-  const local = match?.mode === 'local' && match.origin.kind === 'setup' ? match : null;
-  const { score, status } = useDailyResult({ date: challenge.date, attempt: local });
+  const local = match?.mode === 'local' && match.origin.kind === 'daily' ? match : null;
+  const { score, status, reward } = useDailyResult({ date: challenge.date, attempt: local });
+  const rewardDef = reward === undefined ? undefined : findCardDef(reward);
 
   if (!local) return null;
   const note = [
     score !== null && translate('daily.scoreNote', { score: formatScore(score) }),
     status !== 'idle' && translate(`daily.status.${status}`),
+    rewardDef && translate('rewardCard', { card: cardText(rewardDef).name }),
   ].filter(Boolean);
 
   return (
