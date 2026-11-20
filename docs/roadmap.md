@@ -20,7 +20,7 @@ Esforço: **P** (até 1 dia), **M** (alguns dias), **G** (uma semana ou mais).
 | 10  | [Torneio entre amigos](#10-torneio-entre-amigos)                     | G       | 1            |          |
 | 11  | [Tutorial interativo](#11-tutorial-interativo)                       | M       | 4            | ✅ Feito |
 | 12  | [Celular e PWA](#12-celular-e-pwa)                                   | M       | —            | ✅ Feito |
-| 13  | [Coleção de cartas e modo livre](#13-coleção-de-cartas-e-modo-livre) | G       | 1            |          |
+| 13  | [Coleção de cartas e modo livre](#13-coleção-de-cartas-e-modo-livre) | G       | 1            | ✅ Feito |
 
 ---
 
@@ -183,24 +183,17 @@ desbloqueando cartas como no Witcher 3.
 
 ## 13. Coleção de cartas e modo livre
 
+> ✅ **Feito** ([ADR 013](adr/013-colecao-de-cartas.md)). Coleção inicial com as cartas dos baralhos
+> prontos. Cada facção tem uma **trilha fixa** de recompensas (em vez de sorteio): cada vitória
+> contra o computador com um baralho dela dá a próxima carta, e a tela Coleção mostra qual é e
+> quantas vitórias faltam. A primeira vitória do dia no desafio diário também dá uma carta. Modo
+> livre ou coleção nas opções da partida e nas regras da sala online. Cada partida é gravada uma
+> vez só, para não dar duas cartas. Heróis e líderes fora dos baralhos prontos ficam para as
+> conquistas e a campanha.
+
 **Objetivo:** como no Gwent original, a conta tem uma coleção e ganha cartas jogando. Antes de cada
-partida o jogador escolhe entre jogar com **qualquer carta (modo livre)** ou **só com as cartas que
-conseguiu (modo coleção)**. Sem conta, só existe o modo livre.
-
-Proposta (a confirmar antes de implementar):
-
-- **Coleção inicial:** as cartas dos baralhos prontos, para montar um baralho de cada facção desde
-  o começo.
-- **Como ganhar cartas:**
-  - cada vitória contra o computador, conferida pelo servidor ao gravar a partida, dá uma carta
-    sorteada que a conta ainda não tem (mais chance de carta rara no Difícil);
-  - conquistas (feature 3) dão cartas especiais, heróis e líderes, como as missões do Witcher 3;
-  - a primeira vitória do dia no desafio diário dá uma carta.
-- **Modo coleção:** o montador mostra só as cartas da conta. Contra o computador, o jogador escolhe
-  o modo. Numa sala online, o anfitrião escolhe, os dois precisam de conta, e o servidor confere
-  cada baralho contra a coleção do dono.
-- **Servidor:** tabela de cartas da conta (`profileId`, `cardId`, `count`) e registro das
-  recompensas por partida, para que gravar a mesma partida duas vezes não dê duas cartas.
+partida o jogador escolhe entre qualquer carta (modo livre) ou só as que conseguiu (modo
+coleção). Sem conta, só existe o modo livre.
 
 ---
 

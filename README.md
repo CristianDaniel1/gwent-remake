@@ -41,6 +41,8 @@ Além do jogo original, o projeto tem:
   jogada e exportação para arquivo.
 - **Quebra-cabeças e tutorial:** posições montadas para resolver e lições guiadas passo a passo.
 - **Desafio diário:** a mesma partida para todo mundo no dia, com ranking conferido pelo servidor.
+- **Coleção de cartas:** com uma conta, cada vitória contra o computador dá a próxima carta da
+  trilha da facção; jogue com qualquer carta ou só com as que você tem, também no online.
 - **Código de baralho:** compartilhe um baralho como um texto curto (`NR-24-…`).
 - **Histórico** de partidas no servidor, que reproduz cada partida para conferir o resultado.
 - **Teclado, controle de videogame e acessibilidade** (leitores de tela e navegação sem mouse).
@@ -112,6 +114,11 @@ local), apague o `apps/server/.env` e rode `pnpm db:setup` de novo.
 - **Instalar como app:** no celular ou no Chrome/Edge, use "Instalar app" / "Adicionar à tela inicial".
   As imagens e os sons ficam salvos à medida que aparecem, então o que já foi visto funciona offline.
   O service worker só existe no build (`pnpm --filter @gwent/web build && pnpm --filter @gwent/web preview`).
+- **Coleção** (menu, com conta): cada facção tem uma trilha fixa de cartas. Cada vitória contra o
+  computador com um baralho dela dá a próxima carta, e a primeira vitória do dia no desafio diário
+  também dá uma. Em **Opções da partida → Cartas**, escolha **Todas as cartas** ou **Minha coleção**
+  (o montador mostra só o que você tem). Nas **Regras da sala**, quem cria a sala online escolhe o
+  mesmo; numa sala de coleção os dois precisam de conta.
 - `/game?seed=123` repete a mesma partida (útil para reproduzir bugs).
 - **Configurações** (menu ou engrenagem): idioma (pt-BR, en, es), notificações, sons e música.
 
