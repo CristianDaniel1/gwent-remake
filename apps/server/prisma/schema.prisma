@@ -19,6 +19,7 @@ model Profile {
   updatedAt DateTime @updatedAt
   decks     Deck[]
   matches   Match[]
+  daily     DailyEntry[]
 }
 
 /// Deck saved on the server. `cards` holds the [id, count] pairs (deck file format),
@@ -64,6 +65,25 @@ model Match {
   createdAt    DateTime    @default(now())
 
   @@index([profileId, createdAt])
+}
+
+/// Best won daily challenge of a profile on a day. The server rebuilds the match of the day from
+/// the date and replays the actions to get the result and the score.
+model DailyEntry {
+  id        String   @id @default(uuid()) @db.Uuid
+  profileId String   @db.Uuid
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  /// Day of the challenge (YYYY-MM-DD, UTC)
+  date      String   @db.VarChar(10)
+  /// Sum of the round margins: higher is better
+  score     Int
+  rounds    Json
+  actions   Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([profileId, date])
+  @@index([date, score])
 }
 
 /// Who the opponent was.

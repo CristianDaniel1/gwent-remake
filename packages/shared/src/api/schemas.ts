@@ -145,3 +145,30 @@ export const ApiErrorSchema = z.object({
   details: z.unknown().optional(),
 });
 export type ApiError = z.infer<typeof ApiErrorSchema>;
+
+// --- Daily challenge ---
+
+/** Sends a won daily challenge: the server rebuilds the match of the day and replays it. */
+export const SubmitDailySchema = z.object({
+  profileId: Uuid,
+  actions: z.array(GameActionSchema).min(1).max(MAX_MATCH_ACTIONS),
+});
+export type SubmitDaily = z.infer<typeof SubmitDailySchema>;
+
+export const DailyEntrySchema = z.object({
+  /** Position in the day's ranking, starting at 1. */
+  rank: z.number().int().positive(),
+  name: z.string(),
+  score: z.number().int(),
+  /** The entry belongs to the profile that asked for the ranking. */
+  isYou: z.boolean(),
+});
+export type DailyEntry = z.infer<typeof DailyEntrySchema>;
+
+export const DailyLeaderboardSchema = z.object({
+  date: z.string(),
+  entries: z.array(DailyEntrySchema),
+  /** The asking profile's entry, also when it is outside the top of the list. */
+  you: DailyEntrySchema.optional(),
+});
+export type DailyLeaderboard = z.infer<typeof DailyLeaderboardSchema>;

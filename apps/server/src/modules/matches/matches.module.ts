@@ -5,11 +5,14 @@ import { MatchesController } from './matches.controller';
 import { MatchesRepository } from './matches.repository';
 import { MatchesService } from './matches.service';
 
-/** Match history; exports the service so the multiplayer rooms can save finished matches. */
+/**
+ * Match history; exports the service (the multiplayer rooms save finished matches) and the replayer
+ * (the daily challenge checks matches).
+ */
 @Module({
   imports: [ProfilesModule],
   controllers: [MatchesController],
   providers: [MatchesService, MatchesRepository, MatchReplayer],
-  exports: [MatchesService],
+  exports: [MatchesService, MatchReplayer],
 })
 export class MatchesModule {}

@@ -27,15 +27,17 @@ export interface BotMatch {
  * @param seed - Match seed (also seeds the bot's choices).
  * @param decks - Decks of the two seats.
  * @param mutators - Match rules (engine mutator ids).
+ * @param botSeed - Seed of the bots' choices (default: the match seed).
  * @returns The seed, decks, mutators, every action in order, the final state and the winner.
  */
 export const playBotMatch = (
   seed: number,
   decks = TEST_DECKS,
   mutators: string[] = [],
+  botSeed = seed,
 ): BotMatch => {
   let { state } = createGame({ seed, decks, mutators });
-  const random = randomFrom({ state: seed });
+  const random = randomFrom({ state: botSeed });
   const actions: GameAction[] = [];
   while (state.phase !== 'gameOver') {
     const action = PLAYER_IDS.map((player) => chooseAiAction(state, player, random)).find(Boolean);

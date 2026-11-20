@@ -1,6 +1,14 @@
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { ApiErrorSchema, DeckRecordSchema, MatchSummarySchema, ProfileSchema } from '@gwent/shared';
+import {
+  ApiErrorSchema,
+  dailyDateOf,
+  DailyLeaderboardSchema,
+  DeckRecordSchema,
+  MatchSummarySchema,
+  ProfileSchema,
+  shiftDailyDate,
+} from '@gwent/shared';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, it } from 'vitest';
 import { AppModule } from '../src/app.module';
@@ -13,8 +21,12 @@ import {
   TEST_DECKS,
 } from './constants/test.constants';
 import { playBotMatch } from './helpers/bot-match';
+import { findDailyMatch, type DailyMatch } from './helpers/daily-match';
 
 const databaseUrl = inject('testDatabaseUrl');
+
+/** Time to find the daily matches the tests send (the bot plays several matches), in milliseconds. */
+const DAILY_MATCHES_TIMEOUT_MS = 60_000;
 
 describe.skipIf(!databaseUrl)('API (e2e, gwent_test database)', () => {
   let app: INestApplication;
@@ -35,7 +47,7 @@ describe.skipIf(!databaseUrl)('API (e2e, gwent_test database)', () => {
   });
 
   beforeEach(async () => {
-    await prisma.$executeRaw`TRUNCATE "Match", "Deck", "Profile" CASCADE`;
+    await prisma.$executeRaw`TRUNCATE "DailyEntry", "Match", "Deck", "Profile" CASCADE`;
   });
 
   const createProfile = async (name = 'Ciri') => {
@@ -181,6 +193,67 @@ describe.skipIf(!databaseUrl)('API (e2e, gwent_test database)', () => {
     it('answers a missing profile or match with NOT_FOUND', async () => {
       await http().get(`/api/profiles/${MISSING_ID}/matches`).expect(404);
       await http().get(`/api/matches/${MISSING_ID}`).expect(404);
+    });
+  });
+
+  describe('daily challenge', () => {
+    const today = dailyDateOf(new Date());
+    const old = shiftDailyDate(today, -3);
+    const submit = (date: string, profileId: string, actions: unknown[]) =>
+      http().post(`/api/daily/${date}/entries`).send({ profileId, actions });
+    let matches: Record<'win' | 'otherWin' | 'loss' | 'oldWin', DailyMatch>;
+
+    beforeAll(() => {
+      const win = findDailyMatch(today, 'p1');
+      matches = {
+        win,
+        otherWin: findDailyMatch(today, 'p1', [win.score]),
+        loss: findDailyMatch(today, 'p2'),
+        oldWin: findDailyMatch(old, 'p1'),
+      };
+    }, DAILY_MATCHES_TIMEOUT_MS);
+
+    it('ranks a won challenge and keeps only the best score of each profile', async () => {
+      const geralt = await createProfile('Geralt');
+      const { win, otherWin } = matches;
+      const [high, low] = win.score > otherWin.score ? [win, otherWin] : [otherWin, win];
+
+      await submit(today, geralt.id, high.actions).expect(200);
+      const response = await submit(today, geralt.id, low.actions).expect(200);
+      expect(DailyLeaderboardSchema.parse(response.body)).toEqual({
+        date: today,
+        entries: [{ rank: 1, name: 'Geralt', score: high.score, isYou: true }],
+        you: { rank: 1, name: 'Geralt', score: high.score, isYou: true },
+      });
+    });
+
+    it('lists the ranking without a profile and marks the asking one', async () => {
+      const ciri = await createProfile('Ciri');
+      await submit(today, ciri.id, matches.win.actions).expect(200);
+
+      const anonymous = await http().get(`/api/daily/${today}/leaderboard`).expect(200);
+      expect(anonymous.body).not.toHaveProperty('you');
+      expect(anonymous.body).toMatchObject({
+        entries: [{ name: 'Ciri', isYou: false }],
+      });
+      const own = await http()
+        .get(`/api/daily/${today}/leaderboard?profileId=${ciri.id}`)
+        .expect(200);
+      expect(own.body.you).toMatchObject({ rank: 1, isYou: true });
+    });
+
+    it('rejects a lost challenge and a closed day with UNPROCESSABLE_ENTITY', async () => {
+      const { id } = await createProfile();
+      const lost = await submit(today, id, matches.loss.actions).expect(422);
+      expect(toError(lost.body).message).toBe('Only won challenges enter the ranking');
+      const closed = await submit(old, id, matches.oldWin.actions).expect(422);
+      expect(toError(closed.body).message).toBe('The challenge of this day is closed');
+    });
+
+    it('answers an invalid day with VALIDATION_ERROR and a missing profile with NOT_FOUND', async () => {
+      const invalid = await http().get('/api/daily/2026-02-30/leaderboard').expect(400);
+      expect(toError(invalid.body).error).toBe('VALIDATION_ERROR');
+      await submit(today, MISSING_ID, matches.win.actions).expect(404);
     });
   });
 });
