@@ -163,3 +163,16 @@ export {
   type RowModifier,
   type RowRef,
 } from './mechanics/types';
+
+// Card collection: starter cards, reward tracks and decks checked against the cards owned
+export {
+  collectionIssues,
+  fitToCollection,
+  nextReward,
+  remainingRewards,
+  rewardTrack,
+  STARTER_COLLECTION,
+  withStarter,
+  type CardCounts,
+  type CollectionIssue,
+} from './collection/collection';
