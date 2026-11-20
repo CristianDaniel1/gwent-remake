@@ -225,4 +225,36 @@ export class MatchPage {
       .getByRole('button', { name: 'Carta anterior' })
       .click({ timeout: STEP_TIMEOUT_MS });
   }
+
+  /**
+   * Sends a reaction from the reactions menu (online matches).
+   *
+   * @param emote - Reaction text as shown on screen.
+   */
+  async sendEmote(emote: string) {
+    await this.page.getByRole('button', { name: 'Reações' }).click();
+    const option = this.page.getByRole('group', { name: 'Reações' }).getByRole('button', {
+      name: emote,
+    });
+    await expect(option).toBeEnabled();
+    await option.click();
+  }
+
+  /** Mutes the opponent's reactions from the reactions menu (online matches). */
+  async muteOpponent() {
+    await this.page.getByRole('button', { name: 'Reações' }).click();
+    await this.page.getByRole('checkbox', { name: 'Silenciar oponente' }).check();
+    await this.page.keyboard.press('Escape');
+  }
+
+  /**
+   * Finds the reaction bubble of a player.
+   *
+   * @param name - Player name.
+   * @param emote - Reaction text as shown on screen.
+   * @returns The bubble locator.
+   */
+  emoteBubble(name: string, emote: string): Locator {
+    return this.page.getByRole('status').filter({ hasText: `${name}: ${emote}` });
+  }
 }

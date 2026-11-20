@@ -11,6 +11,8 @@ export interface Seat {
   /** null = disconnected (waiting to reconnect). */
   socketId: string | null;
   wantsRematch: boolean;
+  /** When the player last sent a reaction (epoch milliseconds). */
+  lastEmoteAt?: number;
   graceTimer?: NodeJS.Timeout;
 }
 
@@ -31,6 +33,8 @@ export interface Room {
   actions: GameAction[];
   /** Sockets watching the match (they see no hand). */
   spectators: Set<string>;
+  /** Match rules chosen by the host (engine mutator ids, no repeats). */
+  mutators: string[];
   turnTimer?: NodeJS.Timeout;
 }
 

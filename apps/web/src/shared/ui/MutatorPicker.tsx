@@ -1,19 +1,20 @@
 import { allMutatorIds } from '@gwent/engine';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSettingsStore } from '@/features/settings';
 import { cn } from '@/shared/lib/cn';
 import { mutatorText } from '@/shared/i18n/mutator-text';
 
-export const MutatorPicker = () => {
+interface MutatorPickerProps {
+  value: readonly string[];
+  hint: string;
+  onChange: (mutators: string[]) => void;
+}
+
+export const MutatorPicker = ({ value, hint, onChange }: MutatorPickerProps) => {
   const { t: translate } = useTranslation();
   const titleId = useId();
-  const chosen = useSettingsStore((store) => store.mutators);
-  const update = useSettingsStore((store) => store.update);
   const toggle = (id: string) =>
-    update({
-      mutators: chosen.includes(id) ? chosen.filter((mutator) => mutator !== id) : [...chosen, id],
-    });
+    onChange(value.includes(id) ? value.filter((mutator) => mutator !== id) : [...value, id]);
 
   return (
     <fieldset
@@ -24,12 +25,12 @@ export const MutatorPicker = () => {
         {translate('mutators.title')}
       </legend>
       <p id={`${titleId}-hint`} className="max-w-[18cqw] text-center text-[0.8cqw] text-[tan]">
-        {translate('mutators.hint')}
+        {hint}
       </p>
       <div className="flex max-w-[20cqw] flex-wrap justify-center gap-[0.3cqw]">
         {allMutatorIds().map((id) => {
           const text = mutatorText(translate, id);
-          const enabled = chosen.includes(id);
+          const enabled = value.includes(id);
           return (
             <label
               key={id}

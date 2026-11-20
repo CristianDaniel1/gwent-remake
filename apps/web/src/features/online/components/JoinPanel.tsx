@@ -9,6 +9,7 @@ import { Button } from '@/shared/ui/Button';
 import { FactionShield } from '@/shared/ui/FactionShield';
 import { useOnlineStore } from '../store/online.store';
 import { TEXT_INPUT } from '../constants/styles';
+import { RoomRulesButton } from './RoomRulesButton';
 
 interface JoinPanelProps {
   deck: DeckList;
@@ -30,6 +31,7 @@ export const JoinPanel = ({ deck }: JoinPanelProps) => {
   );
   const [name, setName] = useState(profile?.name ?? '');
   const [code, setCode] = useState('');
+  const [mutators, setMutators] = useState<string[]>([]);
   const nameId = useId();
   const codeId = useId();
   const playerName = name.trim() || translate('match.you');
@@ -62,11 +64,12 @@ export const JoinPanel = ({ deck }: JoinPanelProps) => {
         </Button>
         <Button
           disabled={connecting}
-          onClick={() => void createRoom(playerName, deck, profile?.id)}
+          onClick={() => void createRoom(playerName, deck, profile?.id, mutators)}
         >
           {translate('online.createRoom')}
         </Button>
       </div>
+      <RoomRulesButton mutators={mutators} disabled={connecting} onChange={setMutators} />
       <form
         className="flex items-center gap-[0.6cqw]"
         onSubmit={(event) => {

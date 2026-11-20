@@ -5,6 +5,8 @@ import { useNavigate } from 'react-router';
 import { useShallow } from 'zustand/react/shallow';
 import { Board, useGameSounds, useGameStore } from '@/features/game';
 import { reportError } from '@/shared/lib/report-error';
+import { EmoteBubble } from './components/EmoteBubble';
+import { EmoteMenu } from './components/EmoteMenu';
 import { RoomClosedModal } from './components/RoomClosedModal';
 import { SpectatorCount } from './components/SpectatorCount';
 import { useOnlineStore } from './store/online.store';
@@ -66,6 +68,13 @@ export const OnlineGamePage = () => {
       endNote={rematchNote()}
       overlay={
         <>
+          <EmoteMenu />
+          <EmoteBubble player={match.human} position="bottom" name={me?.name ?? ''} />
+          <EmoteBubble
+            player={match.opponent}
+            position="top"
+            name={opponent?.name ?? match.opponentName}
+          />
           {spectators > 0 && (
             <p className="absolute top-[1%] right-[22%] z-40 rounded border border-gold/40 bg-ink/85 px-[0.6cqw] py-[0.2cqw] text-[0.95cqw]">
               <SpectatorCount count={spectators} />

@@ -38,6 +38,35 @@ test.describe('Multiplayer', { tag: SERVER_TAG }, () => {
     },
   );
 
+  test('plays a code room with the rules chosen by the host', async ({ openPlayer }) => {
+    const host = await openPlayer('Lambert');
+    const guest = await openPlayer('Eskel');
+    const code = await host.lobby.createRoom(['Mãos cheias']);
+    await expect(host.page.getByText('Regras: Mãos cheias')).toBeVisible();
+
+    await guest.lobby.joinRoom(code);
+    for (const player of [host, guest]) {
+      await expect(player.page).toHaveURL(/\/online\/game/);
+      await expect(player.match.rules).toHaveText([/^Mãos cheias/]);
+      await expect(player.match.hand).toHaveAccessibleName('12 cartas na mão');
+    }
+  });
+
+  test('shows reactions to the opponent until they mute them', async ({ openPlayer }) => {
+    const host = await openPlayer('Vesemir');
+    const guest = await openPlayer('Zoltan');
+    await startCodeRoom(host, guest);
+
+    await host.match.sendEmote('Boa jogada!');
+    await expect(guest.match.emoteBubble(host.name, 'Boa jogada!')).toBeVisible();
+    await expect(host.match.emoteBubble(host.name, 'Boa jogada!')).toBeVisible();
+
+    await guest.match.muteOpponent();
+    await host.match.sendEmote('Obrigado!');
+    await expect(host.match.emoteBubble(host.name, 'Obrigado!')).toBeVisible();
+    await expect(guest.match.emoteBubble(host.name, 'Obrigado!')).toHaveCount(0);
+  });
+
   test.describe('quick match', () => {
     // The queue is shared by the whole server: these tests run one after the other, so a player
     // of one test is never paired with a player of the other.

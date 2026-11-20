@@ -4,4 +4,6 @@ export interface RealtimeOptions {
   turnTimeoutMs: number;
   /** Time to reconnect before the room is closed, in milliseconds. */
   disconnectGraceMs: number;
+  /** Minimum time between two reactions of the same player, in milliseconds. */
+  emoteCooldownMs: number;
 }

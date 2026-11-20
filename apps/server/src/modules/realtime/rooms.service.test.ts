@@ -7,7 +7,7 @@ import type { MatchRecorder } from '../matches/interfaces/match-recorder.interfa
 import { RealtimeError } from './errors/realtime.error';
 import { RoomsService } from './rooms.service';
 
-const OPTIONS = { turnTimeoutMs: 1000, disconnectGraceMs: 5000 };
+const OPTIONS = { turnTimeoutMs: 1000, disconnectGraceMs: 5000, emoteCooldownMs: 2000 };
 const SOCKETS: Record<PlayerId, string> = { p1: 'socket-p1', p2: 'socket-p2' };
 const MAX_STEPS = 2000;
 
@@ -33,13 +33,15 @@ describe('RoomsService', () => {
   /**
    * Opens a room with both players; the match starts when the second one joins.
    *
+   * @param mutators - Match rules chosen by the host.
    * @returns What the host and the guest received when they took their seats.
    */
-  const startRoom = () => {
+  const startRoom = (mutators?: string[]) => {
     const host = rooms.create(SOCKETS.p1, {
       name: 'Geralt',
       deck: TEST_DECKS.p1,
       profileId: PROFILE_ID,
+      ...(mutators ? { mutators } : {}),
     });
     const guest = rooms.join(SOCKETS.p2, {
       name: 'Ciri',
@@ -117,6 +119,96 @@ describe('RoomsService', () => {
       expect(rooms.enqueue('queue-2', { name: 'Ciri', deck: TEST_DECKS.p2 })).toEqual({
         waiting: 0,
       });
+    });
+  });
+
+  describe('mutators', () => {
+    it('starts the match with the rules chosen by the host and shows them to both players', () => {
+      const { guest } = startRoom(['noLeaders', 'fullHands']);
+      expect(guest.room.mutators).toEqual(['noLeaders', 'fullHands']);
+      expect(notifier.lastRoom(SOCKETS.p1)?.mutators).toEqual(['noLeaders', 'fullHands']);
+      expect(lastGameOf('p2').state.mutators).toEqual(['noLeaders', 'fullHands']);
+    });
+
+    it('shows the rules to the host while waiting for the opponent', () => {
+      const host = rooms.create(SOCKETS.p1, {
+        name: 'Geralt',
+        deck: TEST_DECKS.p1,
+        mutators: ['inspiration'],
+      });
+      expect(host.room).toMatchObject({ status: 'waiting', mutators: ['inspiration'] });
+    });
+
+    it('drops repeated rules', () => {
+      const { host } = startRoom(['noLeaders', 'noLeaders']);
+      expect(host.room.mutators).toEqual(['noLeaders']);
+    });
+
+    it('rejects an unknown rule without opening a room', () => {
+      const request = { name: 'Geralt', deck: TEST_DECKS.p1, mutators: ['nope'] };
+      expect(() => rooms.create(SOCKETS.p1, request)).toThrow('INVALID_MUTATORS');
+      expect(rooms.openRooms).toBe(0);
+    });
+
+    it('plays the quick match without rules', () => {
+      rooms.enqueue('queue-1', { name: 'Geralt', deck: TEST_DECKS.p1 });
+      rooms.enqueue('queue-2', { name: 'Ciri', deck: TEST_DECKS.p2 });
+      expect(notifier.lastRoom('queue-1')?.mutators).toEqual([]);
+      expect(notifier.lastGame('queue-2')?.state.mutators).toEqual([]);
+    });
+
+    it('keeps the rules in the rematch and sends them to the history', () => {
+      startRoom(['fullHands']);
+      playUntilGameOver();
+      expect(recorder.recordOnline.mock.calls[0]?.[0].mutators).toEqual(['fullHands']);
+      rooms.rematch(SOCKETS.p1);
+      rooms.rematch(SOCKETS.p2);
+      expect(lastGameOf('p1').state.mutators).toEqual(['fullHands']);
+    });
+
+    it('lists the rules of a live match', () => {
+      startRoom(['noLeaders']);
+      expect(rooms.liveRooms()[0]?.mutators).toEqual(['noLeaders']);
+    });
+  });
+
+  describe('emotes', () => {
+    it('delivers a reaction to both players and the spectators', () => {
+      const { host } = startRoom();
+      rooms.watch('watcher', host.room.code);
+      rooms.emote(SOCKETS.p2, 'wellPlayed');
+      const expected = [{ player: 'p2', emote: 'wellPlayed' }];
+      expect(notifier.emotes.get(SOCKETS.p1)).toEqual(expected);
+      expect(notifier.emotes.get(SOCKETS.p2)).toEqual(expected);
+      expect(notifier.emotes.get('watcher')).toEqual(expected);
+    });
+
+    it('rejects a second reaction before the cooldown and accepts it after', () => {
+      startRoom();
+      rooms.emote(SOCKETS.p1, 'hello');
+      expect(() => rooms.emote(SOCKETS.p1, 'hmm')).toThrow('RATE_LIMITED');
+      vi.advanceTimersByTime(OPTIONS.emoteCooldownMs);
+      rooms.emote(SOCKETS.p1, 'hmm');
+      expect(notifier.emotes.get(SOCKETS.p2)?.map((sent) => sent.emote)).toEqual(['hello', 'hmm']);
+    });
+
+    it('keeps a separate cooldown for each player', () => {
+      startRoom();
+      rooms.emote(SOCKETS.p1, 'hello');
+      rooms.emote(SOCKETS.p2, 'hello');
+      expect(notifier.emotes.get(SOCKETS.p1)).toHaveLength(2);
+    });
+
+    it('rejects a reaction from a socket outside any room', () => {
+      expect(() => rooms.emote('stranger', 'hello')).toThrow('NOT_IN_ROOM');
+    });
+
+    it('skips a disconnected player', () => {
+      startRoom();
+      rooms.disconnect(SOCKETS.p2);
+      rooms.emote(SOCKETS.p1, 'thanks');
+      expect(notifier.emotes.get(SOCKETS.p2)).toBeUndefined();
+      expect(notifier.emotes.get(SOCKETS.p1)).toHaveLength(1);
     });
   });
 
@@ -245,7 +337,13 @@ describe('RoomsService', () => {
       rooms.act(SOCKETS.p1, { type: 'END_REDRAW', player: 'p1' });
       expect(notifier.watched.get('watcher')?.length).toBe(before + 1);
       expect(rooms.liveRooms()).toEqual([
-        { code: host.room.code, names: { p1: 'Geralt', p2: 'Ciri' }, round: 0, spectators: 1 },
+        {
+          code: host.room.code,
+          names: { p1: 'Geralt', p2: 'Ciri' },
+          round: 0,
+          spectators: 1,
+          mutators: [],
+        },
       ]);
     });
 

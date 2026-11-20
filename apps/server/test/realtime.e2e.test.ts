@@ -127,6 +127,65 @@ describe('multiplayer over Socket.IO (e2e, no database)', () => {
     expect(guest.seen.update?.state.result).toBe(host.seen.update?.state.result);
   });
 
+  it('starts a room created with mutators using those rules for both players', async () => {
+    const host = connectPlayer();
+    const guest = connectPlayer();
+    const created = await host.socket.emitWithAck('room:create', {
+      name: 'Geralt',
+      deck: TEST_DECKS.p1,
+      mutators: ['fullHands'],
+    });
+    if (!created.ok) throw new Error(created.error);
+    expect(created.data.room.mutators).toEqual(['fullHands']);
+    const joined = await guest.socket.emitWithAck('room:join', {
+      name: 'Ciri',
+      deck: TEST_DECKS.p2,
+      code: created.data.room.code,
+    });
+    if (!joined.ok) throw new Error(joined.error);
+    expect(joined.data.room.mutators).toEqual(['fullHands']);
+    await waitUntil(() => !!guest.seen.update);
+    expect(guest.seen.update?.state.mutators).toEqual(['fullHands']);
+  });
+
+  it.each<[Record<string, unknown>, string]>([
+    [{ mutators: ['nope'] }, 'INVALID_MUTATORS'],
+    [{ mutators: 'fullHands' }, 'INVALID_MESSAGE'],
+  ])('rejects a room with the rules %j', async (rules, error) => {
+    const { socket } = connectPlayer();
+    const created = await socket.emitWithAck('room:create', {
+      name: 'Geralt',
+      deck: TEST_DECKS.p1,
+      ...rules,
+    } as never);
+    expect(created).toEqual({ ok: false, error });
+  });
+
+  it('delivers a reaction to the opponent and rejects one outside the fixed list', async () => {
+    const host = connectPlayer();
+    const guest = connectPlayer();
+    const received: unknown[] = [];
+    guest.socket.on('room:emote', (emote) => received.push(emote));
+    const created = await host.socket.emitWithAck('room:create', {
+      name: 'Geralt',
+      deck: TEST_DECKS.p1,
+    });
+    if (!created.ok) throw new Error(created.error);
+    await guest.socket.emitWithAck('room:join', {
+      name: 'Ciri',
+      deck: TEST_DECKS.p2,
+      code: created.data.room.code,
+    });
+
+    const sent = await host.socket.emitWithAck('room:emote', { emote: 'wellPlayed' });
+    expect(sent).toEqual({ ok: true, data: null });
+    await waitUntil(() => received.length === 1);
+    expect(received).toEqual([{ player: 'p1', emote: 'wellPlayed' }]);
+
+    const free = await host.socket.emitWithAck('room:emote', { emote: 'you lose' } as never);
+    expect(free).toEqual({ ok: false, error: 'INVALID_MESSAGE' });
+  });
+
   it('tells the other player when someone leaves the room', async () => {
     const host = connectPlayer();
     const guest = connectPlayer();

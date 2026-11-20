@@ -7,6 +7,7 @@ export const REALTIME_OPTIONS = Symbol('REALTIME_OPTIONS');
 export const DEFAULT_REALTIME_OPTIONS: RealtimeOptions = {
   turnTimeoutMs: 90_000,
   disconnectGraceMs: 60_000,
+  emoteCooldownMs: 2_000,
 };
 
 /** Messages each client may send per second, on average. */

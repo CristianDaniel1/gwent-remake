@@ -1,5 +1,6 @@
-import type { DeckList } from '@gwent/engine';
+import type { DeckList, PlayerId } from '@gwent/engine';
 import type {
+  EmoteId,
   ServerToClientEvents,
   ClientToServerEvents,
   RealtimeErrorCode,
@@ -17,20 +18,36 @@ export type OnlinePhase =
 
 export type OnlineError = RealtimeErrorCode | 'CONNECTION';
 
+/** A reaction on screen; seq tells two equal reactions apart. */
+export interface ShownEmote {
+  emote: EmoteId;
+  seq: number;
+}
+
 export interface OnlineState {
   phase: OnlinePhase;
   room: RoomView | null;
   error: OnlineError | null;
   closedReason: RoomClosedReason | null;
   watched: (SpectatorUpdate & { seq: number }) | null;
+  /** Reaction on screen for each seat. */
+  emotes: Record<PlayerId, ShownEmote | null>;
+  /** Hides the opponent's reactions. */
+  opponentMuted: boolean;
   /**
    * Creates a private room and joins it.
    *
    * @param name - Player name.
    * @param deck - Player deck.
    * @param profileId - Server profile that records the match.
+   * @param mutators - Match rules of the room.
    */
-  createRoom(name: string, deck: DeckList, profileId?: string): Promise<void>;
+  createRoom(
+    name: string,
+    deck: DeckList,
+    profileId?: string,
+    mutators?: readonly string[],
+  ): Promise<void>;
   /**
    * Joins a room by its code.
    *
@@ -54,6 +71,22 @@ export interface OnlineState {
   rematch(): void;
   /** Leaves the current room. */
   leave(): void;
+  /**
+   * Sends a quick reaction to the room.
+   *
+   * @param emote - Reaction id.
+   * @returns Resolves with whether the server accepted it.
+   */
+  sendEmote(emote: EmoteId): Promise<boolean>;
+  /**
+   * Removes a reaction from the screen, unless a newer one replaced it.
+   *
+   * @param player - Seat that reacted.
+   * @param seq - Sequence number of the reaction to remove.
+   */
+  clearEmote(player: PlayerId, seq: number): void;
+  /** Shows or hides the opponent's reactions. */
+  toggleOpponentMuted(): void;
   /**
    * Takes back the seat of the saved room.
    *

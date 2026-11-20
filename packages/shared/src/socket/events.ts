@@ -1,6 +1,6 @@
 import type { GameEvent, GameState, PlayerId } from '@gwent/engine';
 import { z } from 'zod';
-import { GameActionSchema } from '../api/schemas';
+import { GameActionSchema, MutatorsSchema } from '../api/schemas';
 import { DeckSchema } from '../schemas/deck';
 
 // Multiplayer contracts (Socket.IO). The server validates messages with these schemas;
@@ -20,6 +20,13 @@ export const EnterRoomSchema = z.object({
 });
 export type EnterRoom = z.infer<typeof EnterRoomSchema>;
 
+/** Creates a private room: only the host chooses the match rules. */
+export const CreateRoomSchema = EnterRoomSchema.extend({
+  /** Engine mutator ids; missing means none. */
+  mutators: MutatorsSchema.optional(),
+});
+export type CreateRoom = z.infer<typeof CreateRoomSchema>;
+
 /** Room code: 5 characters from the alphabet above (lowercase is accepted). */
 const RoomCodeSchema = z
   .string()
@@ -37,6 +44,13 @@ export type WatchRoom = z.infer<typeof WatchRoomSchema>;
 
 export const ResumeSessionSchema = z.object({ token: z.uuid() });
 export type ResumeSession = z.infer<typeof ResumeSessionSchema>;
+
+/** Quick reactions a player may send in a match (fixed list: no free text to moderate). */
+export const EMOTE_IDS = ['hello', 'wellPlayed', 'thanks', 'hmm', 'oops'] as const;
+export type EmoteId = (typeof EMOTE_IDS)[number];
+
+export const EmoteMessageSchema = z.object({ emote: z.enum(EMOTE_IDS) });
+export type EmoteMessage = z.infer<typeof EmoteMessageSchema>;
 
 export const GameActionMessageSchema = z.object({ action: GameActionSchema });
 export type GameActionMessage = z.infer<typeof GameActionMessageSchema>;
@@ -58,6 +72,8 @@ export interface RoomView {
   seats: Record<PlayerId, SeatView | null>;
   /** How many people are watching. */
   spectators: number;
+  /** Match rules chosen by the host (engine mutator ids). */
+  mutators: string[];
 }
 
 /** What a spectator receives: the match without any hand (projectFor with no viewer). */
@@ -72,6 +88,8 @@ export interface LiveRoom {
   names: Record<PlayerId, string>;
   round: number;
   spectators: number;
+  /** Match rules of the room (engine mutator ids). */
+  mutators: string[];
 }
 
 /** State visible to the player (projectFor) + events from the last move (projectEvents). */
@@ -79,6 +97,12 @@ export interface GameUpdate {
   you: PlayerId;
   state: GameState;
   events: GameEvent[];
+}
+
+/** A reaction sent by a player, delivered to everyone in the room. */
+export interface RoomEmote {
+  player: PlayerId;
+  emote: EmoteId;
 }
 
 /** Joined the room: keep the token to reconnect if the connection drops. */
@@ -90,6 +114,7 @@ export interface JoinedRoom {
 export type RealtimeErrorCode =
   | 'INVALID_MESSAGE'
   | 'INVALID_DECK'
+  | 'INVALID_MUTATORS'
   | 'ROOM_NOT_FOUND'
   | 'ROOM_FULL'
   | 'SESSION_NOT_FOUND'
@@ -103,7 +128,7 @@ export type Ack<T> = { ok: true; data: T } | { ok: false; error: RealtimeErrorCo
 export type RoomClosedReason = 'opponentLeft' | 'opponentTimedOut';
 
 export interface ClientToServerEvents {
-  'room:create': (request: EnterRoom, ack: (res: Ack<JoinedRoom>) => void) => void;
+  'room:create': (request: CreateRoom, ack: (res: Ack<JoinedRoom>) => void) => void;
   'room:join': (request: JoinRoom, ack: (res: Ack<JoinedRoom>) => void) => void;
   /** Quick match: waits for the next player in the queue (the answer comes in 'room:joined'). */
   'queue:join': (request: EnterRoom, ack: (res: Ack<{ waiting: number }>) => void) => void;
@@ -111,6 +136,8 @@ export interface ClientToServerEvents {
   'session:resume': (request: ResumeSession, ack: (res: Ack<JoinedRoom>) => void) => void;
   'game:action': (message: GameActionMessage, ack: (res: Ack<null>) => void) => void;
   'room:rematch': () => void;
+  /** Sends a quick reaction to everyone in the room (players and spectators). */
+  'room:emote': (message: EmoteMessage, ack: (res: Ack<null>) => void) => void;
   /** Leaves the room (players) or stops watching (spectators). */
   'room:leave': () => void;
   /** Watch a room as a spectator: no hand is visible. */
@@ -126,4 +153,5 @@ export interface ServerToClientEvents {
   'game:update': (update: GameUpdate) => void;
   'spectate:update': (update: SpectatorUpdate) => void;
   'room:closed': (reason: RoomClosedReason) => void;
+  'room:emote': (emote: RoomEmote) => void;
 }

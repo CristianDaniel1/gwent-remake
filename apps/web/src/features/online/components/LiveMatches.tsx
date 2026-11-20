@@ -3,6 +3,7 @@ import { Eye, RefreshCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useOnlineStore } from '../store/online.store';
 import { LIVE_ROOMS_REFRESH_MS } from '../constants/online';
+import { mutatorNames } from '../lib/room';
 
 interface LiveMatchesProps {
   disabled: boolean;
@@ -47,6 +48,7 @@ export const LiveMatches = ({ disabled }: LiveMatchesProps) => {
                 {room.round > 0 && translate('online.liveRound', { n: room.round })}
                 {room.spectators > 0 &&
                   ` · ${translate('online.spectators', { count: room.spectators })}`}
+                {!!room.mutators.length && ` · ${mutatorNames(translate, room.mutators)}`}
               </span>
             </span>
             <button

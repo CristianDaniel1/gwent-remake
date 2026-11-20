@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 /** Online lobby: rooms by code, quick match and the list of live matches. */
 export class LobbyPage {
@@ -33,12 +33,27 @@ export class LobbyPage {
   /**
    * Creates a room and waits for its code.
    *
+   * @param mutators - Names of the room rules to turn on, as shown on screen.
    * @returns The room code to share.
    */
-  async createRoom(): Promise<string> {
+  async createRoom(mutators: string[] = []): Promise<string> {
+    if (mutators.length) await this.chooseRoomRules(mutators);
     await this.page.getByRole('button', { name: 'Criar sala' }).click();
     const code = await this.roomCode.innerText();
     return code.trim();
+  }
+
+  /**
+   * Turns on rules for the room the player will create.
+   *
+   * @param mutators - Names of the rules, as shown on screen.
+   */
+  async chooseRoomRules(mutators: string[]) {
+    await this.page.getByRole('button', { name: 'Regras da sala' }).click();
+    const dialog = this.page.getByRole('dialog', { name: 'Regras da sala' });
+    for (const mutator of mutators) await dialog.getByRole('checkbox', { name: mutator }).check();
+    await dialog.getByRole('button', { name: 'Fechar' }).click();
+    await expect(dialog).toBeHidden();
   }
 
   /**

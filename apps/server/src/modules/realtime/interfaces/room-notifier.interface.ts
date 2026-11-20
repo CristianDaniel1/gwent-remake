@@ -2,6 +2,7 @@ import type {
   GameUpdate,
   JoinedRoom,
   RoomClosedReason,
+  RoomEmote,
   RoomView,
   SpectatorUpdate,
 } from '@gwent/shared';
@@ -13,4 +14,5 @@ export interface RoomNotifier {
   gameUpdate(socketId: string, update: GameUpdate): void;
   spectatorUpdate(socketId: string, update: SpectatorUpdate): void;
   roomClosed(socketId: string, reason: RoomClosedReason): void;
+  emote(socketId: string, emote: RoomEmote): void;
 }

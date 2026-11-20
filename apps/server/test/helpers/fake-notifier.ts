@@ -2,6 +2,7 @@ import type {
   GameUpdate,
   JoinedRoom,
   RoomClosedReason,
+  RoomEmote,
   RoomView,
   SpectatorUpdate,
 } from '@gwent/shared';
@@ -25,6 +26,7 @@ export class FakeNotifier implements RoomNotifier {
   readonly rooms = new Map<string, RoomView[]>();
   readonly closed = new Map<string, RoomClosedReason>();
   readonly joinedBy = new Map<string, JoinedRoom>();
+  readonly emotes = new Map<string, RoomEmote[]>();
 
   joined(socketId: string, joined: JoinedRoom) {
     this.joinedBy.set(socketId, joined);
@@ -44,6 +46,10 @@ export class FakeNotifier implements RoomNotifier {
 
   roomClosed(socketId: string, reason: RoomClosedReason) {
     this.closed.set(socketId, reason);
+  }
+
+  emote(socketId: string, emote: RoomEmote) {
+    append(this.emotes, socketId, emote);
   }
 
   /**

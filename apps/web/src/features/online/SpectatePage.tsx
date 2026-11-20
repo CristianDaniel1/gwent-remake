@@ -8,6 +8,7 @@ import { Board, useUiStore, type ReadOnlyMatch } from '@/features/game';
 import { assets } from '@/shared/lib/assets';
 import { Button } from '@/shared/ui/Button';
 import { Stage } from '@/shared/ui/Stage';
+import { EmoteBubble } from './components/EmoteBubble';
 import { RoomClosedModal } from './components/RoomClosedModal';
 import { SpectatorBar } from './components/SpectatorBar';
 import { useSpectatorSounds } from './hooks/useSpectatorSounds';
@@ -50,6 +51,8 @@ export const SpectatePage = () => {
         otherName={names[other]}
         onSwapSides={() => setBottom(other)}
       />
+      <EmoteBubble player={bottom} position="bottom" name={names[bottom]} />
+      <EmoteBubble player={other} position="top" name={names[other]} />
       <AnimatePresence>
         {phase === 'closed' && (
           <RoomClosedModal key="closed" title={translate('online.watchClosed')} onBack={exit} />

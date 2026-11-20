@@ -3,6 +3,7 @@ import { Inject, Injectable, Logger, Optional, type OnModuleDestroy } from '@nes
 import {
   applyAction,
   createGame,
+  getMutator,
   PLAYER_IDS,
   projectEvents,
   projectFor,
@@ -13,7 +14,15 @@ import {
   type GameState,
   type PlayerId,
 } from '@gwent/engine';
-import type { EnterRoom, JoinedRoom, LiveRoom, RoomClosedReason, RoomView } from '@gwent/shared';
+import type {
+  CreateRoom,
+  EmoteId,
+  EnterRoom,
+  JoinedRoom,
+  LiveRoom,
+  RoomClosedReason,
+  RoomView,
+} from '@gwent/shared';
 import { describeError } from '../../common/helpers/describe-error';
 import { MATCH_RECORDER } from '../matches/constants/matches.constants';
 import type { MatchRecorder } from '../matches/interfaces/match-recorder.interface';
@@ -66,13 +75,15 @@ export class RoomsService implements OnModuleDestroy {
    * Creates a room and seats the player as p1.
    *
    * @param socketId - Player socket.
-   * @param request - Player name, deck and optional profile id.
+   * @param request - Player name, deck, optional profile id and the match rules.
    * @returns The session token and the room.
-   * @throws RealtimeError - ALREADY_IN_ROOM or INVALID_DECK.
+   * @throws RealtimeError - ALREADY_IN_ROOM, INVALID_DECK or INVALID_MUTATORS.
    */
-  create(socketId: string, request: EnterRoom): JoinedRoom {
+  create(socketId: string, request: CreateRoom): JoinedRoom {
     this.assertFree(socketId);
     this.assertPlayable(request.deck);
+    const mutators = [...new Set(request.mutators ?? [])];
+    if (!mutators.every((id) => getMutator(id))) throw new RealtimeError('INVALID_MUTATORS');
     const room: Room = {
       code: this.newCode(),
       seats: { p1: null, p2: null },
@@ -81,6 +92,7 @@ export class RoomsService implements OnModuleDestroy {
       seed: 0,
       actions: [],
       spectators: new Set(),
+      mutators,
     };
     this.rooms.set(room.code, room);
     return this.seat(room, 'p1', socketId, request);
@@ -196,6 +208,7 @@ export class RoomsService implements OnModuleDestroy {
           names: { p1: p1.name, p2: p2.name },
           round: room.state.round,
           spectators: room.spectators.size,
+          mutators: [...room.mutators],
         },
       ];
     });
@@ -227,6 +240,25 @@ export class RoomsService implements OnModuleDestroy {
     seat.wantsRematch = true;
     if (PLAYER_IDS.every((playerId) => room.seats[playerId]?.wantsRematch)) this.startGame(room);
     else this.broadcastRoom(room);
+  }
+
+  /**
+   * Sends a player's reaction to everyone in the room.
+   *
+   * @param socketId - Player socket.
+   * @param emote - Reaction id.
+   * @throws RealtimeError - NOT_IN_ROOM, or RATE_LIMITED when the previous reaction is too recent.
+   */
+  emote(socketId: string, emote: EmoteId): void {
+    const { room, player } = this.locate(socketId);
+    const seat = room.seats[player];
+    if (!seat) throw new RealtimeError('NOT_IN_ROOM');
+    const now = Date.now();
+    if (seat.lastEmoteAt !== undefined && now - seat.lastEmoteAt < this.options.emoteCooldownMs) {
+      throw new RealtimeError('RATE_LIMITED');
+    }
+    seat.lastEmoteAt = now;
+    for (const socket of this.roomSockets(room)) this.notifier?.emote(socket, { player, emote });
   }
 
   /**
@@ -293,7 +325,11 @@ export class RoomsService implements OnModuleDestroy {
     if (!p1 || !p2) return;
     p1.wantsRematch = p2.wantsRematch = false;
     const seed = randomInt(MAX_MATCH_SEED);
-    const { state, events } = createGame({ seed, decks: { p1: p1.deck, p2: p2.deck } });
+    const { state, events } = createGame({
+      seed,
+      decks: { p1: p1.deck, p2: p2.deck },
+      mutators: room.mutators,
+    });
     room.state = state;
     room.seed = seed;
     room.actions = [];
@@ -365,6 +401,7 @@ export class RoomsService implements OnModuleDestroy {
     void this.recorder.recordOnline({
       seed: room.seed,
       decks: { p1: p1.deck, p2: p2.deck },
+      mutators: [...room.mutators],
       actions: [...room.actions],
       players: {
         p1: { name: p1.name, profileId: p1.profileId },
@@ -427,6 +464,12 @@ export class RoomsService implements OnModuleDestroy {
       state: projectFor(state, null),
       events: projectEvents(events, null),
     });
+  }
+
+  /** Sockets of the connected players and of the spectators of a room. */
+  private roomSockets(room: Room): string[] {
+    const players = PLAYER_IDS.flatMap((player) => room.seats[player]?.socketId ?? []);
+    return [...players, ...room.spectators];
   }
 
   private broadcastRoom(room: Room) {

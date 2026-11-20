@@ -14,16 +14,19 @@ import { MatchesService } from './matches.service';
  *
  * @param seed - Match seed.
  * @param profileIds - Profile id of each player, when they have one.
+ * @param mutators - Match rules chosen by the host.
  * @returns The match as the multiplayer rooms report it.
  */
 const onlineMatch = (
   seed: number,
   profileIds: { p1?: string; p2?: string } = {},
+  mutators: string[] = [],
 ): OnlineMatchRecord => {
-  const { actions } = playBotMatch(seed);
+  const { actions } = playBotMatch(seed, TEST_DECKS, mutators);
   return {
     seed,
     decks: TEST_DECKS,
+    mutators,
     actions,
     players: {
       p1: { name: 'Geralt', profileId: profileIds.p1 },
@@ -74,6 +77,13 @@ describe('MatchesService.recordOnline', () => {
     const entries = repository.createMany.mock.calls[0]?.[0] ?? [];
     const results = new Set(entries.map((entry) => entry.match.result));
     expect(results).toEqual(new Set(['win', 'loss']));
+  });
+
+  it('saves the match rules of the room in every entry', async () => {
+    const mutators = ['fullHands', 'noLeaders'];
+    await service.recordOnline(onlineMatch(5, { p1: PROFILE_ID, p2: OTHER_PROFILE_ID }, mutators));
+    const entries = repository.createMany.mock.calls[0]?.[0] ?? [];
+    expect(entries.map((entry) => entry.match.mutators)).toEqual([mutators, mutators]);
   });
 
   it('skips players without a profile or with a profile that no longer exists', async () => {

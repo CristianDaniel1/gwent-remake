@@ -1,0 +1,66 @@
+import { PREMADE_DECKS, type DeckList } from '@gwent/engine';
+import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { renderWithProviders } from '@/test/render';
+import { useOnlineStore } from '../store/online.store';
+import { JoinPanel } from './JoinPanel';
+import { RoomCodePanel } from './RoomCodePanel';
+
+const DECK = PREMADE_DECKS[0] as DeckList;
+const initial = useOnlineStore.getState();
+afterEach(() => useOnlineStore.setState(initial, true));
+
+/**
+ * Renders the join panel with spied room actions.
+ *
+ * @returns The spies of the create room and quick match actions.
+ */
+const renderPanel = () => {
+  const createRoom = vi.fn<typeof initial.createRoom>().mockResolvedValue();
+  const quickMatch = vi.fn<typeof initial.quickMatch>().mockResolvedValue();
+  useOnlineStore.setState({ createRoom, quickMatch });
+  renderWithProviders(<JoinPanel deck={DECK} />);
+  return { createRoom, quickMatch };
+};
+
+describe('JoinPanel', () => {
+  it('creates a room without rules by default', async () => {
+    const { createRoom } = renderPanel();
+    await userEvent.type(screen.getByLabelText('Seu nome'), 'Geralt');
+    await userEvent.click(screen.getByRole('button', { name: 'Criar sala' }));
+    expect(createRoom).toHaveBeenCalledWith('Geralt', DECK, undefined, []);
+  });
+
+  it('creates a room with the rules chosen for it', async () => {
+    const { createRoom } = renderPanel();
+    await userEvent.click(screen.getByRole('button', { name: 'Regras da sala' }));
+    const dialog = screen.getByRole('dialog', { name: 'Regras da sala' });
+    await userEvent.click(within(dialog).getByRole('checkbox', { name: 'Sem líderes' }));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Fechar' }));
+    expect(screen.getByRole('button', { name: /Regras da sala · 1 mutador/ })).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Criar sala' }));
+    expect(createRoom).toHaveBeenCalledWith(expect.any(String), DECK, undefined, ['noLeaders']);
+  });
+
+  it('enters the quick match without asking for rules', async () => {
+    const { quickMatch } = renderPanel();
+    await userEvent.click(screen.getByRole('button', { name: 'Partida rápida' }));
+    expect(quickMatch).toHaveBeenCalledWith(expect.any(String), DECK, undefined);
+  });
+});
+
+describe('RoomCodePanel', () => {
+  it('shows the rules of the room while waiting for the opponent', () => {
+    renderWithProviders(
+      <RoomCodePanel code="ABCDE" mutators={['noLeaders', 'fullHands']} onCancel={vi.fn()} />,
+    );
+    expect(screen.getByText('Regras: Sem líderes, Mãos cheias')).toBeInTheDocument();
+  });
+
+  it('shows no rules line for a room without rules', () => {
+    renderWithProviders(<RoomCodePanel code="ABCDE" mutators={[]} onCancel={vi.fn()} />);
+    expect(screen.queryByText(/^Regras:/)).not.toBeInTheDocument();
+  });
+});

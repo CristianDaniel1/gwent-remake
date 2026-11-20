@@ -1,21 +1,30 @@
 import { opponentOf, type GameAction } from '@gwent/engine';
-import type { Ack, JoinedRoom, RoomView } from '@gwent/shared';
+import type { Ack, JoinedRoom, RoomEmote, RoomView } from '@gwent/shared';
 import { io } from 'socket.io-client';
 import { create } from 'zustand';
 import { useGameStore } from '@/features/game';
 import { reportError } from '@/shared/lib/report-error';
 import { LIVE_ROOMS_TIMEOUT_MS, MOVE_TIMEOUT_MS, REQUEST_TIMEOUT_MS } from '../constants/online';
+import { NO_EMOTES } from '../constants/emotes';
 import type { GameSocket, OnlineState } from '../interfaces/online';
 import { phaseOf, roomEntry } from '../lib/room';
 import { readSeatToken, saveSeatToken } from '../lib/seat-token';
 
 let socket: GameSocket | null = null;
+let emoteSeq = 0;
 
 /** Store of the multiplayer connection, room and watched match. */
 export const useOnlineStore = create<OnlineState>()((set, get) => {
   const enterRoom = ({ token, room }: JoinedRoom) => {
     saveSeatToken(token);
     set({ room, phase: phaseOf(room), error: null, closedReason: null });
+  };
+
+  const showEmote = ({ player, emote }: RoomEmote) => {
+    const { room, opponentMuted } = get();
+    if (opponentMuted && room?.you && player !== room.you) return;
+    emoteSeq += 1;
+    set((current) => ({ emotes: { ...current.emotes, [player]: { emote, seq: emoteSeq } } }));
   };
 
   const sendMove = async (action: GameAction): Promise<boolean> => {
@@ -42,6 +51,7 @@ export const useOnlineStore = create<OnlineState>()((set, get) => {
     socket.on('spectate:update', (update) =>
       set((current) => ({ watched: { ...update, seq: (current.watched?.seq ?? 0) + 1 } })),
     );
+    socket.on('room:emote', showEmote);
     socket.on('room:closed', (reason) => {
       saveSeatToken(null);
       set({ phase: 'closed', closedReason: reason });
@@ -74,12 +84,15 @@ export const useOnlineStore = create<OnlineState>()((set, get) => {
     error: null,
     closedReason: null,
     watched: null,
+    emotes: NO_EMOTES,
+    opponentMuted: false,
 
-    createRoom: async (name, deck, profileId) => {
+    createRoom: async (name, deck, profileId, mutators = []) => {
       const joined = await request<JoinedRoom>((connection) =>
-        connection
-          .timeout(REQUEST_TIMEOUT_MS)
-          .emitWithAck('room:create', roomEntry(name, deck, profileId)),
+        connection.timeout(REQUEST_TIMEOUT_MS).emitWithAck('room:create', {
+          ...roomEntry(name, deck, profileId),
+          mutators: [...mutators],
+        }),
       );
       if (joined) enterRoom(joined);
     },
@@ -114,7 +127,41 @@ export const useOnlineStore = create<OnlineState>()((set, get) => {
     leave: () => {
       socket?.emit('room:leave');
       saveSeatToken(null);
-      set({ phase: 'idle', room: null, error: null, closedReason: null, watched: null });
+      set({
+        phase: 'idle',
+        room: null,
+        error: null,
+        closedReason: null,
+        watched: null,
+        emotes: NO_EMOTES,
+      });
+    },
+
+    sendEmote: async (emote) => {
+      if (!socket) return false;
+      try {
+        const response = await socket
+          .timeout(REQUEST_TIMEOUT_MS)
+          .emitWithAck('room:emote', { emote });
+        return response.ok;
+      } catch (error) {
+        reportError('online: send emote', error);
+        return false;
+      }
+    },
+
+    clearEmote: (player, seq) => {
+      if (get().emotes[player]?.seq !== seq) return;
+      set((current) => ({ emotes: { ...current.emotes, [player]: null } }));
+    },
+
+    toggleOpponentMuted: () => {
+      const { room, opponentMuted, emotes } = get();
+      const opponent = room?.you ? opponentOf(room.you) : null;
+      set({
+        opponentMuted: !opponentMuted,
+        emotes: opponent && !opponentMuted ? { ...emotes, [opponent]: null } : emotes,
+      });
     },
 
     resume: async () => {

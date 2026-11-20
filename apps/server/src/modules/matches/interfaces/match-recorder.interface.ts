@@ -4,6 +4,8 @@ import type { DeckList, GameAction, PlayerId } from '@gwent/engine';
 export interface OnlineMatchRecord {
   seed: number;
   decks: Record<PlayerId, DeckList>;
+  /** Match rules (engine mutator ids). */
+  mutators: string[];
   /** Every action applied in the room, in order (including automatic timeout moves). */
   actions: GameAction[];
   players: Record<PlayerId, { name: string; profileId?: string | undefined }>;

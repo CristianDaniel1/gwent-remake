@@ -15,6 +15,7 @@ import { TEST_DECKS } from '../constants/test.constants';
 export interface BotMatch {
   seed: number;
   decks: Record<PlayerId, DeckList>;
+  mutators: string[];
   actions: GameAction[];
   state: GameState;
   winner: PlayerId | 'draw';
@@ -25,10 +26,15 @@ export interface BotMatch {
  *
  * @param seed - Match seed (also seeds the bot's choices).
  * @param decks - Decks of the two seats.
- * @returns The seed, decks, every action in order, the final state and the winner.
+ * @param mutators - Match rules (engine mutator ids).
+ * @returns The seed, decks, mutators, every action in order, the final state and the winner.
  */
-export const playBotMatch = (seed: number, decks = TEST_DECKS): BotMatch => {
-  let { state } = createGame({ seed, decks });
+export const playBotMatch = (
+  seed: number,
+  decks = TEST_DECKS,
+  mutators: string[] = [],
+): BotMatch => {
+  let { state } = createGame({ seed, decks, mutators });
   const random = randomFrom({ state: seed });
   const actions: GameAction[] = [];
   while (state.phase !== 'gameOver') {
@@ -40,5 +46,5 @@ export const playBotMatch = (seed: number, decks = TEST_DECKS): BotMatch => {
     actions.push(action);
   }
   if (!state.result) throw new Error('the match ended without a result');
-  return { seed, decks, actions, state, winner: state.result };
+  return { seed, decks, mutators, actions, state, winner: state.result };
 };

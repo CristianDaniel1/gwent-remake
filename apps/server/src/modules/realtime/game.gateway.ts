@@ -10,6 +10,8 @@ import {
 } from '@nestjs/websockets';
 import type { GameAction } from '@gwent/engine';
 import {
+  CreateRoomSchema,
+  EmoteMessageSchema,
   EnterRoomSchema,
   GameActionMessageSchema,
   JoinRoomSchema,
@@ -20,6 +22,7 @@ import {
   type JoinedRoom,
   type LiveRoom,
   type RoomClosedReason,
+  type RoomEmote,
   type RoomView,
   type SpectatorUpdate,
 } from '@gwent/shared';
@@ -64,12 +67,12 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect, RoomNoti
    * Creates a room and seats the client as p1.
    *
    * @param client - Socket that sent the message.
-   * @param body - Player name, deck and optional profile id.
+   * @param body - Player name, deck, optional profile id and the match rules.
    * @returns The session token and the room, or an error code.
    */
   @SubscribeMessage('room:create')
   createRoom(@ConnectedSocket() client: GameSocket, @MessageBody() body: unknown): Ack<JoinedRoom> {
-    return this.handle(client, EnterRoomSchema, body, (request) =>
+    return this.handle(client, CreateRoomSchema, body, (request) =>
       this.rooms.create(client.id, request),
     );
   }
@@ -155,6 +158,21 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect, RoomNoti
   @SubscribeMessage('room:rematch')
   requestRematch(@ConnectedSocket() client: GameSocket) {
     this.runCommand(client, () => this.rooms.rematch(client.id));
+  }
+
+  /**
+   * Sends a quick reaction to everyone in the client's room.
+   *
+   * @param client - Socket that sent the message.
+   * @param body - Reaction id from the fixed list.
+   * @returns An empty success, or an error code (outside a room or reacting too often).
+   */
+  @SubscribeMessage('room:emote')
+  sendEmote(@ConnectedSocket() client: GameSocket, @MessageBody() body: unknown): Ack<null> {
+    return this.handle(client, EmoteMessageSchema, body, ({ emote }) => {
+      this.rooms.emote(client.id, emote);
+      return null;
+    });
   }
 
   /**
@@ -244,6 +262,16 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect, RoomNoti
    */
   roomClosed(socketId: string, reason: RoomClosedReason) {
     this.server.to(socketId).emit('room:closed', reason);
+  }
+
+  /**
+   * Delivers a player's reaction.
+   *
+   * @param socketId - Player or spectator socket.
+   * @param emote - Who reacted and with what.
+   */
+  emote(socketId: string, emote: RoomEmote) {
+    this.server.to(socketId).emit('room:emote', emote);
   }
 
   /**

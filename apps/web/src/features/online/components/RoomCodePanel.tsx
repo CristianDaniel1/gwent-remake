@@ -2,13 +2,15 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { reportError } from '@/shared/lib/report-error';
 import { Button } from '@/shared/ui/Button';
+import { RoomRules } from './RoomRules';
 
 interface RoomCodePanelProps {
   code: string;
+  mutators: readonly string[];
   onCancel: () => void;
 }
 
-export const RoomCodePanel = ({ code, onCancel }: RoomCodePanelProps) => {
+export const RoomCodePanel = ({ code, mutators, onCancel }: RoomCodePanelProps) => {
   const { t: translate } = useTranslation();
   const [copied, setCopied] = useState(false);
 
@@ -30,6 +32,7 @@ export const RoomCodePanel = ({ code, onCancel }: RoomCodePanelProps) => {
       >
         {code}
       </p>
+      <RoomRules mutators={mutators} />
       <div className="flex gap-[0.8cqw]">
         <Button onClick={() => void copyCode()}>
           {copied ? translate('online.copied') : translate('online.copy')}

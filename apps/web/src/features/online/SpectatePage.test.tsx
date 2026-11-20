@@ -20,6 +20,7 @@ const room: RoomView = {
     p2: { name: 'Ciri', connected: true, wantsRematch: false },
   },
   spectators: 2,
+  mutators: [],
 };
 
 const initial = useOnlineStore.getState();
