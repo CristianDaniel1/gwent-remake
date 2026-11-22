@@ -24,6 +24,9 @@
 | [011](adr/011-pwa-e-experimento-ismcts.md)                 | PWA, toque no celular e o experimento com ISMCTS     |
 | [012](adr/012-contas.md)                                   | Contas de usuário                                    |
 | [013](adr/013-colecao-de-cartas.md)                        | Coleção de cartas e modo livre                       |
+| [014](adr/014-conquistas-e-estatisticas.md)                | Conquistas e estatísticas                            |
+| [015](adr/015-torneio-entre-amigos.md)                     | Torneio entre amigos                                 |
+| [016](adr/016-campanha.md)                                 | Campanha da taverna                                  |
 
 Para uma decisão nova, copie a estrutura de um ADR existente (Status, Contexto, Decisões,
 Consequências) com o próximo número.

@@ -10,17 +10,23 @@ Esforço: **P** (até 1 dia), **M** (alguns dias), **G** (uma semana ou mais).
 | --- | -------------------------------------------------------------------- | ------- | ------------ | -------- |
 | 1   | [Contas de usuário](#1-contas-de-usuário)                            | G       | —            | ✅ Feito |
 | 2   | [Mutadores no online](#2-mutadores-no-online)                        | P       | —            | ✅ Feito |
-| 3   | [Estatísticas e conquistas](#3-estatísticas-e-conquistas)            | M       | 1 (opcional) |          |
+| 3   | [Estatísticas e conquistas](#3-estatísticas-e-conquistas)            | M       | 1, 13        | ✅ Feito |
 | 4   | [Quebra-cabeças](#4-quebra-cabeças)                                  | M       | —            | ✅ Feito |
 | 5   | [Desafio diário](#5-desafio-diário)                                  | P       | 4 (opcional) | ✅ Feito |
 | 6   | [Bot mais forte (ISMCTS)](#6-bot-mais-forte-ismcts)                  | M       | —            | Testado  |
-| 7   | [Campanha (taverna)](#7-campanha-taverna)                            | G       | 13           |          |
+| 7   | [Campanha (taverna)](#7-campanha-taverna)                            | G       | 13           | ✅ Feito |
 | 8   | [Código de baralho](#8-código-de-baralho)                            | P       | —            | ✅ Feito |
 | 9   | [Emotes no multiplayer](#9-emotes-no-multiplayer)                    | P       | —            | ✅ Feito |
-| 10  | [Torneio entre amigos](#10-torneio-entre-amigos)                     | G       | 1            |          |
+| 10  | [Torneio entre amigos](#10-torneio-entre-amigos)                     | G       | 1            | ✅ Feito |
 | 11  | [Tutorial interativo](#11-tutorial-interativo)                       | M       | 4            | ✅ Feito |
 | 12  | [Celular e PWA](#12-celular-e-pwa)                                   | M       | —            | ✅ Feito |
 | 13  | [Coleção de cartas e modo livre](#13-coleção-de-cartas-e-modo-livre) | G       | 1            | ✅ Feito |
+
+## O que falta
+
+As features planejadas estão feitas. Falta só o que está em
+[Pendências menores](#pendências-menores). Toda carta da coleção tem como ser ganha: os baralhos
+prontos, as trilhas de facção, as conquistas (13 líderes) e a campanha (8 heróis).
 
 ---
 
@@ -56,6 +62,13 @@ um com o id podia usar o perfil de outro.
 
 ## 3. Estatísticas e conquistas
 
+> ✅ **Feito** ([ADR 014](adr/014-conquistas-e-estatisticas.md)). O engine resume cada partida em
+> `MatchFacts` (guardados com a partida) e mede 17 conquistas sobre eles; as 13 de facção dão os
+> líderes que faltavam na coleção, uma vez só. Avaliadas ao gravar partidas contra o computador,
+> online e de desafio diário; as partidas antigas são reproduzidas na primeira avaliação. Página
+> **Conquistas** com a aba **Estatísticas** (vitórias por facção, cartas mais jogadas, médias) e
+> aviso na tela final.
+
 **Objetivo:** página de estatísticas (vitórias por facção, cartas mais jogadas, duração média) e
 conquistas ("vença sem usar o líder", "ganhe uma rodada com 100+ pontos").
 
@@ -65,6 +78,25 @@ conquistas ("vença sem usar o líder", "ganhe uma rodada com 100+ pontos").
   mecânicas), avaliadas pelo `MatchRecorder` ao gravar; tabela `Achievement(userId, id, unlockedAt)`.
 - Sem servidor: dá para calcular as locais a partir dos replays guardados no navegador (se a
   feature guardar os últimos N replays localmente).
+
+**Plano (etapa 4C):**
+
+- **Só com conta.** Conquistas e estatísticas ficam na conta; sem conta, a tela convida a criar uma.
+- **Engine:** registro de conquistas como funções puras sobre a partida reproduzida (estado final,
+  eventos e lado), com testes por `scenario()`. Algumas contam partidas (ex.: "vença 10 com
+  Monstros") e são calculadas sobre o histórico, não sobre uma partida só.
+- **Recompensa:** cada conquista de líder dá um dos 13 líderes da tabela acima, da facção ligada a
+  ela. O servidor dá a carta na mesma transação em que grava a conquista. Uma conquista nunca é
+  dada duas vezes (chave única por conta).
+- **Servidor:** tabela `Achievement(profileId, id, unlockedAt)`; avaliação ao gravar uma partida
+  (contra o computador, online e desafio diário); `GET /profiles/:id/achievements` e
+  `GET /profiles/:id/stats` (vitórias por facção, cartas mais jogadas, duração média), calculadas
+  sobre o histórico com um limite de partidas.
+- **Front:** página **Conquistas** (lista com as obtidas e o progresso das outras) e **Estatísticas**;
+  aviso no fim da partida quando uma conquista é obtida (junto do aviso de carta nova).
+- **Partidas antigas:** avaliadas sobre o histórico já gravado (as partidas sem fatos são
+  reproduzidas na primeira avaliação).
+- **Testes:** unitários das conquistas; API com conquista e carta dadas uma vez só; e2e da página.
 
 ## 4. Quebra-cabeças
 
@@ -110,6 +142,13 @@ conquistas ("vença sem usar o líder", "ganhe uma rodada com 100+ pontos").
 
 ## 7. Campanha (taverna)
 
+> ✅ **Feito** ([ADR 016](adr/016-campanha.md)). 8 oponentes em `data/campaign.json` (baralho pronto +
+> herói, dificuldade crescente, mutadores e personalidade), cada um aberto quando o anterior é
+> vencido. A personalidade multiplica os pesos do bot por tipo de jogada (`ai/personality.ts`). A
+> partida é gravada como as outras contra o computador, com `campaignOpponent`; o servidor confere o
+> baralho e as regras do oponente e dá o herói só na primeira vitória. Sem conta, o progresso fica no
+> navegador e não há recompensa.
+
 **Objetivo:** sequência de oponentes com baralhos e "personalidades" (pesos diferentes no bot),
 desbloqueando cartas como no Witcher 3.
 
@@ -122,6 +161,10 @@ desbloqueando cartas como no Witcher 3.
   partida antes de dar a carta. Sem conta, a campanha pode ser jogada, mas no modo livre e sem
   recompensa.
 - **Ordem no plano:** depois do torneio (10), quando coleção e conquistas já existirem.
+- **Recompensas definidas:** os 8 heróis da tabela de [O que falta](#o-que-falta), um por oponente
+  (8 oponentes, de dificuldade crescente). Vencer de novo um oponente já vencido não dá outra carta.
+- A partida da campanha usa o mesmo caminho das outras partidas contra o computador (gravada uma
+  vez, conferida pelo servidor), com a origem `campaign` e o id do oponente.
 
 ## 8. Código de baralho
 
@@ -148,11 +191,33 @@ desbloqueando cartas como no Witcher 3.
 
 ## 10. Torneio entre amigos
 
+> ✅ **Feito** ([ADR 015](adr/015-torneio-entre-amigos.md)). Torneio com código, 4 ou 8 vagas, regras e
+> modo de cartas do anfitrião. Ao começar, o chaveamento é sorteado com o tamanho da menor potência
+> de 2 que cabe os inscritos (passes diretos só na 1ª rodada). Cada confronto é uma sala normal
+> aberta por `tournament:play`; o resultado vem da própria sala. Melhor de 1 (final inclusive), empate
+> repete na mesma sala, W.O. pelo anfitrião ou reivindicado após 10 min sem o oponente. A página do
+> torneio se atualiza por consulta a cada 3 s.
+
 **Objetivo:** chaveamento (eliminatória) com várias salas.
 
 - Modelo `Tournament` + `TournamentMatch`; o anfitrião cria e compartilha um código; as partidas da
   rodada viram salas normais; o vencedor avança automaticamente (o `MatchRecorder` avisa).
 - Depende de contas (feature 1) para saber quem é quem entre as partidas.
+
+**Plano (etapa 4D):**
+
+- **Só com conta**, para todos os participantes.
+- O anfitrião cria o torneio com nome, número de vagas (4 ou 8), regras (mutadores) e modo de
+  cartas (livre ou coleção); os amigos entram pelo código. Com as vagas preenchidas (ou quando o
+  anfitrião começa), o chaveamento é sorteado; vagas vazias viram passe direto.
+- Cada confronto vira uma sala normal com as regras do torneio. Melhor de 1 (decidir se a final é
+  melhor de 3).
+- O vencedor avança quando o servidor grava a partida; empate repete a partida.
+- **Desistências:** quem não entra na sala do confronto num prazo perde por W.O.; o anfitrião pode
+  dar W.O. manualmente.
+- **Front:** página do torneio com o chaveamento ao vivo (Socket.IO) e o botão para entrar na
+  partida da vez.
+- **Testes:** unitários do chaveamento e do avanço; e2e com 4 contas (pode ser marcado como lento).
 
 ## 11. Tutorial interativo
 
@@ -194,6 +259,21 @@ desbloqueando cartas como no Witcher 3.
 **Objetivo:** como no Gwent original, a conta tem uma coleção e ganha cartas jogando. Antes de cada
 partida o jogador escolhe entre qualquer carta (modo livre) ou só as que conseguiu (modo
 coleção). Sem conta, só existe o modo livre.
+
+---
+
+## Pendências menores
+
+- **Nome de visitante online.** Um jogador sem conta pode digitar o nome de uma conta que já existe.
+  Proposta: mostrar "(visitante)" ao lado do nome de quem joga sem conta. Falta decidir.
+- **Limite de recompensas por dia.** O servidor não sabe se uma vitória contra o computador foi
+  jogada por uma pessoa ([ADR 013](adr/013-colecao-de-cartas.md)). Se virar problema, limitar as
+  cartas por dia.
+- **Conquistas no online.** A partida online é gravada pelo servidor depois do fim; a tela final não
+  avisa as conquistas que ela desbloqueou (só a página Conquistas mostra). Dá para mandar um evento
+  `room:achievements` para cada jogador.
+- **Bot mais forte (6).** Retomar só com uma política de simulação melhor que o bot por regras
+  ([ADR 011](adr/011-pwa-e-experimento-ismcts.md)).
 
 ---
 

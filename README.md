@@ -43,6 +43,12 @@ Além do jogo original, o projeto tem:
 - **Desafio diário:** a mesma partida para todo mundo no dia, com ranking conferido pelo servidor.
 - **Coleção de cartas:** com uma conta, cada vitória contra o computador dá a próxima carta da
   trilha da facção; jogue com qualquer carta ou só com as que você tem, também no online.
+- **Conquistas e estatísticas:** metas por facção que dão os líderes que faltam na coleção, e
+  vitórias por facção, cartas mais jogadas e médias das partidas.
+- **Campanha da taverna:** 8 oponentes com baralhos, regras e estilos de jogo próprios; cada um
+  vencido pela primeira vez dá o herói que ele usa.
+- **Torneio entre amigos:** chaveamento eliminatório de 4 ou 8 vagas, com as regras e o modo de
+  cartas escolhidos pelo anfitrião; cada confronto é uma partida online.
 - **Código de baralho:** compartilhe um baralho como um texto curto (`NR-24-…`).
 - **Histórico** de partidas no servidor, que reproduz cada partida para conferir o resultado.
 - **Teclado, controle de videogame e acessibilidade** (leitores de tela e navegação sem mouse).
@@ -119,6 +125,15 @@ local), apague o `apps/server/.env` e rode `pnpm db:setup` de novo.
   também dá uma. Em **Opções da partida → Cartas**, escolha **Todas as cartas** ou **Minha coleção**
   (o montador mostra só o que você tem). Nas **Regras da sala**, quem cria a sala online escolhe o
   mesmo; numa sala de coleção os dois precisam de conta.
+- **Campanha** (menu): 8 jogadores da taverna, do mais fácil ao mais difícil, cada um com baralho,
+  regras e um jeito de jogar (um passa cedo, outro adora espiões, outro clima). Você joga com o
+  baralho do montador; cada oponente abre quando o anterior é vencido. Com conta, a primeira vitória
+  contra cada um dá o herói que ele usa; sem conta, o progresso fica no navegador e não dá cartas.
+- **Conquistas** (menu, com conta): metas medidas sobre as partidas gravadas (contra o computador,
+  online e desafio diário), como "vença 5 partidas com Monstros" ou "vença com Scoia'tael sem usar o
+  líder". As de facção dão um dos 13 líderes que nenhum baralho pronto tem. A tela final avisa quando
+  uma partida desbloqueia uma conquista. A aba **Estatísticas** mostra vitórias por facção, as cartas
+  mais jogadas e as médias de rodadas e de cartas por partida.
 - `/game?seed=123` repete a mesma partida (útil para reproduzir bugs).
 - **Configurações** (menu ou engrenagem): idioma (pt-BR, en, es), notificações, sons e música.
 
@@ -137,6 +152,12 @@ local), apague o `apps/server/.env` e rode `pnpm db:setup` de novo.
   reproduz a partida para conferir e guarda a melhor margem do dia.
 - **Reações** (balão no canto esquerdo do tabuleiro): Olá!, Boa jogada!, Obrigado!, Hmm… e Ops!,
   sem texto livre. Aparecem por 2 s sobre o painel do jogador; dá para **silenciar o oponente**.
+- **Torneios** (menu, com conta): crie um torneio (nome, 4 ou 8 vagas, regras e modo de cartas) e
+  passe o código; os amigos entram pelo código. Ao **Começar**, o chaveamento é sorteado e quem fica
+  sem adversário na primeira rodada passa direto. Na página do torneio, **Jogar a partida** abre a
+  sala do seu confronto com o baralho atual do montador; a partida começa quando os dois entram. O
+  vencedor avança sozinho; um empate é jogado de novo na mesma sala. O anfitrião pode dar W.O., e
+  quem entrou na sala pode ganhar por W.O. se o oponente não aparecer em 10 minutos.
 - **Assistir:** lista **Partidas ao vivo** no lobby ou **Assistir** com o código. O espectador não vê
   nenhuma mão; os jogadores veem quantas pessoas assistem.
 
