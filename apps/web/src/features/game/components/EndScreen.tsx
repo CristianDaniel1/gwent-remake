@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { sfx } from '@/shared/audio/audio-manager';
 import { useCardText } from '@/shared/i18n/useCardText';
+import { useUnlockNotes } from '@/shared/i18n/useUnlockNotes';
 import { assets } from '@/shared/lib/assets';
 import { cn } from '@/shared/lib/cn';
 import { Button } from '@/shared/ui/Button';
@@ -37,7 +38,10 @@ export const EndScreen = ({
   const { t: translate } = useTranslation();
   const recording = useMatchRecording(match);
   const cardText = useCardText();
+  const unlockNotes = useUnlockNotes();
   const rewardDef = recording.reward === undefined ? undefined : findCardDef(recording.reward);
+  const heroDef =
+    recording.campaignReward === undefined ? undefined : findCardDef(recording.campaignReward);
   const { state, human, opponent } = match;
   const outcome = outcomeFor(state.result, human);
   useEffect(() => sfx.play(OUTCOME_SOUNDS[outcome]), [outcome]);
@@ -80,6 +84,16 @@ export const EndScreen = ({
           {translate('rewardCard', { card: cardText(rewardDef).name })}
         </p>
       )}
+      {heroDef && (
+        <p role="status" className="text-[1.2cqw] text-gold-light">
+          {translate('campaign.heroReward', { card: cardText(heroDef).name })}
+        </p>
+      )}
+      {unlockNotes(recording.achievements).map((unlock) => (
+        <p key={unlock} role="status" className="text-[1.2cqw] text-gold-light">
+          {unlock}
+        </p>
+      ))}
       {note && (
         <p role="status" className="text-[1cqw] text-[tan]">
           {note}

@@ -2,8 +2,16 @@ import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { getOptionsToken } from '@nestjs/throttler';
-import { rewardTrack } from '@gwent/engine';
 import {
+  findAchievement,
+  findCampaignOpponent,
+  matchFacts,
+  replayMatch,
+  rewardTrack,
+} from '@gwent/engine';
+import {
+  AchievementListSchema,
+  CampaignProgressSchema,
   ApiErrorSchema,
   dailyChallenge,
   dailyDateOf,
@@ -11,13 +19,17 @@ import {
   DeckRecordSchema,
   MatchSummarySchema,
   CollectionSchema,
+  PlayerStatsSchema,
   ProfileSchema,
+  TournamentSchema,
+  TournamentSummarySchema,
   shiftDailyDate,
 } from '@gwent/shared';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, it } from 'vitest';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/config/configure-app';
+import { Prisma } from '../src/generated/prisma/client';
 import { PrismaService } from '../src/prisma/prisma.service';
 import {
   IMPOSSIBLE_DECK,
@@ -80,7 +92,7 @@ describe.skipIf(!databaseUrl)('API (e2e, gwent_test database)', () => {
   });
 
   beforeEach(async () => {
-    await prisma.$executeRaw`TRUNCATE "DailyEntry", "Match", "Deck", "Session", "CollectionCard", "Profile" CASCADE`;
+    await prisma.$executeRaw`TRUNCATE "Achievement", "DailyEntry", "Match", "Deck", "Session", "CollectionCard", "Profile" CASCADE`;
   });
 
   /**
@@ -347,6 +359,314 @@ describe.skipIf(!databaseUrl)('API (e2e, gwent_test database)', () => {
       const owner = await signUp('Ciri');
       const intruder = await signUp('Yennefer');
       await intruder.agent.get(`/api/profiles/${owner.profile.id}/collection`).expect(403);
+    });
+  });
+
+  describe('achievements and statistics', () => {
+    /** First bot match p1 wins with every round (unlocks realms-flawless with the test decks). */
+    const flawlessSeed = () => {
+      for (let seed = 1; seed < 200; seed++) {
+        const { decks, actions } = playBotMatch(seed);
+        const facts = matchFacts(replayMatch({ seed, decks }, actions), 'p1', 'bot');
+        if (facts.result === 'win' && facts.rounds.every((round) => round.result === 'win')) {
+          return seed;
+        }
+      }
+      throw new Error('no flawless win for p1');
+    };
+    const flawlessReward = findAchievement('realms-flawless')?.reward;
+
+    const profileUrl = (profileId: string, path: string) => `/api/profiles/${profileId}/${path}`;
+
+    const recordFlawless = (agent: ReturnType<typeof request.agent>, profileId: string) => {
+      const seed = flawlessSeed();
+      const { decks, actions } = playBotMatch(seed);
+      return agent.post(profileUrl(profileId, 'matches')).send({ seed, decks, actions });
+    };
+
+    const ownedCount = async (agent: ReturnType<typeof request.agent>, profileId: string) => {
+      const response = await agent.get(profileUrl(profileId, 'collection')).expect(200);
+      const cards = new Map(CollectionSchema.parse(response.body).cards);
+      return cards.get(flawlessReward ?? -1) ?? 0;
+    };
+
+    it('unlocks achievements with a recorded win and gives their leader once', async () => {
+      expect(TEST_DECKS.p1.faction).toBe('realms');
+      const { agent, profile } = await signUp();
+      const saved = await recordFlawless(agent, profile.id).expect(201);
+      expect(MatchSummarySchema.parse(saved.body).achievements).toEqual(
+        expect.arrayContaining(['first-win', 'realms-flawless']),
+      );
+      expect(await ownedCount(agent, profile.id)).toBe(1);
+
+      const response = await agent.get(profileUrl(profile.id, 'achievements')).expect(200);
+      const list = AchievementListSchema.parse(response.body);
+      expect(list.find((achievement) => achievement.id === 'realms-flawless')).toMatchObject({
+        progress: 1,
+        goal: 1,
+        unlockedAt: expect.any(String),
+      });
+      expect(await ownedCount(agent, profile.id)).toBe(1);
+    });
+
+    it('unlocks achievements from matches recorded before they existed', async () => {
+      const { agent, profile } = await signUp();
+      await recordFlawless(agent, profile.id).expect(201);
+      await prisma.match.updateMany({ data: { facts: Prisma.DbNull } });
+      await prisma.achievement.deleteMany();
+
+      const response = await agent.get(profileUrl(profile.id, 'achievements')).expect(200);
+      const unlocked = AchievementListSchema.parse(response.body).filter(
+        (achievement) => achievement.unlockedAt,
+      );
+      expect(unlocked.map((achievement) => achievement.id)).toContain('realms-flawless');
+      expect(await ownedCount(agent, profile.id)).toBe(1);
+    });
+
+    it('marks an old match that cannot be replayed any more, so it is not tried again', async () => {
+      const { agent, profile } = await signUp();
+      await recordFlawless(agent, profile.id).expect(201);
+      await prisma.match.updateMany({
+        data: { facts: Prisma.DbNull, actions: [{ type: 'PASS', player: 'p2' }] },
+      });
+
+      await agent.get(profileUrl(profile.id, 'achievements')).expect(200);
+      const marked = await prisma.match.count({
+        where: { profileId: profile.id, facts: { equals: Prisma.JsonNull } },
+      });
+      expect(marked).toBe(1);
+      const stats = await agent.get(profileUrl(profile.id, 'stats')).expect(200);
+      expect(PlayerStatsSchema.parse(stats.body).matches).toBe(0);
+    });
+
+    it('sums up the recorded matches', async () => {
+      const { agent, profile } = await signUp();
+      await recordFlawless(agent, profile.id).expect(201);
+      const response = await agent.get(profileUrl(profile.id, 'stats')).expect(200);
+      const stats = PlayerStatsSchema.parse(response.body);
+      expect(stats).toMatchObject({ matches: 1, wins: 1, losses: 0, draws: 0, averageRounds: 2 });
+      expect(stats.factions.realms).toEqual({ played: 1, wins: 1 });
+      expect(stats.topCards.length).toBeGreaterThan(0);
+    });
+
+    it("keeps a player's achievements and statistics to that player", async () => {
+      const owner = await signUp('Ciri');
+      const intruder = await signUp('Yennefer');
+      await intruder.agent.get(profileUrl(owner.profile.id, 'achievements')).expect(403);
+      await intruder.agent.get(profileUrl(owner.profile.id, 'stats')).expect(403);
+      await http().get(profileUrl(owner.profile.id, 'stats')).expect(401);
+    });
+  });
+
+  describe('campaign', () => {
+    const opponent = findCampaignOpponent('tavern-keeper');
+    if (!opponent) throw new Error('missing campaign opponent');
+    const decks = { p1: TEST_DECKS.p1, p2: opponent.deck };
+
+    /** A finished match against the opponent's deck and rules, won by p1. */
+    const campaignWin = (skip = 0) => {
+      let found = 0;
+      for (let seed = 1; seed < 300; seed++) {
+        const match = playBotMatch(seed, decks, [...opponent.mutators]);
+        if (match.winner === 'p1' && found++ === skip) return match;
+      }
+      throw new Error('no campaign win for p1');
+    };
+
+    const record = (agent: ReturnType<typeof request.agent>, profileId: string, skip = 0) => {
+      const { seed, actions, mutators } = campaignWin(skip);
+      return agent
+        .post(`/api/profiles/${profileId}/matches`)
+        .send({ seed, decks, mutators, actions, campaignOpponent: opponent.id });
+    };
+
+    it("gives the opponent's hero for the first win only and keeps the progress", async () => {
+      const { agent, profile } = await signUp();
+      const first = await record(agent, profile.id).expect(201);
+      expect(MatchSummarySchema.parse(first.body).campaignReward).toBe(opponent.reward);
+      const second = await record(agent, profile.id, 1).expect(201);
+      expect(MatchSummarySchema.parse(second.body).campaignReward).toBeUndefined();
+
+      const progress = await agent.get(`/api/profiles/${profile.id}/campaign`).expect(200);
+      expect(CampaignProgressSchema.parse(progress.body)).toEqual({ beaten: [opponent.id] });
+      const collection = await agent.get(`/api/profiles/${profile.id}/collection`).expect(200);
+      const owned = new Map(CollectionSchema.parse(collection.body).cards);
+      expect(owned.get(opponent.reward)).toBe(1);
+    });
+
+    it("rejects a campaign match that does not use the opponent's deck", async () => {
+      const { agent, profile } = await signUp();
+      const seed = 5;
+      const { actions } = playBotMatch(seed);
+      const response = await agent
+        .post(`/api/profiles/${profile.id}/matches`)
+        .send({ seed, decks: TEST_DECKS, actions, campaignOpponent: opponent.id })
+        .expect(422);
+      expect(toError(response.body).message).toBe(
+        'The match does not use the opponent deck and rules',
+      );
+      await agent
+        .post(`/api/profiles/${profile.id}/matches`)
+        .send({ seed, decks: TEST_DECKS, actions, campaignOpponent: 'missing' })
+        .expect(422);
+    });
+
+    it("keeps a player's campaign to that player", async () => {
+      const owner = await signUp('Ciri');
+      const intruder = await signUp('Yennefer');
+      await intruder.agent.get(`/api/profiles/${owner.profile.id}/campaign`).expect(403);
+    });
+  });
+
+  describe('tournaments', () => {
+    type Agent = ReturnType<typeof request.agent>;
+
+    const createTournament = async (agent: Agent, slots = 4) => {
+      const response = await agent
+        .post('/api/tournaments')
+        .send({ name: 'Copa de Kaer Morhen', slots, mutators: ['noLeaders'] })
+        .expect(201);
+      return TournamentSchema.parse(response.body);
+    };
+
+    const joinTournament = (agent: Agent, code: string) =>
+      agent.post(`/api/tournaments/${code}/players`);
+
+    it('creates a tournament, lets friends join by code and draws the bracket', async () => {
+      const host = await signUp('Vesemir');
+      const friend = await signUp('Lambert');
+      const created = await createTournament(host.agent);
+      expect(created).toMatchObject({
+        name: 'Copa de Kaer Morhen',
+        status: 'open',
+        mutators: ['noLeaders'],
+        cardMode: 'free',
+        players: [{ id: host.profile.id, name: 'Vesemir' }],
+        matches: [],
+      });
+
+      await joinTournament(friend.agent, created.code.toLowerCase()).expect(200);
+      const started = await host.agent.post(`/api/tournaments/${created.code}/start`).expect(200);
+      const tournament = TournamentSchema.parse(started.body);
+      expect(tournament.status).toBe('running');
+      expect(tournament.matches).toEqual([
+        expect.objectContaining({ round: 1, status: 'ready', arrived: { a: false, b: false } }),
+      ]);
+      const listed = await friend.agent
+        .get(`/api/profiles/${friend.profile.id}/tournaments`)
+        .expect(200);
+      expect(TournamentSummarySchema.array().parse(listed.body)).toEqual([
+        expect.objectContaining({ code: created.code, status: 'running', players: 2, slots: 4 }),
+      ]);
+    });
+
+    it('gives byes to the players without an opponent', async () => {
+      const host = await signUp('Vesemir');
+      const created = await createTournament(host.agent);
+      for (const name of ['Lambert', 'Eskel']) {
+        const friend = await signUp(name);
+        await joinTournament(friend.agent, created.code).expect(200);
+      }
+      const started = await host.agent.post(`/api/tournaments/${created.code}/start`).expect(200);
+      const { matches } = TournamentSchema.parse(started.body);
+      expect(matches.filter((match) => match.decidedBy === 'bye')).toHaveLength(1);
+      expect(matches.find((match) => match.round === 2)?.playerB).toBeDefined();
+    });
+
+    it('lets the host give a walkover, which crowns the winner of the final', async () => {
+      const host = await signUp('Vesemir');
+      const friend = await signUp('Lambert');
+      const created = await createTournament(host.agent);
+      await joinTournament(friend.agent, created.code).expect(200);
+      const started = await host.agent.post(`/api/tournaments/${created.code}/start`).expect(200);
+      const [final] = TournamentSchema.parse(started.body).matches;
+      if (!final) throw new Error('no final');
+
+      const early = await friend.agent
+        .post(`/api/tournaments/${created.code}/matches/${final.id}/claim`)
+        .expect(409);
+      expect(toError(early.body).error).toBe('CONFLICT');
+      await friend.agent
+        .post(`/api/tournaments/${created.code}/matches/${final.id}/walkover`)
+        .send({ winnerId: friend.profile.id })
+        .expect(403);
+
+      const decided = await host.agent
+        .post(`/api/tournaments/${created.code}/matches/${final.id}/walkover`)
+        .send({ winnerId: friend.profile.id })
+        .expect(200);
+      expect(TournamentSchema.parse(decided.body)).toMatchObject({
+        status: 'finished',
+        winnerId: friend.profile.id,
+        matches: [{ status: 'finished', decidedBy: 'walkover', winnerId: friend.profile.id }],
+      });
+      await host.agent
+        .post(`/api/tournaments/${created.code}/matches/${final.id}/walkover`)
+        .send({ winnerId: host.profile.id })
+        .expect(409);
+    });
+
+    it('keeps the start to the host, with enough players, once', async () => {
+      const host = await signUp('Vesemir');
+      const friend = await signUp('Lambert');
+      const created = await createTournament(host.agent);
+      await host.agent.post(`/api/tournaments/${created.code}/start`).expect(409);
+      await joinTournament(friend.agent, created.code).expect(200);
+      await friend.agent.post(`/api/tournaments/${created.code}/start`).expect(403);
+      await host.agent.post(`/api/tournaments/${created.code}/start`).expect(200);
+      await host.agent.post(`/api/tournaments/${created.code}/start`).expect(409);
+      const late = await signUp('Eskel');
+      await joinTournament(late.agent, created.code).expect(409);
+    });
+
+    it('lets a player leave before the start, but not the host', async () => {
+      const host = await signUp('Vesemir');
+      const friend = await signUp('Lambert');
+      const created = await createTournament(host.agent);
+      await joinTournament(friend.agent, created.code).expect(200);
+      const left = await friend.agent
+        .delete(`/api/tournaments/${created.code}/players/me`)
+        .expect(200);
+      expect(TournamentSchema.parse(left.body).players).toHaveLength(1);
+      await host.agent.delete(`/api/tournaments/${created.code}/players/me`).expect(409);
+    });
+
+    it('never lets players who join at the same time pass the places', async () => {
+      const host = await signUp('Vesemir');
+      const created = await createTournament(host.agent);
+      const friends = await Promise.all(
+        ['Lambert', 'Eskel', 'Coen', 'Leo', 'Berengar'].map((name) => signUp(name)),
+      );
+      const answers = await Promise.all(
+        friends.map((friend) => joinTournament(friend.agent, created.code)),
+      );
+      expect(answers.filter((answer) => answer.status === 200)).toHaveLength(3);
+      expect(answers.filter((answer) => answer.status === 409)).toHaveLength(2);
+      const read = await http().get(`/api/tournaments/${created.code}`).expect(200);
+      expect(TournamentSchema.parse(read.body).players).toHaveLength(4);
+    });
+
+    it('refuses a full tournament', async () => {
+      const host = await signUp('Vesemir');
+      const created = await createTournament(host.agent);
+      for (const name of ['Lambert', 'Eskel', 'Coen']) {
+        const friend = await signUp(name);
+        await joinTournament(friend.agent, created.code).expect(200);
+      }
+      const late = await signUp('Leo');
+      await joinTournament(late.agent, created.code).expect(409);
+    });
+
+    it('needs a session to create or join, and answers unknown codes and rules', async () => {
+      await http().post('/api/tournaments').send({ name: 'Copa', slots: 4 }).expect(401);
+      const host = await signUp('Vesemir');
+      await host.agent.get('/api/tournaments/ZZZZZ').expect(404);
+      const badRules = await host.agent
+        .post('/api/tournaments')
+        .send({ name: 'Copa', slots: 4, mutators: ['missing'] })
+        .expect(422);
+      expect(toError(badRules.body).error).toBe('UNPROCESSABLE_ENTITY');
+      await host.agent.post('/api/tournaments').send({ name: 'Copa', slots: 6 }).expect(400);
     });
   });
 

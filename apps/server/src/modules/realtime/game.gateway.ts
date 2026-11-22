@@ -15,6 +15,7 @@ import {
   EnterRoomSchema,
   GameActionMessageSchema,
   JoinRoomSchema,
+  PlayTournamentMatchSchema,
   ResumeSessionSchema,
   WatchRoomSchema,
   type Ack,
@@ -32,6 +33,8 @@ import { describeError } from '../../common/helpers/describe-error';
 import { AuthService } from '../auth/auth.service';
 import { readSessionToken } from '../auth/helpers/session-cookie';
 import { CollectionService } from '../collection/collection.service';
+import { TournamentMatchError } from '../tournaments/errors/tournament-match.error';
+import { TournamentsService } from '../tournaments/tournaments.service';
 import { hashSessionToken } from '../auth/helpers/session-token';
 import { RealtimeError } from './errors/realtime.error';
 import { RateLimiter } from './helpers/rate-limiter';
@@ -56,6 +59,7 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect, RoomNoti
     private readonly rooms: RoomsService,
     private readonly auth: AuthService,
     private readonly collection: CollectionService,
+    private readonly tournaments: TournamentsService,
   ) {}
 
   /** Registers the gateway as the way the rooms talk to the players and reads each new socket's account. */
@@ -110,6 +114,27 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect, RoomNoti
       const entry = { ...request, ...this.accountOf(client) };
       if (this.rooms.cardModeOf(request.code) === 'collection') await this.ensureOwned(entry);
       return this.rooms.join(client.id, entry);
+    });
+  }
+
+  /**
+   * Seats the client in the room of its tournament match; the match starts when both players are in.
+   *
+   * @param client - Socket that sent the message.
+   * @param body - Tournament match id, player name and deck.
+   * @returns The session token and the room, or an error code.
+   */
+  @SubscribeMessage('tournament:play')
+  playTournamentMatch(
+    @ConnectedSocket() client: GameSocket,
+    @MessageBody() body: unknown,
+  ): Promise<Ack<JoinedRoom>> {
+    return this.handleAsync(client, PlayTournamentMatchSchema, body, async (request) => {
+      const entry = { ...request, ...this.accountOf(client) };
+      if (!entry.profileId) throw new RealtimeError('ACCOUNT_REQUIRED');
+      const match = await this.enterTournamentMatch(request.matchId, entry.profileId);
+      if (match.cardMode === 'collection') await this.ensureOwned(entry);
+      return this.rooms.playTournament(client.id, { ...entry, ...match, matchId: request.matchId });
     });
   }
 
@@ -410,6 +435,23 @@ export class GameGateway implements OnGatewayInit, OnGatewayDisconnect, RoomNoti
     if (!entry.profileId) throw new RealtimeError('ACCOUNT_REQUIRED');
     const issues = await this.collection.deckIssues(entry.profileId, entry.deck);
     if (issues.length) throw new RealtimeError('CARDS_NOT_OWNED');
+  }
+
+  /**
+   * Asks the tournament whether the account plays the match now.
+   *
+   * @param matchId - Tournament match id.
+   * @param profileId - Signed-in account.
+   * @returns The room seat, match rules and card mode.
+   * @throws RealtimeError - TOURNAMENT_MATCH_NOT_FOUND, NOT_YOUR_MATCH or MATCH_NOT_READY.
+   */
+  private async enterTournamentMatch(matchId: string, profileId: string) {
+    try {
+      return await this.tournaments.enterMatch(matchId, profileId);
+    } catch (error) {
+      if (error instanceof TournamentMatchError) throw new RealtimeError(error.code);
+      throw error;
+    }
   }
 
   /**

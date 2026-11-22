@@ -13,19 +13,21 @@ export class DailyRepository {
    * Saves a won challenge, keeping only the best score of the profile on that day. One statement,
    * so two entries sent at the same time cannot overwrite a better one.
    *
-   * @param entry - Profile, day, score, rounds and actions.
+   * @param entry - Profile, day, score, rounds, actions and facts.
    * @returns True when this is the profile's first win of the day.
    */
   async saveBest(entry: NewDailyEntry): Promise<boolean> {
     const rounds = JSON.stringify(entry.rounds);
     const actions = JSON.stringify(entry.actions);
+    const facts = JSON.stringify(entry.facts);
     const saved = await this.prisma.$queryRaw<{ inserted: boolean }[]>`
-      INSERT INTO "DailyEntry" ("id", "profileId", "date", "score", "rounds", "actions", "updatedAt")
+      INSERT INTO "DailyEntry" ("id", "profileId", "date", "score", "rounds", "actions", "facts", "updatedAt")
       VALUES (${randomUUID()}::uuid, ${entry.profileId}::uuid, ${entry.date}, ${entry.score},
-              ${rounds}::jsonb, ${actions}::jsonb, NOW())
+              ${rounds}::jsonb, ${actions}::jsonb, ${facts}::jsonb, NOW())
       ON CONFLICT ("profileId", "date") DO UPDATE
         SET "score" = EXCLUDED."score", "rounds" = EXCLUDED."rounds",
-            "actions" = EXCLUDED."actions", "updatedAt" = NOW()
+            "actions" = EXCLUDED."actions", "facts" = EXCLUDED."facts",
+            "updatedAt" = NOW()
         WHERE "DailyEntry"."score" < EXCLUDED."score"
       RETURNING (xmax = 0) AS "inserted"`;
     return saved[0]?.inserted === true;

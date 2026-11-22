@@ -110,7 +110,7 @@ describe('useDailyResult', () => {
 
   it('records nothing while the match is being played', () => {
     const { result } = renderHookWithProviders(() => useDailyResult({ date: DATE, attempt: null }));
-    expect(result.current).toEqual({ score: null, status: 'idle' });
+    expect(result.current).toEqual({ score: null, status: 'idle', achievements: [] });
     expect(useDailyProgressStore.getState().progress).toBeNull();
   });
 });

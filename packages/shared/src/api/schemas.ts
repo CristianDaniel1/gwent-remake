@@ -70,6 +70,51 @@ export const CollectionSchema = z.object({
 });
 export type Collection = z.infer<typeof CollectionSchema>;
 
+// --- Achievements and statistics ---
+
+export const AchievementStatusSchema = z.object({
+  /** Engine achievement id. */
+  id: z.string(),
+  /** How far the account is (never above the goal). */
+  progress: z.number().int().nonnegative(),
+  goal: z.number().int().positive(),
+  /** When it was unlocked; missing while it is locked. */
+  unlockedAt: IsoDate.optional(),
+});
+export type AchievementStatus = z.infer<typeof AchievementStatusSchema>;
+
+export const AchievementListSchema = z.array(AchievementStatusSchema);
+
+const FactionRecordSchema = z.object({
+  played: z.number().int().nonnegative(),
+  wins: z.number().int().nonnegative(),
+});
+
+export const PlayerStatsSchema = z.object({
+  /** Matches counted (the latest ones, up to a limit). */
+  matches: z.number().int().nonnegative(),
+  wins: z.number().int().nonnegative(),
+  losses: z.number().int().nonnegative(),
+  draws: z.number().int().nonnegative(),
+  /** Matches and wins with each faction. */
+  factions: z.record(z.enum(FACTIONS), FactionRecordSchema),
+  /** Cards played the most, as [cardId, times] pairs, most played first. */
+  topCards: z.array(CardCountSchema),
+  /** Average rounds per match (0 without matches). */
+  averageRounds: z.number().nonnegative(),
+  /** Average cards played per match (0 without matches). */
+  averageCardsPlayed: z.number().nonnegative(),
+});
+export type PlayerStats = z.infer<typeof PlayerStatsSchema>;
+
+// --- Campaign ---
+
+export const CampaignProgressSchema = z.object({
+  /** Campaign opponents the account already beat. */
+  beaten: z.array(z.string()),
+});
+export type CampaignProgress = z.infer<typeof CampaignProgressSchema>;
+
 // --- Decks ---
 
 export const SaveDeckSchema = z.object({
@@ -124,6 +169,8 @@ export const CreateMatchSchema = z.object({
   mutators: MutatorsSchema.optional(),
   /** Every action of the match, in order (the human is always p1). */
   actions: z.array(GameActionSchema).min(1).max(MAX_MATCH_ACTIONS),
+  /** Campaign opponent played (p2 must use its deck and rules). */
+  campaignOpponent: z.string().min(1).max(40).optional(),
 });
 export type CreateMatch = z.infer<typeof CreateMatchSchema>;
 
@@ -158,6 +205,10 @@ export const MatchSummarySchema = z.object({
   mutators: MutatorsSchema,
   /** Card the win added to the collection, if any. */
   reward: z.number().int().nonnegative().optional(),
+  /** Achievements this record unlocked (only in the answer to recording it). */
+  achievements: z.array(z.string()).optional(),
+  /** Hero the first win against a campaign opponent gave (only in the answer to recording it). */
+  campaignReward: z.number().int().nonnegative().optional(),
   createdAt: IsoDate,
 });
 export type MatchSummary = z.infer<typeof MatchSummarySchema>;
@@ -221,5 +272,7 @@ export const DailyLeaderboardSchema = z.object({
   you: DailyEntrySchema.optional(),
   /** Card the first win of the day added to the collection (only in the answer to that win). */
   reward: z.number().int().nonnegative().optional(),
+  /** Achievements this record unlocked (only in the answer to recording it). */
+  achievements: z.array(z.string()).optional(),
 });
 export type DailyLeaderboard = z.infer<typeof DailyLeaderboardSchema>;

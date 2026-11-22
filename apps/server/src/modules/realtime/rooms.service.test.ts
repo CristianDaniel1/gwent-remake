@@ -1,26 +1,35 @@
 import { Logger } from '@nestjs/common';
 import { getLegalActions, PLAYER_IDS, randomFrom, type PlayerId } from '@gwent/engine';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { INCOMPLETE_DECK, PROFILE_ID, TEST_DECKS } from '../../../test/constants/test.constants';
+import {
+  INCOMPLETE_DECK,
+  OTHER_PROFILE_ID,
+  PROFILE_ID,
+  TEST_DECKS,
+} from '../../../test/constants/test.constants';
 import { FakeNotifier } from '../../../test/helpers/fake-notifier';
 import type { MatchRecorder } from '../matches/interfaces/match-recorder.interface';
+import type { TournamentReporter } from '../tournaments/interfaces/tournament.interfaces';
 import { RealtimeError } from './errors/realtime.error';
 import { RoomsService } from './rooms.service';
 
 const OPTIONS = { turnTimeoutMs: 1000, disconnectGraceMs: 5000, emoteCooldownMs: 2000 };
 const SOCKETS: Record<PlayerId, string> = { p1: 'socket-p1', p2: 'socket-p2' };
 const MAX_STEPS = 2000;
+const TOURNAMENT_MATCH_ID = '44444444-4444-4444-8444-444444444444';
 
 describe('RoomsService', () => {
   let rooms: RoomsService;
   let notifier: FakeNotifier;
   const recorder = { recordOnline: vi.fn<MatchRecorder['recordOnline']>() };
+  const reporter = { reportResult: vi.fn<TournamentReporter['reportResult']>() };
 
   beforeEach(() => {
     vi.useFakeTimers();
     vi.restoreAllMocks();
     recorder.recordOnline.mockReset().mockResolvedValue(undefined);
-    rooms = new RoomsService(OPTIONS, recorder);
+    reporter.reportResult.mockReset().mockResolvedValue(undefined);
+    rooms = new RoomsService(OPTIONS, recorder, reporter);
     notifier = new FakeNotifier();
     rooms.setNotifier(notifier);
   });
@@ -302,6 +311,54 @@ describe('RoomsService', () => {
       rooms.rematch(SOCKETS.p2);
       expect(notifier.lastRoom(SOCKETS.p1)?.status).toBe('playing');
       expect(lastGameOf('p1').state.phase).toBe('redraw');
+    });
+  });
+
+  describe('tournament matches', () => {
+    const seatRequest = (seat: PlayerId) => ({
+      name: seat === 'p1' ? 'Geralt' : 'Ciri',
+      deck: TEST_DECKS[seat],
+      profileId: seat === 'p1' ? PROFILE_ID : OTHER_PROFILE_ID,
+      matchId: TOURNAMENT_MATCH_ID,
+      tournamentCode: 'CUP23',
+      seat,
+      mutators: ['noLeaders'],
+      cardMode: 'free' as const,
+    });
+
+    const startTournamentRoom = () => {
+      rooms.playTournament(SOCKETS.p2, seatRequest('p2'));
+      return rooms.playTournament(SOCKETS.p1, seatRequest('p1'));
+    };
+
+    it('waits for the second player in the same room and plays with the tournament rules', () => {
+      const first = rooms.playTournament(SOCKETS.p2, seatRequest('p2'));
+      expect(first.room).toMatchObject({ you: 'p2', status: 'waiting', tournament: 'CUP23' });
+      const second = rooms.playTournament(SOCKETS.p1, seatRequest('p1'));
+      expect(second.room.code).toBe(first.room.code);
+      expect(second.room).toMatchObject({ status: 'playing', mutators: ['noLeaders'] });
+    });
+
+    it('refuses a seat that is already taken', () => {
+      rooms.playTournament(SOCKETS.p1, seatRequest('p1'));
+      expect(() => rooms.playTournament('socket-3', seatRequest('p1'))).toThrow('ROOM_FULL');
+    });
+
+    it('reports the winner and allows no rematch after a decided match', () => {
+      startTournamentRoom();
+      playUntilGameOver();
+      expect(lastGameOf('p1').state.result).toBe('p2');
+      expect(reporter.reportResult).toHaveBeenCalledWith(TOURNAMENT_MATCH_ID, OTHER_PROFILE_ID);
+      rooms.rematch(SOCKETS.p1);
+      rooms.rematch(SOCKETS.p2);
+      expect(notifier.lastRoom(SOCKETS.p1)?.status).toBe('finished');
+    });
+
+    it('opens a new room for the match after the old one closed', () => {
+      const first = rooms.playTournament(SOCKETS.p1, seatRequest('p1'));
+      rooms.leave(SOCKETS.p1);
+      const again = rooms.playTournament('socket-3', seatRequest('p1'));
+      expect(again.room.code).not.toBe(first.room.code);
     });
   });
 

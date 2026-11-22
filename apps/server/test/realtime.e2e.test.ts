@@ -8,7 +8,7 @@ import type {
   ServerToClientEvents,
 } from '@gwent/shared';
 import { io, type Socket } from 'socket.io-client';
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { AuthModule } from '../src/modules/auth/auth.module';
 import { AuthService } from '../src/modules/auth/auth.service';
 import { SESSION_COOKIE } from '../src/modules/auth/constants/auth.constants';
@@ -19,7 +19,10 @@ import { RATE_LIMIT_BURST } from '../src/modules/realtime/constants/realtime.con
 import { MatchesModule } from '../src/modules/matches/matches.module';
 import { MatchesService } from '../src/modules/matches/matches.service';
 import { RealtimeModule } from '../src/modules/realtime/realtime.module';
-import { PROFILE_ID, TEST_DECKS } from './constants/test.constants';
+import { TournamentMatchError } from '../src/modules/tournaments/errors/tournament-match.error';
+import { TournamentsModule } from '../src/modules/tournaments/tournaments.module';
+import { TournamentsService } from '../src/modules/tournaments/tournaments.service';
+import { OTHER_PROFILE_ID, PROFILE_ID, TEST_DECKS } from './constants/test.constants';
 
 const WAIT_TIMEOUT_MS = 5000;
 const POLL_INTERVAL_MS = 10;
@@ -35,12 +38,27 @@ class NoDatabaseMatchesModule {}
 /** Session token of the signed-in player in these tests. */
 const SIGNED_IN_TOKEN = 'signed-in-token';
 
+/** Session token of a second account (the tournament opponent). */
+const OTHER_TOKEN = 'other-token';
+
 const ACCOUNT = {
   id: PROFILE_ID,
   name: 'Vesemir',
   username: 'vesemir',
   createdAt: '2026-11-20T12:00:00.000Z',
 };
+
+const OTHER_ACCOUNT = {
+  id: OTHER_PROFILE_ID,
+  name: 'Lambert',
+  username: 'lambert',
+  createdAt: '2026-11-20T12:00:00.000Z',
+};
+
+const ACCOUNTS_BY_TOKEN = new Map([
+  [SIGNED_IN_TOKEN, ACCOUNT],
+  [OTHER_TOKEN, OTHER_ACCOUNT],
+]);
 
 /** Listeners the gateway registered for sign-outs. */
 const logoutListeners: ((tokenHash: string) => void)[] = [];
@@ -52,7 +70,7 @@ const logoutListeners: ((tokenHash: string) => void)[] = [];
       provide: AuthService,
       useValue: {
         profileForToken: (token?: string) =>
-          Promise.resolve(token === SIGNED_IN_TOKEN ? ACCOUNT : null),
+          Promise.resolve((token && ACCOUNTS_BY_TOKEN.get(token)) ?? null),
         onLogout: (listener: (tokenHash: string) => void) => logoutListeners.push(listener),
       },
     },
@@ -75,6 +93,32 @@ const missingCards: { cardId: number; count: number; owned: number }[] = [];
   exports: [CollectionService],
 })
 class NoDatabaseCollectionModule {}
+
+/** The one tournament match of these tests: Vesemir plays p1 and Lambert p2. */
+const TOURNAMENT_MATCH_ID = '44444444-4444-4444-8444-444444444444';
+
+const enterMatch = (matchId: string, profileId: string) => {
+  if (matchId !== TOURNAMENT_MATCH_ID) throw new TournamentMatchError('TOURNAMENT_MATCH_NOT_FOUND');
+  if (profileId !== PROFILE_ID && profileId !== OTHER_PROFILE_ID) {
+    throw new TournamentMatchError('NOT_YOUR_MATCH');
+  }
+  return Promise.resolve({
+    tournamentCode: 'CUP23',
+    seat: profileId === PROFILE_ID ? ('p1' as const) : ('p2' as const),
+    mutators: [],
+    cardMode: 'free' as const,
+  });
+};
+
+/** Results the rooms reported to the fake tournament. */
+const reportResult = vi.fn<TournamentsService['reportResult']>(() => Promise.resolve());
+
+/** No database here: one known tournament match, and the results it receives. */
+@Module({
+  providers: [{ provide: TournamentsService, useValue: { enterMatch, reportResult } }],
+  exports: [TournamentsService],
+})
+class NoDatabaseTournamentsModule {}
 
 type Client = Socket<ServerToClientEvents, ClientToServerEvents>;
 
@@ -118,6 +162,42 @@ describe('multiplayer over Socket.IO (e2e, no database)', () => {
     return { socket, seen };
   };
 
+  /**
+   * Plays random legal moves for both players until the match ends.
+   *
+   * @param host - Player in p1.
+   * @param guest - Player in p2.
+   */
+  const playToTheEnd = async (
+    host: ReturnType<typeof connectPlayer>,
+    guest: ReturnType<typeof connectPlayer>,
+  ) => {
+    const random = randomFrom({ state: 3 });
+    const players = [
+      { id: 'p1' as const, ...host },
+      { id: 'p2' as const, ...guest },
+    ];
+    await waitUntil(() => !!host.seen.update && !!guest.seen.update);
+    for (let step = 0; step < MAX_STEPS; step++) {
+      if (host.seen.update?.state.phase === 'gameOver') break;
+      const mover = players.find(
+        (player) =>
+          player.seen.update && getLegalActions(player.seen.update.state, player.id).length > 0,
+      );
+      const before = mover?.seen.update;
+      if (!mover || !before) {
+        await sleep(POLL_INTERVAL_MS);
+        continue;
+      }
+      const legal = getLegalActions(before.state, mover.id);
+      const action = legal[random.int(legal.length)];
+      if (!action) continue;
+      const ack = await mover.socket.emitWithAck('game:action', { action });
+      expect(ack).toEqual({ ok: true, data: null });
+      await waitUntil(() => mover.seen.update !== before);
+    }
+  };
+
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({ imports: [RealtimeModule] })
       .overrideModule(MatchesModule)
@@ -126,6 +206,8 @@ describe('multiplayer over Socket.IO (e2e, no database)', () => {
       .useModule(NoDatabaseAuthModule)
       .overrideModule(CollectionModule)
       .useModule(NoDatabaseCollectionModule)
+      .overrideModule(TournamentsModule)
+      .useModule(NoDatabaseTournamentsModule)
       .compile();
     app = moduleRef.createNestApplication({ logger: false });
     await app.listen(0);
@@ -156,30 +238,7 @@ describe('multiplayer over Socket.IO (e2e, no database)', () => {
     });
     expect(joined.ok).toBe(true);
 
-    const random = randomFrom({ state: 3 });
-    const players = [
-      { id: 'p1' as const, ...host },
-      { id: 'p2' as const, ...guest },
-    ];
-    await waitUntil(() => !!host.seen.update && !!guest.seen.update);
-    for (let step = 0; step < MAX_STEPS; step++) {
-      if (host.seen.update?.state.phase === 'gameOver') break;
-      const mover = players.find(
-        (player) =>
-          player.seen.update && getLegalActions(player.seen.update.state, player.id).length > 0,
-      );
-      const before = mover?.seen.update;
-      if (!mover || !before) {
-        await sleep(POLL_INTERVAL_MS);
-        continue;
-      }
-      const legal = getLegalActions(before.state, mover.id);
-      const action = legal[random.int(legal.length)];
-      if (!action) continue;
-      const ack = await mover.socket.emitWithAck('game:action', { action });
-      expect(ack).toEqual({ ok: true, data: null });
-      await waitUntil(() => mover.seen.update !== before);
-    }
+    await playToTheEnd(host, guest);
 
     await waitUntil(() => guest.seen.update?.state.phase === 'gameOver');
     expect(host.seen.update?.state.phase).toBe('gameOver');
@@ -206,6 +265,53 @@ describe('multiplayer over Socket.IO (e2e, no database)', () => {
     });
     if (!created.ok) throw new Error(created.error);
     expect(created.data.room.seats.p1?.name).toBe('Geralt');
+  });
+
+  describe('tournament matches', () => {
+    afterEach(() => reportResult.mockClear());
+
+    it('seats both players of a tournament match and reports the winner', async () => {
+      const host = connectPlayer(SIGNED_IN_TOKEN);
+      const guest = connectPlayer(OTHER_TOKEN);
+      const first = await guest.socket.emitWithAck('tournament:play', {
+        matchId: TOURNAMENT_MATCH_ID,
+        name: 'Lambert',
+        deck: TEST_DECKS.p2,
+      });
+      if (!first.ok) throw new Error(first.error);
+      expect(first.data.room).toMatchObject({ you: 'p2', status: 'waiting', tournament: 'CUP23' });
+      const second = await host.socket.emitWithAck('tournament:play', {
+        matchId: TOURNAMENT_MATCH_ID,
+        name: 'Vesemir',
+        deck: TEST_DECKS.p1,
+      });
+      if (!second.ok) throw new Error(second.error);
+      expect(second.data.room).toMatchObject({ you: 'p1', status: 'playing' });
+
+      await playToTheEnd(host, guest);
+      await waitUntil(() => reportResult.mock.calls.length > 0);
+      const result = host.seen.update?.state.result;
+      const winners = { p1: PROFILE_ID, p2: OTHER_PROFILE_ID, draw: null };
+      expect(reportResult).toHaveBeenCalledWith(TOURNAMENT_MATCH_ID, winners[result ?? 'draw']);
+    });
+
+    it('needs an account and a match of that account', async () => {
+      const anonymous = connectPlayer();
+      const refused = await anonymous.socket.emitWithAck('tournament:play', {
+        matchId: TOURNAMENT_MATCH_ID,
+        name: 'Geralt',
+        deck: TEST_DECKS.p1,
+      });
+      expect(refused).toEqual({ ok: false, error: 'ACCOUNT_REQUIRED' });
+
+      const host = connectPlayer(SIGNED_IN_TOKEN);
+      const unknown = await host.socket.emitWithAck('tournament:play', {
+        matchId: '55555555-5555-4555-8555-555555555555',
+        name: 'Vesemir',
+        deck: TEST_DECKS.p1,
+      });
+      expect(unknown).toEqual({ ok: false, error: 'TOURNAMENT_MATCH_NOT_FOUND' });
+    });
   });
 
   describe('collection rooms', () => {

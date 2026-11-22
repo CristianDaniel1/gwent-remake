@@ -32,7 +32,7 @@ interface DailyResultInput {
  *
  * @param input - Challenge day and the attempt on the board.
  * @returns The margin of the attempt (null until it ends), the ranking status and the card the
- * first win of the day gave.
+ * first win of the day gave and the achievements unlocked.
  */
 export const useDailyResult = ({ date, attempt }: DailyResultInput) => {
   const { online } = useServerStatus();
@@ -60,5 +60,6 @@ export const useDailyResult = ({ date, attempt }: DailyResultInput) => {
     score,
     status: submissionStatus(finished, won, online, !!profile, submit),
     reward: submit.data?.reward,
+    achievements: submit.data?.achievements ?? [],
   };
 };

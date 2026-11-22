@@ -1,8 +1,10 @@
 import { ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
-import { PLAYER_IDS, opponentOf } from '@gwent/engine';
+import { matchFacts, PLAYER_IDS, opponentOf } from '@gwent/engine';
 import type { CreateMatch, MatchDetail, MatchSummary } from '@gwent/shared';
 import { describeError } from '../../common/helpers/describe-error';
 import { Prisma } from '../../generated/prisma/client';
+import { AchievementsService } from '../achievements/achievements.service';
+import { CampaignService } from '../campaign/campaign.service';
 import { CollectionService } from '../collection/collection.service';
 import { ProfilesService } from '../profiles/profiles.service';
 import { MATCH_HISTORY_LIMIT } from './constants/matches.constants';
@@ -10,7 +12,7 @@ import { toMatchDetail, toMatchSummary } from './helpers/match.mappers';
 import { matchFingerprint } from './helpers/match-fingerprint';
 import { resultFor } from './helpers/match-result';
 import type { MatchRecorder, OnlineMatchRecord } from './interfaces/match-recorder.interface';
-import type { MatchHistoryEntry } from './interfaces/match.interfaces';
+import type { MatchHistoryEntry, MatchSummaryRow } from './interfaces/match.interfaces';
 import { MatchReplayer } from './match-replayer';
 import { MatchesRepository } from './matches.repository';
 
@@ -24,32 +26,53 @@ export class MatchesService implements MatchRecorder {
     private readonly profiles: ProfilesService,
     private readonly replayer: MatchReplayer,
     private readonly collection: CollectionService,
+    private readonly achievements: AchievementsService,
+    private readonly campaign: CampaignService,
   ) {}
 
   /**
    * Saves a finished match against the bot after replaying it and checking the result. A win gives
-   * the next card of the reward track of the deck's faction.
+   * the next card of the reward track of the deck's faction; the first win against a campaign
+   * opponent also gives its hero, and the match may unlock achievements.
    *
    * @param profileId - Profile that played (always p1).
    * @param input - Seed, decks, mutators and actions of the match.
-   * @returns The saved match summary, with the card won.
+   * @returns The saved match summary, with the cards won and the achievements unlocked.
    * @throws NotFoundException - When the profile does not exist.
    * @throws ConflictException - When this match was already recorded.
-   * @throws UnprocessableEntityException - When the match cannot be replayed or did not finish.
+   * @throws UnprocessableEntityException - When the match cannot be replayed or did not finish, or
+   * a campaign match does not use the opponent's deck and rules.
    */
   async record(profileId: string, input: CreateMatch): Promise<MatchSummary> {
     await this.profiles.ensureExists(profileId);
-    const { result, rounds } = this.replayer.replay(input);
-    const row = await this.saveOnce({
+    const { campaignOpponent } = input;
+    if (campaignOpponent) this.campaign.ensureCampaignMatch({ ...input, campaignOpponent });
+    const outcome = this.replayer.replay(input);
+    const { result, rounds } = outcome;
+    const facts = matchFacts(outcome, 'p1', 'bot');
+    const saved = await this.saveOnce({
       profileId,
       fingerprint: matchFingerprint(input),
-      match: { ...input, mode: 'bot', side: 'p1', opponentName: null, result, rounds },
+      match: { ...input, mode: 'bot', side: 'p1', opponentName: null, result, rounds, facts },
     });
-    if (result !== 'win') return toMatchSummary(row);
+    const row = result === 'win' ? await this.rewardWin(saved, profileId, input) : saved;
+    const campaignReward =
+      result === 'win' && campaignOpponent
+        ? await this.campaign.recordWin(profileId, campaignOpponent)
+        : undefined;
+    const achievements = await this.achievements.unlockNew(profileId);
+    return {
+      ...toMatchSummary(row),
+      ...(!!achievements.length && { achievements }),
+      ...(campaignReward !== undefined && { campaignReward }),
+    };
+  }
+
+  /** Gives the next card of the deck faction's track for a win and records it on the match. */
+  private async rewardWin(row: MatchSummaryRow, profileId: string, input: CreateMatch) {
     const reward = await this.collection.grantNext(profileId, input.decks.p1.faction);
-    if (reward === undefined) return toMatchSummary(row);
-    const rewarded = await this.matches.setReward(row.id, reward);
-    return toMatchSummary(rewarded);
+    if (reward === undefined) return row;
+    return this.matches.setReward(row.id, reward);
   }
 
   private async saveOnce(entry: MatchHistoryEntry) {
@@ -65,13 +88,14 @@ export class MatchesService implements MatchRecorder {
 
   /**
    * Saves a finished online match to the history of each player who has a profile, in one
-   * transaction. Never throws: a failure here must not affect the room.
+   * transaction, then unlocks the achievements the players reached. Never throws: a failure here must not affect the room.
    *
    * @param record - Seed, decks, actions and players of the match.
    */
   async recordOnline({ players, ...input }: OnlineMatchRecord): Promise<void> {
     try {
-      const { state, rounds } = this.replayer.replay(input);
+      const outcome = this.replayer.replay(input);
+      const { state, rounds } = outcome;
       const fingerprint = matchFingerprint(input);
       const entries: MatchHistoryEntry[] = [];
       for (const side of PLAYER_IDS) {
@@ -89,10 +113,13 @@ export class MatchesService implements MatchRecorder {
             opponentName: players[opponentOf(side)].name,
             result: resultFor(state, side),
             rounds,
+            facts: matchFacts(outcome, side, 'online'),
           },
         });
       }
-      if (entries.length) await this.matches.createMany(entries);
+      if (!entries.length) return;
+      await this.matches.createMany(entries);
+      for (const entry of entries) await this.achievements.unlockNew(entry.profileId);
     } catch (error) {
       const names = `${players.p1.name} vs ${players.p2.name}`;
       this.logger.error(`Could not record the online match ${names}`, describeError(error));

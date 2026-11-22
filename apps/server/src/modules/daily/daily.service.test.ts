@@ -5,6 +5,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PROFILE_ID } from '../../../test/constants/test.constants';
 import { findDailyMatch, type DailyMatch } from '../../../test/helpers/daily-match';
 import { MatchReplayer } from '../matches/match-replayer';
+import { AchievementsService } from '../achievements/achievements.service';
 import { CollectionService } from '../collection/collection.service';
 import { ProfilesService } from '../profiles/profiles.service';
 import { DAILY_CLOCK } from './constants/daily.constants';
@@ -60,6 +61,7 @@ describe('DailyService', () => {
   };
   const collection = { grantNext: vi.fn<CollectionService['grantNext']>() };
   const profiles = { ensureExists: vi.fn<ProfilesService['ensureExists']>() };
+  const achievements = { unlockNew: vi.fn<AchievementsService['unlockNew']>() };
   let service: DailyService;
 
   beforeEach(async () => {
@@ -69,6 +71,7 @@ describe('DailyService', () => {
     repository.listTop.mockResolvedValue([]);
     repository.findEntry.mockResolvedValue(null);
     profiles.ensureExists.mockResolvedValue();
+    achievements.unlockNew.mockResolvedValue([]);
     const moduleRef = await Test.createTestingModule({
       providers: [
         DailyService,
@@ -77,6 +80,7 @@ describe('DailyService', () => {
         { provide: ProfilesService, useValue: profiles },
         { provide: DAILY_CLOCK, useValue: clock },
         { provide: CollectionService, useValue: collection },
+        { provide: AchievementsService, useValue: achievements },
       ],
     }).compile();
     service = moduleRef.get(DailyService);
@@ -99,6 +103,15 @@ describe('DailyService', () => {
       );
       expect(repository.setReward).toHaveBeenCalledWith(PROFILE_ID, TODAY, REWARD_CARD);
       expect(board.reward).toBe(REWARD_CARD);
+    });
+
+    it('saves the facts of the match and returns the achievements it unlocked', async () => {
+      achievements.unlockNew.mockResolvedValue(['daily-win']);
+      const board = await service.submit(TODAY, PROFILE_ID, { actions: winOf(TODAY).actions });
+      expect(repository.saveBest).toHaveBeenCalledWith(
+        expect.objectContaining({ facts: expect.objectContaining({ origin: 'daily' }) }),
+      );
+      expect(board.achievements).toEqual(['daily-win']);
     });
 
     it('gives no card for a later win of the same day', async () => {

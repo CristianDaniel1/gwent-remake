@@ -37,7 +37,26 @@ export interface Room {
   mutators: string[];
   /** Cards the decks may use, chosen by the host. */
   cardMode: CardMode;
+  /** Tournament match this room plays, when it is one. */
+  tournament?: TournamentRoom;
   turnTimer?: NodeJS.Timeout;
+}
+
+/** Tournament match played in a room. */
+export interface TournamentRoom {
+  code: string;
+  matchId: string;
+  /** The last match of the room had a winner: the tournament moved on, no rematch. */
+  decided: boolean;
+}
+
+/** A player entering the room of a tournament match, as checked by the tournament. */
+export interface TournamentSeatRequest extends PlayerEntry {
+  matchId: string;
+  tournamentCode: string;
+  seat: PlayerId;
+  mutators: string[];
+  cardMode: CardMode;
 }
 
 /** A player entering a room: the message plus the signed-in account, read from the session. */

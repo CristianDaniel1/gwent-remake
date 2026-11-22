@@ -1,5 +1,7 @@
 import { Inject, Injectable, UnprocessableEntityException } from '@nestjs/common';
+import { matchFacts, type Faction } from '@gwent/engine';
 import { dailyChallenge, dailyScore, type DailyLeaderboard, type SubmitDaily } from '@gwent/shared';
+import { AchievementsService } from '../achievements/achievements.service';
 import { MatchReplayer } from '../matches/match-replayer';
 import { CollectionService } from '../collection/collection.service';
 import { ProfilesService } from '../profiles/profiles.service';
@@ -18,6 +20,7 @@ export class DailyService {
     private readonly replayer: MatchReplayer,
     @Inject(DAILY_CLOCK) private readonly clock: DailyClock,
     private readonly collection: CollectionService,
+    private readonly achievements: AchievementsService,
   ) {}
 
   /**
@@ -27,7 +30,8 @@ export class DailyService {
    * @param date - Challenge day (YYYY-MM-DD).
    * @param profileId - Profile that played.
    * @param input - Every action of the match.
-   * @returns The ranking of the day, with the profile's entry and the card won, if any.
+   * @returns The ranking of the day, with the profile's entry, the card won and the achievements
+   * unlocked, if any.
    * @throws NotFoundException - When the profile does not exist.
    * @throws UnprocessableEntityException - When the day is closed, the match cannot be replayed or
    * the player did not win.
@@ -42,18 +46,37 @@ export class DailyService {
     }
     await this.profiles.ensureExists(profileId);
     const { seed, decks, mutators } = dailyChallenge(date);
-    const { state, result, rounds } = this.replayer.replay({ seed, decks, mutators, actions });
+    const outcome = this.replayer.replay({ seed, decks, mutators, actions });
+    const { state, result, rounds } = outcome;
     if (result !== 'win') {
       throw new UnprocessableEntityException('Only won challenges enter the ranking');
     }
     const score = dailyScore(state);
-    const firstWin = await this.entries.saveBest({ profileId, date, score, rounds, actions });
+    const facts = matchFacts(outcome, 'p1', 'daily');
+    const firstWin = await this.entries.saveBest({
+      profileId,
+      date,
+      score,
+      rounds,
+      actions,
+      facts,
+    });
+    const reward = firstWin
+      ? await this.rewardFirstWin(profileId, date, decks.p1.faction)
+      : undefined;
+    const achievements = await this.achievements.unlockNew(profileId);
     const board = await this.leaderboard(date, profileId);
-    if (!firstWin) return board;
-    const reward = await this.collection.grantNext(profileId, decks.p1.faction);
-    if (reward === undefined) return board;
-    await this.entries.setReward(profileId, date, reward);
-    return { ...board, reward };
+    return {
+      ...board,
+      ...(reward !== undefined && { reward }),
+      ...(!!achievements.length && { achievements }),
+    };
+  }
+
+  private async rewardFirstWin(profileId: string, date: string, faction: Faction) {
+    const reward = await this.collection.grantNext(profileId, faction);
+    if (reward !== undefined) await this.entries.setReward(profileId, date, reward);
+    return reward;
   }
 
   /**

@@ -12,3 +12,4 @@ export {
 } from './daily/daily-challenge';
 export * from './api/schemas';
 export * from './socket/events';
+export * from './tournament/tournament';

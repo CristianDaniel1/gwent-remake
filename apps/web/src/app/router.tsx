@@ -21,6 +21,12 @@ export const router = createBrowserRouter([
         lazy: async () => ({ Component: (await import('@/features/collection')).CollectionPage }),
       },
       {
+        path: 'achievements',
+        lazy: async () => ({
+          Component: (await import('@/features/achievements')).AchievementsPage,
+        }),
+      },
+      {
         path: 'account',
         lazy: async () => ({ Component: (await import('@/features/server')).AccountPage }),
       },
@@ -43,6 +49,28 @@ export const router = createBrowserRouter([
       {
         path: 'replay/:id',
         lazy: async () => ({ Component: (await import('@/features/replay')).ReplayPage }),
+      },
+      {
+        path: 'campaign',
+        lazy: async () => ({ Component: (await import('@/features/campaign')).CampaignPage }),
+      },
+      {
+        path: 'campaign/:id',
+        lazy: async () => ({
+          Component: (await import('@/features/campaign')).CampaignGamePage,
+        }),
+      },
+      {
+        path: 'tournaments',
+        lazy: async () => ({
+          Component: (await import('@/features/tournaments')).TournamentsPage,
+        }),
+      },
+      {
+        path: 'tournaments/:code',
+        lazy: async () => ({
+          Component: (await import('@/features/tournaments')).TournamentPage,
+        }),
       },
       {
         path: 'daily',

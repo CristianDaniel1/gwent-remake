@@ -226,7 +226,10 @@
       "INVALID_MUTATORS": "Unknown mutator.",
       "SAME_ACCOUNT": "This account is already on the other side of the table.",
       "ACCOUNT_REQUIRED": "Collection rooms need an account.",
-      "CARDS_NOT_OWNED": "Your deck has cards your collection does not have yet."
+      "CARDS_NOT_OWNED": "Your deck has cards your collection does not have yet.",
+      "TOURNAMENT_MATCH_NOT_FOUND": "This tournament match does not exist.",
+      "NOT_YOUR_MATCH": "This tournament match belongs to other players.",
+      "MATCH_NOT_READY": "This tournament match cannot be played yet."
     },
     "watch": "Watch",
     "watchByCode": "Watch by code",
@@ -254,7 +257,9 @@
       "hmm": "Hmm…",
       "oops": "Oops!",
       "muteOpponent": "Mute opponent"
-    }
+    },
+    "backToTournament": "Back to the tournament",
+    "tournamentDraw": "Draw: play again to decide the match."
   },
   "replay": {
     "watch": "Watch replay",
@@ -480,8 +485,224 @@
     "remaining_other": "{{count}} wins left to complete the track",
     "complete": "Track complete",
     "locked": "Special heroes and leaders",
-    "lockedHint": "They will come from achievements and the campaign.",
+    "lockedHint": "They come from achievements (leaders) and the campaign (heroes).",
     "needAccount": "Create an account or sign in to have a collection."
   },
-  "rewardCard": "New card for the collection: {{card}}"
+  "rewardCard": "New card for the collection: {{card}}",
+  "achievements": {
+    "menu": "Achievements",
+    "title": "Achievements and statistics",
+    "intro": "Achievements count the matches recorded on your account. Many of them give a leader that no premade deck has.",
+    "needAccount": "Create an account or sign in to have achievements and statistics.",
+    "tabs": {
+      "achievements": "Achievements",
+      "stats": "Statistics"
+    },
+    "count": "{{unlocked}} of {{total}} achievements",
+    "progress": "{{progress}}/{{goal}}",
+    "progressLabel": "Progress of {{name}}",
+    "done": "Unlocked",
+    "reward": "Reward: {{card}}",
+    "unlocked": "Achievement unlocked: {{name}}",
+    "unlockedLeader": "Achievement unlocked: {{name}}. New leader: {{card}}",
+    "items": {
+      "first-win": {
+        "name": "First win",
+        "description": "Win a match."
+      },
+      "every-faction": {
+        "name": "Master of the five factions",
+        "description": "Win at least one match with each faction."
+      },
+      "online-win": {
+        "name": "Duel between friends",
+        "description": "Win an online match."
+      },
+      "daily-win": {
+        "name": "Challenge met",
+        "description": "Win a daily challenge."
+      },
+      "realms-veteran": {
+        "name": "Veteran of the North",
+        "description": "Win 5 matches with the Northern Realms."
+      },
+      "realms-flawless": {
+        "name": "Flawless victory",
+        "description": "Win with the Northern Realms without losing a round."
+      },
+      "realms-big-round": {
+        "name": "Siege strength",
+        "description": "Win a round with 80 points or more using the Northern Realms."
+      },
+      "realms-no-leader": {
+        "name": "Without the king's orders",
+        "description": "Win with the Northern Realms without using the leader."
+      },
+      "nilfgaard-veteran": {
+        "name": "Veteran of the Empire",
+        "description": "Win 5 matches with Nilfgaard."
+      },
+      "nilfgaard-spies": {
+        "name": "Spy network",
+        "description": "Play 3 spies in a match you win with Nilfgaard."
+      },
+      "nilfgaard-comeback": {
+        "name": "The Empire does not retreat",
+        "description": "Win with Nilfgaard after losing the first round."
+      },
+      "monsters-veteran": {
+        "name": "Veteran of the Hunt",
+        "description": "Win 5 matches with Monsters."
+      },
+      "monsters-flawless": {
+        "name": "Perfect hunt",
+        "description": "Win with Monsters without losing a round."
+      },
+      "monsters-crushing": {
+        "name": "Crushing blow",
+        "description": "Win a round by 50 points or more using Monsters."
+      },
+      "scoiatael-veteran": {
+        "name": "Veteran of the forest",
+        "description": "Win 5 matches with Scoia'tael."
+      },
+      "scoiatael-comeback": {
+        "name": "Ambush",
+        "description": "Win with Scoia'tael after losing the first round."
+      },
+      "scoiatael-no-leader": {
+        "name": "Guerrilla",
+        "description": "Win with Scoia'tael without using the leader."
+      }
+    }
+  },
+  "stats": {
+    "empty": "No matches recorded yet.",
+    "summary": "{{matches}} matches: {{wins}} wins, {{losses}} losses and {{draws}} draws ({{rate}}% won)",
+    "averages": "On average, {{rounds}} rounds and {{cards}} cards played per match",
+    "factions": "By faction",
+    "faction": "Faction",
+    "played": "Matches",
+    "wins": "Wins",
+    "rate": "Win rate",
+    "topCards": "Most played cards",
+    "cardTimes_one": "{{card}}: {{count}} time",
+    "cardTimes_other": "{{card}}: {{count}} times"
+  },
+  "tournaments": {
+    "menu": "Tournaments",
+    "title": "Tournaments between friends",
+    "intro": "Create a tournament, share the code with your friends and start it once everyone is in. Each match is an online match; the winner moves on in the bracket.",
+    "needAccount": "Create an account or sign in to take part in tournaments.",
+    "create": "New tournament",
+    "createButton": "Create tournament",
+    "name": "Name",
+    "slots": "Places",
+    "rulesHint": "They apply to every match of the tournament.",
+    "join": "Join a tournament",
+    "code": "Code",
+    "open": "Open",
+    "mine": "My tournaments",
+    "none": "You are not in any tournament yet.",
+    "summary": "{{name}} ({{code}}) · {{players}}/{{slots}} · {{status}}",
+    "status": {
+      "open": "Open for players",
+      "running": "In progress",
+      "finished": "Finished"
+    },
+    "codeIs": "Code {{code}}",
+    "players": "{{count}} of {{slots}} players",
+    "playerList": "Players",
+    "host": "{{name}} (host)",
+    "champion": "Champion: {{name}}",
+    "enter": "Take part",
+    "leave": "Leave the tournament",
+    "start": "Start the tournament",
+    "startHint": "The bracket is drawn when it starts; whoever has no opponent in the first round moves on.",
+    "full": "The tournament is full.",
+    "notFound": "Tournament not found.",
+    "final": "Final",
+    "semifinal": "Semifinal",
+    "round": "Round {{round}}",
+    "matchLabel": "{{a}} against {{b}}",
+    "bye": "Bye",
+    "tbd": "To be decided",
+    "matchStatus": {
+      "pending": "Waiting",
+      "ready": "To play",
+      "finished": "Finished",
+      "bye": "Bye",
+      "walkover": "Walkover"
+    },
+    "walkoverTo": "Walkover for {{name}}",
+    "yourMatch": "Your match: against {{name}}",
+    "play": "Play the match",
+    "waitingOpponent": "Waiting for {{name}} in the room…",
+    "leaveRoom": "Leave the room",
+    "claim": "The opponent did not come: win by walkover"
+  },
+  "campaign": {
+    "menu": "Campaign",
+    "title": "Tavern campaign",
+    "intro": "Face the tavern players one at a time with your deck from the deck builder. Each one you beat for the first time gives the hero they play with.",
+    "noAccount": "Without an account, the campaign is kept in this browser and gives no cards. Sign in to win the heroes.",
+    "progress": "{{beaten}} of {{total}} opponents beaten",
+    "reward": "Reward: {{card}}",
+    "beaten": "Beaten",
+    "locked": "Beat the previous opponent to challenge",
+    "challenge": "Challenge",
+    "rematch": "Play again",
+    "back": "Back to the campaign",
+    "heroReward": "New hero for the collection: {{card}}",
+    "opponents": {
+      "tavern-keeper": {
+        "name": "Bram the tavern keeper",
+        "intro": "Plays between one tankard and the next, and passes the round too early.",
+        "playerWins": "“Well played! Take Tibor, he has had enough to drink here.”",
+        "playerLoses": "“The house always wins, stranger.”"
+      },
+      "spymaster": {
+        "name": "Vattier the spymaster",
+        "intro": "Never plays a soldier when he can play a spy.",
+        "playerWins": "“You saw through my spies. Letho works for you now.”",
+        "playerLoses": "“I knew every card in your hand before you did.”"
+      },
+      "wild-hunter": {
+        "name": "The Red Rider",
+        "intro": "Attacks without pause and hardly ever passes.",
+        "playerWins": "“The Hunt falls back… this time. The Draug is yours.”",
+        "playerLoses": "“One more for the Wild Hunt.”"
+      },
+      "forest-witch": {
+        "name": "The Swamp Witch",
+        "intro": "Covers the table in fog and frost, and the bad weather is slow to clear.",
+        "playerWins": "“The forest falls silent. Take the Leshen, it chose you.”",
+        "playerLoses": "“Lost in the fog, like all the others.”"
+      },
+      "elf-scout": {
+        "name": "Yaevinn the scout",
+        "intro": "Loves a special card and does not keep the leader for long.",
+        "playerWins": "“Even scouts lose their way. Eithné will fight at your side.”",
+        "playerLoses": "“You did not even see me coming.”"
+      },
+      "squirrel-captain": {
+        "name": "Captain of the Squirrels",
+        "intro": "Patient and calculating: thinks through every move before acting.",
+        "playerWins": "“Few beat the Scoia’tael in their own forest. Iorveth follows you.”",
+        "playerLoses": "“Come back when you know how to wait.”"
+      },
+      "dragon-envoy": {
+        "name": "The Dragon’s Envoy",
+        "intro": "Plays at an Inspiration table, where every unit grows stronger.",
+        "playerWins": "“Saesenthessis recognizes a master. She is yours.”",
+        "playerLoses": "“Not even a dragon loses to so little.”"
+      },
+      "jarl": {
+        "name": "The Jarl of Skellige",
+        "intro": "The last challenge: full hands, an eager leader and a bot that simulates every move.",
+        "playerWins": "“Skellige hails the new champion of the tavern! Hjalmar sails with you.”",
+        "playerLoses": "“Come back when the sea is calm.”"
+      }
+    }
+  }
 }

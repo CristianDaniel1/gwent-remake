@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
+import { AchievementsModule } from '../achievements/achievements.module';
 import { AuthModule } from '../auth/auth.module';
+import { CampaignModule } from '../campaign/campaign.module';
 import { CollectionModule } from '../collection/collection.module';
 import { ProfilesModule } from '../profiles/profiles.module';
 import { MatchReplayer } from './match-replayer';
@@ -12,7 +14,7 @@ import { MatchesService } from './matches.service';
  * (the daily challenge checks matches).
  */
 @Module({
-  imports: [ProfilesModule, AuthModule, CollectionModule],
+  imports: [AchievementsModule, CampaignModule, ProfilesModule, AuthModule, CollectionModule],
   controllers: [MatchesController],
   providers: [MatchesService, MatchesRepository, MatchReplayer],
   exports: [MatchesService, MatchReplayer],

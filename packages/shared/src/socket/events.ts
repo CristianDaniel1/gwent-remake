@@ -2,6 +2,7 @@ import type { GameEvent, GameState, PlayerId } from '@gwent/engine';
 import { z } from 'zod';
 import { CardModeSchema, GameActionSchema, MutatorsSchema, type CardMode } from '../api/schemas';
 import { DeckSchema } from '../schemas/deck';
+import type { PlayTournamentMatch } from '../tournament/tournament';
 
 // Multiplayer contracts (Socket.IO). The server validates messages with these schemas;
 // the event interfaces type both sides (socket.io and socket.io-client).
@@ -77,6 +78,8 @@ export interface RoomView {
   mutators: string[];
   /** Cards the decks may use, chosen by the host. */
   cardMode: CardMode;
+  /** Code of the tournament this room plays a match of. */
+  tournament?: string;
 }
 
 /** What a spectator receives: the match without any hand (projectFor with no viewer). */
@@ -129,7 +132,10 @@ export type RealtimeErrorCode =
   | 'ALREADY_IN_ROOM'
   | 'SAME_ACCOUNT'
   | 'ACCOUNT_REQUIRED'
-  | 'CARDS_NOT_OWNED';
+  | 'CARDS_NOT_OWNED'
+  | 'TOURNAMENT_MATCH_NOT_FOUND'
+  | 'NOT_YOUR_MATCH'
+  | 'MATCH_NOT_READY';
 
 export type Ack<T> = { ok: true; data: T } | { ok: false; error: RealtimeErrorCode };
 
@@ -152,6 +158,8 @@ export interface ClientToServerEvents {
   'room:watch': (request: WatchRoom, ack: (res: Ack<{ room: RoomView }>) => void) => void;
   /** Matches being played now. */
   'rooms:live': (ack: (res: Ack<LiveRoom[]>) => void) => void;
+  /** Enters the room of a tournament match; it starts when both players are in. */
+  'tournament:play': (request: PlayTournamentMatch, ack: (res: Ack<JoinedRoom>) => void) => void;
 }
 
 export interface ServerToClientEvents {

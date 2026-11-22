@@ -46,13 +46,22 @@ export const MenuPage = () => {
             label={translate('menu.playVsBot')}
             onClick={() => void navigate('/deck-builder')}
           />
+          <MenuItem label={translate('campaign.menu')} onClick={() => void navigate('/campaign')} />
           <MenuItem label={translate('daily.menu')} onClick={() => void navigate('/daily')} />
           <MenuItem label={translate('puzzles.menu')} onClick={() => void navigate('/puzzles')} />
           <MenuItem label={translate('tutorial.menu')} onClick={() => void navigate('/tutorial')} />
           <MenuItem label={translate('online.menu')} onClick={() => void navigate('/online')} />
           <MenuItem
+            label={translate('tournaments.menu')}
+            onClick={() => void navigate('/tournaments')}
+          />
+          <MenuItem
             label={translate('collection.menu')}
             onClick={() => void navigate('/collection')}
+          />
+          <MenuItem
+            label={translate('achievements.menu')}
+            onClick={() => void navigate('/achievements')}
           />
           <MenuItem label={translate('history.menu')} onClick={() => void navigate('/history')} />
           <MenuItem label={translate('account.menu')} onClick={() => void navigate('/account')} />

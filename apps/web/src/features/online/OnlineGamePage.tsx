@@ -47,10 +47,17 @@ export const OnlineGamePage = () => {
   const me = room?.seats[match.human];
   const opponent = room?.seats[match.opponent];
   const spectators = room?.spectators ?? 0;
+  const tournamentPath = room?.tournament && '/tournaments/' + room.tournament;
+  const decidedTournamentMatch = !!tournamentPath && match.state.result !== 'draw';
   const rematchNote = () => {
     if (me?.wantsRematch) return translate('online.rematchWaiting');
     if (opponent?.wantsRematch) return translate('online.rematchOffered', { name: opponent.name });
     return null;
+  };
+  const endNote = () => {
+    const isTournamentDraw = !!tournamentPath && match.state.result === 'draw';
+    const notes = [isTournamentDraw && translate('online.tournamentDraw'), rematchNote()];
+    return notes.filter(Boolean).join(' ') || null;
   };
 
   const exitTo = (path: string) => {
@@ -62,10 +69,12 @@ export const OnlineGamePage = () => {
   return (
     <Board
       match={match}
-      onPlayAgain={rematch}
-      onExit={() => exitTo('/')}
-      playAgainLabel={translate('online.rematch')}
-      endNote={rematchNote()}
+      onPlayAgain={decidedTournamentMatch ? () => exitTo(tournamentPath) : rematch}
+      onExit={() => exitTo(tournamentPath || '/')}
+      playAgainLabel={translate(
+        decidedTournamentMatch ? 'online.backToTournament' : 'online.rematch',
+      )}
+      endNote={endNote()}
       overlay={
         <>
           <EmoteMenu />
@@ -93,7 +102,7 @@ export const OnlineGamePage = () => {
               <RoomClosedModal
                 key="closed"
                 title={translate(`online.closed.${closedReason}`)}
-                onBack={() => exitTo('/online')}
+                onBack={() => exitTo(tournamentPath || '/online')}
               />
             )}
           </AnimatePresence>

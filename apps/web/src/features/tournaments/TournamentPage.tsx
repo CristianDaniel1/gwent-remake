@@ -1,0 +1,76 @@
+import { TournamentCodeSchema } from '@gwent/shared';
+import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useNavigate, useParams } from 'react-router';
+import { useShallow } from 'zustand/react/shallow';
+import { useOnlineStore } from '@/features/online';
+import { AccountForm, useAccount } from '@/features/server';
+import { BackButton } from '@/shared/ui/BackButton';
+import { Stage } from '@/shared/ui/Stage';
+import { useTournament } from './api/queries';
+import { Bracket } from './components/Bracket';
+import { MyMatchPanel } from './components/MyMatchPanel';
+import { PlayerList } from './components/PlayerList';
+import { TournamentActions } from './components/TournamentActions';
+import { TournamentHeader } from './components/TournamentHeader';
+import { readyMatchOf } from './lib/bracket-view';
+
+export const TournamentPage = () => {
+  const { t: translate } = useTranslation();
+  const navigate = useNavigate();
+  const params = useParams();
+  const code = TournamentCodeSchema.safeParse(params.code).data ?? '';
+  const tournament = useTournament(code);
+  const { online, checking, profile } = useAccount();
+  const { phase, room, resume } = useOnlineStore(
+    useShallow((store) => ({ phase: store.phase, room: store.room, resume: store.resume })),
+  );
+
+  useEffect(() => void resume(), [resume]);
+  useEffect(() => {
+    if (phase === 'playing' && room?.tournament === code) void navigate('/online/game');
+  }, [phase, room, code, navigate]);
+
+  const content = () => {
+    if (checking) return null;
+    if (!online) return <p className="max-w-[40cqw] text-center">{translate('server.offline')}</p>;
+    if (tournament.isError) return <p role="alert">{translate('tournaments.notFound')}</p>;
+    if (!tournament.data) return null;
+    const data = tournament.data;
+    const myMatch = profile && readyMatchOf(data, profile.id);
+    return (
+      <>
+        <TournamentHeader tournament={data} />
+        <PlayerList tournament={data} />
+        {profile ? (
+          <TournamentActions tournament={data} profileId={profile.id} />
+        ) : (
+          <>
+            <p>{translate('tournaments.needAccount')}</p>
+            <AccountForm />
+          </>
+        )}
+        {myMatch && profile && (
+          <MyMatchPanel
+            tournament={data}
+            match={myMatch}
+            profile={profile}
+            checkedAt={tournament.dataUpdatedAt}
+          />
+        )}
+        {!!data.matches.length && (
+          <Bracket tournament={data} isHost={profile?.id === data.hostId} />
+        )}
+      </>
+    );
+  };
+
+  return (
+    <Stage scene="online">
+      <div className="absolute inset-0 flex flex-col items-center gap-[1.2cqw] overflow-y-auto bg-black/80 px-[4cqw] py-[3cqw]">
+        <BackButton onClick={() => void navigate('/tournaments')} />
+        {content()}
+      </div>
+    </Stage>
+  );
+};

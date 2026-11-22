@@ -1,5 +1,12 @@
 import { Injectable, UnprocessableEntityException } from '@nestjs/common';
-import { applyAction, createGame, getMutator, validateDeck, type GameAction } from '@gwent/engine';
+import {
+  applyAction,
+  createGame,
+  getMutator,
+  validateDeck,
+  type GameAction,
+  type GameEvent,
+} from '@gwent/engine';
 import type { CreateMatch } from '@gwent/shared';
 import { resultFor } from './helpers/match-result';
 import type { ReplayOutcome } from './interfaces/match.interfaces';
@@ -12,7 +19,7 @@ export class MatchReplayer {
    * at the time and the match finished.
    *
    * @param match - Seed, decks, mutators and actions of the match.
-   * @returns The final state, the result for p1 and the round scores.
+   * @returns The final state, every event, the result for p1 and the round scores.
    * @throws UnprocessableEntityException - When a mutator, deck or action is invalid, or the match
    * did not finish.
    */
@@ -34,7 +41,9 @@ export class MatchReplayer {
       }
     }
 
-    let { state } = createGame({ seed, decks, mutators });
+    const start = createGame({ seed, decks, mutators });
+    let state = start.state;
+    const events: GameEvent[] = [...start.events];
     actions.forEach((action, index) => {
       const result = applyAction(state, action as GameAction);
       if (!result.ok) {
@@ -44,11 +53,12 @@ export class MatchReplayer {
         });
       }
       state = result.state;
+      events.push(...result.events);
     });
 
     if (state.phase !== 'gameOver' || !state.result) {
       throw new UnprocessableEntityException('The match did not finish');
     }
-    return { state, result: resultFor(state, 'p1'), rounds: state.roundHistory };
+    return { state, events, result: resultFor(state, 'p1'), rounds: state.roundHistory };
   }
 }

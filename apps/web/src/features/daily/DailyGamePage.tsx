@@ -5,12 +5,14 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { Board, useBotTurn, useGameSounds, useGameStore, useUiStore } from '@/features/game';
 import { useCardText } from '@/shared/i18n/useCardText';
+import { useUnlockNotes } from '@/shared/i18n/useUnlockNotes';
 import { useDailyResult } from './hooks/useDailyResult';
 import { formatScore } from './lib/progress';
 
 export const DailyGamePage = () => {
   const { t: translate } = useTranslation();
   const cardText = useCardText();
+  const unlockNotes = useUnlockNotes();
   const navigate = useNavigate();
   const [challenge] = useState(() => dailyChallenge(dailyDateOf(new Date())));
   const match = useGameStore((store) => store.match);
@@ -37,7 +39,10 @@ export const DailyGamePage = () => {
   }, [challenge, start, leave, resetUi]);
 
   const local = match?.mode === 'local' && match.origin.kind === 'daily' ? match : null;
-  const { score, status, reward } = useDailyResult({ date: challenge.date, attempt: local });
+  const { score, status, reward, achievements } = useDailyResult({
+    date: challenge.date,
+    attempt: local,
+  });
   const rewardDef = reward === undefined ? undefined : findCardDef(reward);
 
   if (!local) return null;
@@ -45,6 +50,7 @@ export const DailyGamePage = () => {
     score !== null && translate('daily.scoreNote', { score: formatScore(score) }),
     status !== 'idle' && translate(`daily.status.${status}`),
     rewardDef && translate('rewardCard', { card: cardText(rewardDef).name }),
+    ...unlockNotes(achievements),
   ].filter(Boolean);
 
   return (

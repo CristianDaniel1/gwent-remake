@@ -13,20 +13,24 @@ datasource db {
 
 /// Player account. Profiles from before accounts have no username until they are claimed.
 model Profile {
-  id           String       @id @default(uuid()) @db.Uuid
+  id           String             @id @default(uuid()) @db.Uuid
   /// Name shown to other players (the username with the casing it was typed with)
-  name         String       @db.VarChar(40)
+  name         String             @db.VarChar(40)
   /// Login name in lowercase: unique, so nobody can take someone else's name
-  username     String?      @unique @db.VarChar(20)
+  username     String?            @unique @db.VarChar(20)
   /// argon2id hash; the password itself is never stored
   passwordHash String?
-  createdAt    DateTime     @default(now())
-  updatedAt    DateTime     @updatedAt
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
   decks        Deck[]
   matches      Match[]
   daily        DailyEntry[]
   sessions     Session[]
   cards        CollectionCard[]
+  achievements Achievement[]
+  hosted       Tournament[]       @relation("TournamentHost")
+  campaign     CampaignVictory[]
+  tournaments  TournamentPlayer[]
 }
 
 /// Copies of a card an account won. The collection is the starter cards (engine) plus these rows.
@@ -37,6 +41,28 @@ model CollectionCard {
   count     Int
 
   @@id([profileId, cardId])
+}
+
+/// Achievement an account unlocked. The key makes sure it (and its reward) is given only once.
+model Achievement {
+  profileId  String   @db.Uuid
+  profile    Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  /// Engine achievement id
+  id         String   @db.VarChar(40)
+  unlockedAt DateTime @default(now())
+
+  @@id([profileId, id])
+}
+
+/// Campaign opponent an account beat. The key makes sure its hero is given only once.
+model CampaignVictory {
+  profileId  String   @db.Uuid
+  profile    Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  /// Engine campaign opponent id
+  opponentId String   @db.VarChar(40)
+  beatenAt   DateTime @default(now())
+
+  @@id([profileId, opponentId])
 }
 
 /// Signed-in browser. The cookie holds a random token; only its SHA-256 is stored.
@@ -70,32 +96,36 @@ model Deck {
 /// Finished match. Seed + decks + actions are enough to reproduce everything (replay):
 /// the server checks the result by running the engine itself.
 model Match {
-  id           String      @id @default(uuid()) @db.Uuid
-  profileId    String      @db.Uuid
-  profile      Profile     @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  id               String      @id @default(uuid()) @db.Uuid
+  profileId        String      @db.Uuid
+  profile          Profile     @relation(fields: [profileId], references: [id], onDelete: Cascade)
   /// The seed is a uint32: it does not fit in a Postgres Int (int4).
-  seed         BigInt
-  mode         MatchMode   @default(bot)
+  seed             BigInt
+  mode             MatchMode   @default(bot)
   /// Seat the profile played; against the bot it is always p1
-  side         PlayerSide  @default(p1)
+  side             PlayerSide  @default(p1)
   /// Factions (to list matches without opening the decks): the profile's and the opponent's
-  faction      String      @db.VarChar(20)
-  opponent     String      @db.VarChar(20)
+  faction          String      @db.VarChar(20)
+  opponent         String      @db.VarChar(20)
   /// Online opponent name (null against the bot)
-  opponentName String?     @db.VarChar(40)
+  opponentName     String?     @db.VarChar(40)
   /// From the profile's point of view
-  result       MatchResult
+  result           MatchResult
   /// Score of each round: [{ round, winner, scores }]
-  rounds       Json
-  decks        Json
+  rounds           Json
+  decks            Json
   /// Extra match rules (engine mutator ids)
-  mutators     Json        @default("[]")
-  actions      Json
+  mutators         Json        @default("[]")
+  actions          Json
   /// Card the win added to the collection, if any
-  reward       Int?
+  reward           Int?
   /// SHA-256 of seed, decks and actions: the same match is recorded (and rewarded) only once
-  fingerprint  String?     @db.Char(64)
-  createdAt    DateTime    @default(now())
+  fingerprint      String?     @db.Char(64)
+  /// Campaign opponent the match was played against (engine campaign id)
+  campaignOpponent String?     @db.VarChar(40)
+  /// What the match says about the profile (engine MatchFacts): read by achievements and statistics
+  facts            Json?
+  createdAt        DateTime    @default(now())
 
   @@unique([profileId, fingerprint])
   @@index([profileId, createdAt])
@@ -115,11 +145,95 @@ model DailyEntry {
   actions   Json
   /// Card the first win of the day added to the collection, if any
   reward    Int?
+  /// What the stored match says about the profile (engine MatchFacts)
+  facts     Json?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@unique([profileId, date])
   @@index([date, score])
+}
+
+/// Elimination tournament between accounts. Each match is played in a multiplayer room.
+model Tournament {
+  id        String             @id @default(uuid()) @db.Uuid
+  /// Code friends type to join (room code alphabet)
+  code      String             @unique @db.Char(5)
+  name      String             @db.VarChar(40)
+  hostId    String             @db.Uuid
+  host      Profile            @relation("TournamentHost", fields: [hostId], references: [id], onDelete: Cascade)
+  /// Most players allowed (4 or 8)
+  slots     Int
+  /// Match rules of every match (engine mutator ids)
+  mutators  Json               @default("[]")
+  cardMode  CardMode           @default(free)
+  status    TournamentStatus   @default(open)
+  /// Profile that won the final
+  winnerId  String?            @db.Uuid
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+  players   TournamentPlayer[]
+  matches   TournamentMatch[]
+}
+
+/// Account taking part in a tournament.
+model TournamentPlayer {
+  tournamentId String     @db.Uuid
+  tournament   Tournament @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  profileId    String     @db.Uuid
+  profile      Profile    @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  joinedAt     DateTime   @default(now())
+
+  @@id([tournamentId, profileId])
+  @@index([profileId])
+}
+
+/// One match of the bracket. The winner goes to the match (round + 1, slot / 2).
+model TournamentMatch {
+  id           String                @id @default(uuid()) @db.Uuid
+  tournamentId String                @db.Uuid
+  tournament   Tournament            @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  round        Int
+  slot         Int
+  /// Upper side (p1 in the room) and lower side (p2); null while unknown
+  playerAId    String?               @db.Uuid
+  playerBId    String?               @db.Uuid
+  status       TournamentMatchStatus @default(pending)
+  winnerId     String?               @db.Uuid
+  /// Set when the match was decided without being played
+  decidedBy    MatchDecision?
+  readyAt      DateTime?
+  /// When each player first entered the room of the match
+  arrivedAAt   DateTime?
+  arrivedBAt   DateTime?
+
+  @@unique([tournamentId, round, slot])
+}
+
+/// Cards the decks may use.
+enum CardMode {
+  free
+  collection
+}
+
+/// Life of a tournament.
+enum TournamentStatus {
+  open
+  running
+  finished
+}
+
+/// Life of a tournament match.
+enum TournamentMatchStatus {
+  pending
+  ready
+  finished
+}
+
+/// How a match was decided without being played.
+enum MatchDecision {
+  bye
+  walkover
 }
 
 /// Who the opponent was.

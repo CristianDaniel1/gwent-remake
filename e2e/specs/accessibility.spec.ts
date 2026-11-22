@@ -110,6 +110,29 @@ const SCREENS: Screen[] = [
     },
   },
   {
+    name: 'achievements',
+    open: async (page) => {
+      await page.goto('/achievements');
+      await expect(
+        page.getByRole('heading', { name: 'Conquistas e estatísticas', level: 1 }),
+      ).toBeVisible();
+    },
+  },
+  {
+    name: 'tournaments',
+    open: async (page) => {
+      await page.goto('/tournaments');
+      await expect(page.getByRole('heading', { name: 'Torneios entre amigos' })).toBeVisible();
+    },
+  },
+  {
+    name: 'campaign',
+    open: async (page) => {
+      await page.goto('/campaign');
+      await expect(page.getByRole('heading', { name: 'Campanha da taverna' })).toBeVisible();
+    },
+  },
+  {
     name: 'account',
     open: async (page) => {
       await page.goto('/account');

@@ -1,4 +1,4 @@
-import type { RoundResult } from '@gwent/engine';
+import type { MatchFacts, RoundResult } from '@gwent/engine';
 import type { Prisma } from '../../../generated/prisma/client';
 import type { DAILY_RANKING_SELECT } from '../constants/daily.constants';
 
@@ -14,6 +14,8 @@ export interface NewDailyEntry {
   score: number;
   rounds: RoundResult[];
   actions: unknown[];
+  /** What the match says about the profile (achievements and statistics). */
+  facts: MatchFacts;
 }
 
 /** Row read for each line of the ranking. */

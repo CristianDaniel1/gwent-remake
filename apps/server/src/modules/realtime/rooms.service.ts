@@ -24,17 +24,25 @@ import type {
   RoomView,
 } from '@gwent/shared';
 import { describeError } from '../../common/helpers/describe-error';
+import { randomRoomCode } from '../../common/helpers/room-code';
 import { MATCH_RECORDER } from '../matches/constants/matches.constants';
 import type { MatchRecorder } from '../matches/interfaces/match-recorder.interface';
+import { TOURNAMENT_REPORTER } from '../tournaments/constants/tournaments.constants';
+import type { TournamentReporter } from '../tournaments/interfaces/tournament.interfaces';
 import { MAX_MATCH_SEED, REALTIME_OPTIONS } from './constants/realtime.constants';
 import { RealtimeError } from './errors/realtime.error';
 import { isSameAccount } from './helpers/accounts';
-import { randomRoomCode } from './helpers/room-code';
 import { toRoomView } from './helpers/room-view';
 import { timeoutAction, waitingFor } from './helpers/turns';
 import type { RealtimeOptions } from './interfaces/realtime-options.interface';
 import type { RoomNotifier } from './interfaces/room-notifier.interface';
-import type { PlayerEntry, QueuedPlayer, Room, SeatLocation } from './interfaces/room.interfaces';
+import type {
+  PlayerEntry,
+  QueuedPlayer,
+  Room,
+  SeatLocation,
+  TournamentSeatRequest,
+} from './interfaces/room.interfaces';
 
 /**
  * Multiplayer rooms, in memory. The server is the authority: it keeps the full state,
@@ -50,12 +58,17 @@ export class RoomsService implements OnModuleDestroy {
   private readonly tokensBySocket = new Map<string, string>();
   /** spectator socket → room code */
   private readonly watching = new Map<string, string>();
+  /** tournament match → room code */
+  private readonly tournamentRooms = new Map<string, string>();
   private queue: QueuedPlayer[] = [];
   private notifier: RoomNotifier | null = null;
 
   constructor(
     @Inject(REALTIME_OPTIONS) private readonly options: RealtimeOptions,
     @Optional() @Inject(MATCH_RECORDER) private readonly recorder: MatchRecorder | null = null,
+    @Optional()
+    @Inject(TOURNAMENT_REPORTER)
+    private readonly tournaments: TournamentReporter | null = null,
   ) {}
 
   /**
@@ -130,6 +143,25 @@ export class RoomsService implements OnModuleDestroy {
     const joined = this.seat(room, 'p2', socketId, request);
     this.startGame(room);
     return joined;
+  }
+
+  /**
+   * Seats a player in the room of a tournament match (creating it for the first one to come) and
+   * starts the match when both players are in. The tournament already checked the player.
+   *
+   * @param socketId - Player socket.
+   * @param request - Player, deck, seat and the tournament's rules.
+   * @returns The session token and the room.
+   * @throws RealtimeError - ALREADY_IN_ROOM, INVALID_DECK or ROOM_FULL (the seat is taken).
+   */
+  playTournament(socketId: string, request: TournamentSeatRequest): JoinedRoom {
+    this.assertFree(socketId);
+    this.assertPlayable(request.deck);
+    const room = this.tournamentRoom(request);
+    if (room.seats[request.seat]) throw new RealtimeError('ROOM_FULL');
+    const joined = this.seat(room, request.seat, socketId, request);
+    if (room.seats.p1 && room.seats.p2) this.startGame(room);
+    return { ...joined, room: toRoomView(room, request.seat) };
   }
 
   /**
@@ -256,7 +288,7 @@ export class RoomsService implements OnModuleDestroy {
   rematch(socketId: string): void {
     const { room, player } = this.locate(socketId);
     const seat = room.seats[player];
-    if (room.status !== 'finished' || !seat) return;
+    if (room.status !== 'finished' || !seat || room.tournament?.decided) return;
     seat.wantsRematch = true;
     if (PLAYER_IDS.every((playerId) => room.seats[playerId]?.wantsRematch)) this.startGame(room);
     else this.broadcastRoom(room);
@@ -334,6 +366,27 @@ export class RoomsService implements OnModuleDestroy {
     return this.rooms.size;
   }
 
+  private tournamentRoom(request: TournamentSeatRequest): Room {
+    const code = this.tournamentRooms.get(request.matchId);
+    const existing = code && this.rooms.get(code);
+    if (existing) return existing;
+    const room: Room = {
+      code: this.newCode(),
+      seats: { p1: null, p2: null },
+      status: 'waiting',
+      state: null,
+      seed: 0,
+      actions: [],
+      spectators: new Set(),
+      mutators: [...request.mutators],
+      cardMode: request.cardMode,
+      tournament: { code: request.tournamentCode, matchId: request.matchId, decided: false },
+    };
+    this.rooms.set(room.code, room);
+    this.tournamentRooms.set(request.matchId, room.code);
+    return room;
+  }
+
   private seat(room: Room, player: PlayerId, socketId: string, request: PlayerEntry): JoinedRoom {
     const token = randomUUID();
     room.seats[player] = {
@@ -388,6 +441,7 @@ export class RoomsService implements OnModuleDestroy {
       room.status = 'finished';
       this.broadcastRoom(room);
       this.record(room);
+      this.reportTournament(room);
     }
     this.scheduleTurnTimer(room);
   }
@@ -440,6 +494,15 @@ export class RoomsService implements OnModuleDestroy {
     });
   }
 
+  /** Tells the tournament who won the match of the room (a draw is played again). */
+  private reportTournament(room: Room) {
+    const result = room.state?.result;
+    if (!room.tournament || !this.tournaments || !result) return;
+    const winnerId = result === 'draw' ? null : (room.seats[result]?.profileId ?? null);
+    room.tournament.decided = !!winnerId;
+    void this.tournaments.reportResult(room.tournament.matchId, winnerId);
+  }
+
   private close(room: Room, reason: RoomClosedReason) {
     this.clearTimers(room);
     for (const player of PLAYER_IDS) {
@@ -456,6 +519,7 @@ export class RoomsService implements OnModuleDestroy {
       this.notifier?.roomClosed(socketId, reason);
     }
     this.rooms.delete(room.code);
+    if (room.tournament) this.tournamentRooms.delete(room.tournament.matchId);
     this.logger.log(`Room ${room.code} closed (${reason})`);
   }
 

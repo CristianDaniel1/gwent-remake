@@ -1,9 +1,12 @@
 import {
+  AchievementListSchema,
+  CampaignProgressSchema,
   CollectionSchema,
   DailyLeaderboardSchema,
   DeckRecordSchema,
   MatchDetailSchema,
   MatchSummarySchema,
+  PlayerStatsSchema,
   ProfileSchema,
   SessionSchema,
   type CreateMatch,
@@ -154,6 +157,9 @@ export const useLogout = () => {
       client.removeQueries({ queryKey: ['server', 'decks'] });
       client.removeQueries({ queryKey: ['server', 'matches'] });
       client.removeQueries({ queryKey: ['server', 'collection'] });
+      client.removeQueries({ queryKey: ['server', 'achievements'] });
+      client.removeQueries({ queryKey: ['server', 'stats'] });
+      client.removeQueries({ queryKey: ['server', 'campaign'] });
       void client.invalidateQueries({ queryKey: ['server', 'daily'] });
     },
   });
@@ -221,6 +227,19 @@ export const useDeleteDeck = () => {
 };
 
 /**
+ * Marks the collection, achievements and statistics of an account as stale after a recorded match.
+ *
+ * @param client - Query client.
+ * @param profileId - Account id.
+ */
+const invalidateProgress = (client: QueryClient, profileId: string) => {
+  void client.invalidateQueries({ queryKey: SERVER_QUERY_KEYS.collection(profileId) });
+  void client.invalidateQueries({ queryKey: SERVER_QUERY_KEYS.achievements(profileId) });
+  void client.invalidateQueries({ queryKey: SERVER_QUERY_KEYS.stats(profileId) });
+  void client.invalidateQueries({ queryKey: SERVER_QUERY_KEYS.campaign(profileId) });
+};
+
+/**
  * Fetches the account's match history.
  *
  * @returns The history query.
@@ -261,11 +280,9 @@ export const useRecordMatch = () => {
           schema: MatchSummarySchema,
         }),
       ),
-    onSuccess: (summary) => {
+    onSuccess: () => {
       void client.invalidateQueries({ queryKey: SERVER_QUERY_KEYS.matches(profileId) });
-      if (summary.reward !== undefined) {
-        void client.invalidateQueries({ queryKey: SERVER_QUERY_KEYS.collection(profileId) });
-      }
+      invalidateProgress(client, profileId);
     },
   });
 };
@@ -342,9 +359,73 @@ export const useSubmitDaily = (date: string) => {
       ),
     onSuccess: (board) => {
       client.setQueryData(SERVER_QUERY_KEYS.daily(date, profileId), board);
-      if (board.reward !== undefined) {
-        void client.invalidateQueries({ queryKey: SERVER_QUERY_KEYS.collection(profileId) });
-      }
+      invalidateProgress(client, profileId);
     },
+  });
+};
+
+/**
+ * Fetches every achievement with the signed-in account's progress.
+ *
+ * @returns The achievements query (disabled without an account).
+ */
+export const useAchievements = () => {
+  const client = useQueryClient();
+  const profile = useProfile();
+  const profileId = profile?.id ?? '';
+  return useQuery({
+    queryKey: SERVER_QUERY_KEYS.achievements(profileId),
+    enabled: !!profile,
+    queryFn: ({ signal }) =>
+      withSession(
+        client,
+        apiRequest(`/profiles/${profileId}/achievements`, {
+          schema: AchievementListSchema,
+          signal,
+        }),
+      ),
+  });
+};
+
+/**
+ * Fetches the statistics of the signed-in account's latest matches.
+ *
+ * @returns The statistics query (disabled without an account).
+ */
+export const usePlayerStats = () => {
+  const client = useQueryClient();
+  const profile = useProfile();
+  const profileId = profile?.id ?? '';
+  return useQuery({
+    queryKey: SERVER_QUERY_KEYS.stats(profileId),
+    enabled: !!profile,
+    queryFn: ({ signal }) =>
+      withSession(
+        client,
+        apiRequest(`/profiles/${profileId}/stats`, { schema: PlayerStatsSchema, signal }),
+      ),
+  });
+};
+
+/**
+ * Fetches which campaign opponents the signed-in account beat.
+ *
+ * @returns The campaign progress query (disabled without an account).
+ */
+export const useCampaignProgress = () => {
+  const client = useQueryClient();
+  const profile = useProfile();
+  const profileId = profile?.id ?? '';
+  return useQuery({
+    queryKey: SERVER_QUERY_KEYS.campaign(profileId),
+    enabled: !!profile,
+    queryFn: ({ signal }) =>
+      withSession(
+        client,
+        apiRequest('/profiles/' + profileId + '/campaign', {
+          schema: CampaignProgressSchema,
+          signal,
+        }),
+      ),
   });
 };

@@ -226,7 +226,10 @@
       "INVALID_MUTATORS": "Mutador desconocido.",
       "SAME_ACCOUNT": "Esa cuenta ya está al otro lado de la mesa.",
       "ACCOUNT_REQUIRED": "Las salas con cartas de la colección necesitan una cuenta.",
-      "CARDS_NOT_OWNED": "Tu mazo tiene cartas que aún no tienes en la colección."
+      "CARDS_NOT_OWNED": "Tu mazo tiene cartas que aún no tienes en la colección.",
+      "TOURNAMENT_MATCH_NOT_FOUND": "Esa partida del torneo no existe.",
+      "NOT_YOUR_MATCH": "Esa partida del torneo es de otros jugadores.",
+      "MATCH_NOT_READY": "Esa partida del torneo todavía no se puede jugar."
     },
     "watch": "Ver",
     "watchByCode": "Ver por código",
@@ -254,7 +257,9 @@
       "hmm": "Hmm…",
       "oops": "¡Ups!",
       "muteOpponent": "Silenciar al oponente"
-    }
+    },
+    "backToTournament": "Volver al torneo",
+    "tournamentDraw": "Empate: jueguen de nuevo para decidir el enfrentamiento."
   },
   "replay": {
     "watch": "Ver repetición",
@@ -480,8 +485,224 @@
     "remaining_other": "Faltan {{count}} victorias para completar la ruta",
     "complete": "Ruta completa",
     "locked": "Héroes y líderes especiales",
-    "lockedHint": "Vendrán de los logros y de la campaña.",
+    "lockedHint": "Vienen de los logros (líderes) y de la campaña (héroes).",
     "needAccount": "Crea una cuenta o entra para tener una colección."
   },
-  "rewardCard": "Nueva carta para la colección: {{card}}"
+  "rewardCard": "Nueva carta para la colección: {{card}}",
+  "achievements": {
+    "menu": "Logros",
+    "title": "Logros y estadísticas",
+    "intro": "Los logros cuentan las partidas guardadas en tu cuenta. Muchos dan un líder que ningún mazo predefinido tiene.",
+    "needAccount": "Crea una cuenta o entra para tener logros y estadísticas.",
+    "tabs": {
+      "achievements": "Logros",
+      "stats": "Estadísticas"
+    },
+    "count": "{{unlocked}} de {{total}} logros",
+    "progress": "{{progress}}/{{goal}}",
+    "progressLabel": "Progreso de {{name}}",
+    "done": "Obtenido",
+    "reward": "Recompensa: {{card}}",
+    "unlocked": "Logro obtenido: {{name}}",
+    "unlockedLeader": "Logro obtenido: {{name}}. Nuevo líder: {{card}}",
+    "items": {
+      "first-win": {
+        "name": "Primera victoria",
+        "description": "Gana una partida."
+      },
+      "every-faction": {
+        "name": "Maestro de las cinco facciones",
+        "description": "Gana al menos una partida con cada facción."
+      },
+      "online-win": {
+        "name": "Duelo entre amigos",
+        "description": "Gana una partida en línea."
+      },
+      "daily-win": {
+        "name": "Desafío cumplido",
+        "description": "Gana un desafío diario."
+      },
+      "realms-veteran": {
+        "name": "Veterano del Norte",
+        "description": "Gana 5 partidas con los Reinos del Norte."
+      },
+      "realms-flawless": {
+        "name": "Victoria impecable",
+        "description": "Gana con los Reinos del Norte sin perder ninguna ronda."
+      },
+      "realms-big-round": {
+        "name": "Fuerza de asedio",
+        "description": "Gana una ronda con 80 puntos o más usando los Reinos del Norte."
+      },
+      "realms-no-leader": {
+        "name": "Sin órdenes del rey",
+        "description": "Gana con los Reinos del Norte sin usar el líder."
+      },
+      "nilfgaard-veteran": {
+        "name": "Veterano del Imperio",
+        "description": "Gana 5 partidas con Nilfgaard."
+      },
+      "nilfgaard-spies": {
+        "name": "Red de espías",
+        "description": "Juega 3 espías en una partida que ganes con Nilfgaard."
+      },
+      "nilfgaard-comeback": {
+        "name": "El Imperio no retrocede",
+        "description": "Gana con Nilfgaard después de perder la primera ronda."
+      },
+      "monsters-veteran": {
+        "name": "Veterano de la Cacería",
+        "description": "Gana 5 partidas con Monstruos."
+      },
+      "monsters-flawless": {
+        "name": "Cacería perfecta",
+        "description": "Gana con Monstruos sin perder ninguna ronda."
+      },
+      "monsters-crushing": {
+        "name": "Aplastamiento",
+        "description": "Gana una ronda por 50 puntos o más de diferencia usando Monstruos."
+      },
+      "scoiatael-veteran": {
+        "name": "Veterano del bosque",
+        "description": "Gana 5 partidas con Scoia'tael."
+      },
+      "scoiatael-comeback": {
+        "name": "Emboscada",
+        "description": "Gana con Scoia'tael después de perder la primera ronda."
+      },
+      "scoiatael-no-leader": {
+        "name": "Guerrilla",
+        "description": "Gana con Scoia'tael sin usar el líder."
+      }
+    }
+  },
+  "stats": {
+    "empty": "Todavía no hay partidas guardadas.",
+    "summary": "{{matches}} partidas: {{wins}} victorias, {{losses}} derrotas y {{draws}} empates ({{rate}}% de victorias)",
+    "averages": "En promedio, {{rounds}} rondas y {{cards}} cartas jugadas por partida",
+    "factions": "Por facción",
+    "faction": "Facción",
+    "played": "Partidas",
+    "wins": "Victorias",
+    "rate": "Rendimiento",
+    "topCards": "Cartas más jugadas",
+    "cardTimes_one": "{{card}}: {{count}} vez",
+    "cardTimes_other": "{{card}}: {{count}} veces"
+  },
+  "tournaments": {
+    "menu": "Torneos",
+    "title": "Torneos entre amigos",
+    "intro": "Crea un torneo, pasa el código a tus amigos y empieza cuando todos hayan entrado. Cada enfrentamiento es una partida en línea; quien gana avanza en el cuadro.",
+    "needAccount": "Crea una cuenta o entra para participar en torneos.",
+    "create": "Nuevo torneo",
+    "createButton": "Crear torneo",
+    "name": "Nombre",
+    "slots": "Plazas",
+    "rulesHint": "Valen para todas las partidas del torneo.",
+    "join": "Entrar en un torneo",
+    "code": "Código",
+    "open": "Abrir",
+    "mine": "Mis torneos",
+    "none": "Todavía no participas en ningún torneo.",
+    "summary": "{{name}} ({{code}}) · {{players}}/{{slots}} · {{status}}",
+    "status": {
+      "open": "Inscripciones abiertas",
+      "running": "En curso",
+      "finished": "Terminado"
+    },
+    "codeIs": "Código {{code}}",
+    "players": "{{count}} de {{slots}} jugadores",
+    "playerList": "Jugadores",
+    "host": "{{name}} (anfitrión)",
+    "champion": "Campeón: {{name}}",
+    "enter": "Participar",
+    "leave": "Salir del torneo",
+    "start": "Empezar el torneo",
+    "startHint": "El cuadro se sortea al empezar; quien quede sin rival en la primera ronda pasa directamente.",
+    "full": "El torneo está lleno.",
+    "notFound": "Torneo no encontrado.",
+    "final": "Final",
+    "semifinal": "Semifinal",
+    "round": "Ronda {{round}}",
+    "matchLabel": "{{a}} contra {{b}}",
+    "bye": "Pase directo",
+    "tbd": "Por definir",
+    "matchStatus": {
+      "pending": "Esperando",
+      "ready": "Por jugar",
+      "finished": "Terminada",
+      "bye": "Pase directo",
+      "walkover": "Victoria por incomparecencia"
+    },
+    "walkoverTo": "Victoria para {{name}}",
+    "yourMatch": "Tu partida: contra {{name}}",
+    "play": "Jugar la partida",
+    "waitingOpponent": "Esperando a {{name}} en la sala…",
+    "leaveRoom": "Salir de la sala",
+    "claim": "El rival no vino: ganar por incomparecencia"
+  },
+  "campaign": {
+    "menu": "Campaña",
+    "title": "Campaña de la taberna",
+    "intro": "Enfréntate a los jugadores de la taberna, uno a la vez, con el mazo del editor. Cada uno que venzas por primera vez da el héroe que usa.",
+    "noAccount": "Sin cuenta, la campaña se guarda en este navegador y no da cartas. Entra en una cuenta para ganar los héroes.",
+    "progress": "{{beaten}} de {{total}} rivales vencidos",
+    "reward": "Recompensa: {{card}}",
+    "beaten": "Vencido",
+    "locked": "Vence al rival anterior para desafiarlo",
+    "challenge": "Desafiar",
+    "rematch": "Jugar de nuevo",
+    "back": "Volver a la campaña",
+    "heroReward": "Nuevo héroe para la colección: {{card}}",
+    "opponents": {
+      "tavern-keeper": {
+        "name": "Bram, el tabernero",
+        "intro": "Juega entre jarra y jarra, y pasa la ronda demasiado pronto.",
+        "playerWins": "“¡Bien jugado! Quédate con Tibor, ya bebió demasiado aquí.”",
+        "playerLoses": "“La casa siempre gana, forastero.”"
+      },
+      "spymaster": {
+        "name": "Vattier, el maestro espía",
+        "intro": "Nunca juega un soldado cuando puede jugar un espía.",
+        "playerWins": "“Viste a través de mis espías. Letho trabaja para ti ahora.”",
+        "playerLoses": "“Conocía cada carta de tu mano antes que tú.”"
+      },
+      "wild-hunter": {
+        "name": "El Jinete Rojo",
+        "intro": "Ataca sin parar y casi nunca pasa.",
+        "playerWins": "“La Cacería retrocede… esta vez. El Draug es tuyo.”",
+        "playerLoses": "“Uno más para la Cacería Salvaje.”"
+      },
+      "forest-witch": {
+        "name": "La Bruja del Pantano",
+        "intro": "Cubre la mesa de niebla y escarcha, y el mal tiempo tarda en irse.",
+        "playerWins": "“El bosque calla. Llévate al Leshen, te eligió a ti.”",
+        "playerLoses": "“Perdido en la niebla, como todos los demás.”"
+      },
+      "elf-scout": {
+        "name": "Yaevinn, el explorador",
+        "intro": "Le encantan las cartas especiales y no guarda el líder por mucho tiempo.",
+        "playerWins": "“Hasta los exploradores se pierden. Eithné luchará a tu lado.”",
+        "playerLoses": "“Ni siquiera me viste llegar.”"
+      },
+      "squirrel-captain": {
+        "name": "Capitán de las Ardillas",
+        "intro": "Paciente y calculador: piensa cada jugada antes de actuar.",
+        "playerWins": "“Pocos vencen a los Scoia’tael en su propio bosque. Iorveth te sigue.”",
+        "playerLoses": "“Vuelve cuando sepas esperar.”"
+      },
+      "dragon-envoy": {
+        "name": "El Enviado del Dragón",
+        "intro": "Juega en una mesa de Inspiración, donde cada unidad gana fuerza.",
+        "playerWins": "“Saesenthessis reconoce a un maestro. Es tuya.”",
+        "playerLoses": "“Ni un dragón pierde ante tan poco.”"
+      },
+      "jarl": {
+        "name": "El Jarl de Skellige",
+        "intro": "El último desafío: manos llenas, un líder impaciente y un bot que simula cada jugada.",
+        "playerWins": "“¡Skellige saluda al nuevo campeón de la taberna! Hjalmar navega contigo.”",
+        "playerLoses": "“Vuelve cuando el mar esté en calma.”"
+      }
+    }
+  }
 }

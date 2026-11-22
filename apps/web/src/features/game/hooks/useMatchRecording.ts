@@ -25,7 +25,7 @@ const recordingStatus = (
  * Sends a finished match against the computer to the server history (puzzles are not recorded).
  *
  * @param match - Match on the board.
- * @returns The sending status and the card the win gave.
+ * @returns The sending status, the card the win gave and the achievements unlocked.
  */
 export const useMatchRecording = (match: BoardMatch | null): MatchRecording => {
   const { online } = useServerStatus();
@@ -43,10 +43,16 @@ export const useMatchRecording = (match: BoardMatch | null): MatchRecording => {
       decks: setup.decks,
       mutators: [...(setup.mutators ?? [])],
       actions: local.actions,
+      ...(setup.campaignOpponent && { campaignOpponent: setup.campaignOpponent }),
     });
   }, [local, setup, finished, online, profile, record]);
 
   const wasRecorded = !!setup && recorded.has(setup);
   const status = recordingStatus(finished, online, !!profile, record, wasRecorded);
-  return { status, reward: record.data?.reward };
+  return {
+    status,
+    reward: record.data?.reward,
+    campaignReward: record.data?.campaignReward,
+    achievements: record.data?.achievements ?? [],
+  };
 };

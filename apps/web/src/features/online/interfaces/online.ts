@@ -58,6 +58,14 @@ export interface OnlineState {
    */
   joinRoom(code: string, name: string, deck: DeckList): Promise<void>;
   /**
+   * Enters the room of a tournament match of the signed-in account.
+   *
+   * @param matchId - Tournament match id.
+   * @param name - Player name.
+   * @param deck - Player deck.
+   */
+  playTournament(matchId: string, name: string, deck: DeckList): Promise<void>;
+  /**
    * Joins the matchmaking queue.
    *
    * @param name - Player name.

@@ -37,6 +37,8 @@ export const toMatchColumns = ({ profileId, match, fingerprint }: MatchHistoryEn
   decks: toJson(match.decks),
   mutators: match.mutators ?? [],
   actions: toJson(match.actions),
+  facts: toJson(match.facts),
+  campaignOpponent: match.campaignOpponent ?? null,
 });
 
 /**

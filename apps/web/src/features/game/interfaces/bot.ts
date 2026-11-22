@@ -1,4 +1,4 @@
-import type { GameAction, GameState, PlayerId } from '@gwent/engine';
+import type { BotPersonality, GameAction, GameState, PlayerId } from '@gwent/engine';
 
 export interface BotRequest {
   id: number;
@@ -6,6 +6,7 @@ export interface BotRequest {
   player: PlayerId;
   seed: number;
   budgetMs: number;
+  personality?: BotPersonality;
 }
 
 export interface BotResponse {

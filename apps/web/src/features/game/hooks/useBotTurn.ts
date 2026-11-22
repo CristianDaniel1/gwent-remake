@@ -17,6 +17,7 @@ const playBotTurn = async (
       match.state,
       match.opponent,
       match.botRandom,
+      match.origin.kind === 'setup' ? match.origin.setup.personality : undefined,
     );
     if (action && !isCancelled()) dispatch(action);
   } catch (error) {

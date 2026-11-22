@@ -1,8 +1,11 @@
 export {
   useAccount,
+  useAchievements,
+  useCampaignProgress,
   useCollection,
   useDailyLeaderboard,
   useMatchDetail,
+  usePlayerStats,
   useProfile,
   useRecordMatch,
   useServerStatus,

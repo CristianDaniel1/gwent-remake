@@ -2,6 +2,7 @@ import {
   chooseAiActionFor,
   randomFrom,
   type AiDifficulty,
+  type BotPersonality,
   type GameAction,
   type GameState,
   type PlayerId,
@@ -15,9 +16,15 @@ let worker: Worker | null = null;
 let nextId = 0;
 const pending = new Map<number, PendingThought>();
 
-const thinkOnMainThread = (state: GameState, player: PlayerId, seed: number) =>
+const thinkOnMainThread = (
+  state: GameState,
+  player: PlayerId,
+  seed: number,
+  personality?: BotPersonality,
+) =>
   chooseAiActionFor('hard', state, player, randomFrom({ state: seed }), {
     samples: FALLBACK_SAMPLES,
+    ...(personality && { personality }),
   });
 
 const answer = (event: MessageEvent<BotResponse>) => {
@@ -52,11 +59,22 @@ const thinkInWorker = (
   state: GameState,
   player: PlayerId,
   seed: number,
+  personality?: BotPersonality,
 ): Promise<GameAction | null> => {
   const id = ++nextId;
   return new Promise((resolve) => {
-    pending.set(id, { resolve, fallback: () => thinkOnMainThread(state, player, seed) });
-    const request: BotRequest = { id, state, player, seed, budgetMs: HARD_BUDGET_MS };
+    pending.set(id, {
+      resolve,
+      fallback: () => thinkOnMainThread(state, player, seed, personality),
+    });
+    const request: BotRequest = {
+      id,
+      state,
+      player,
+      seed,
+      budgetMs: HARD_BUDGET_MS,
+      ...(personality && { personality }),
+    };
     target.postMessage(request);
   });
 };
@@ -68,6 +86,7 @@ const thinkInWorker = (
  * @param state - Current game state.
  * @param player - Player the bot controls.
  * @param random - Random source of the bot.
+ * @param personality - Weight multipliers of the bot, if it has a personality.
  * @returns The chosen action, or null when there is nothing to do.
  */
 export const thinkBotMove = async (
@@ -75,10 +94,15 @@ export const thinkBotMove = async (
   state: GameState,
   player: PlayerId,
   random: RandomSource,
+  personality?: BotPersonality,
 ): Promise<GameAction | null> => {
-  if (difficulty !== 'hard') return chooseAiActionFor(difficulty, state, player, random);
+  if (difficulty !== 'hard') {
+    return chooseAiActionFor(difficulty, state, player, random, {
+      ...(personality && { personality }),
+    });
+  }
   const seed = random.int(0x7fffffff);
   const target = getWorker();
-  if (!target) return thinkOnMainThread(state, player, seed);
-  return thinkInWorker(target, state, player, seed);
+  if (!target) return thinkOnMainThread(state, player, seed, personality);
+  return thinkInWorker(target, state, player, seed, personality);
 };

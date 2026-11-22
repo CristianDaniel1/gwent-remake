@@ -113,6 +113,15 @@ export const useOnlineStore = create<OnlineState>()((set, get) => {
       if (joined) enterRoom(joined);
     },
 
+    playTournament: async (matchId, name, deck) => {
+      const joined = await request<JoinedRoom>((connection) =>
+        connection
+          .timeout(REQUEST_TIMEOUT_MS)
+          .emitWithAck('tournament:play', { matchId, name, deck }),
+      );
+      if (joined) enterRoom(joined);
+    },
+
     quickMatch: async (name, deck) => {
       const queued = await request<{ waiting: number }>((connection) =>
         connection.timeout(REQUEST_TIMEOUT_MS).emitWithAck('queue:join', { name, deck }),
