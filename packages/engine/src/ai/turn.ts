@@ -19,6 +19,7 @@ import {
   withWeather,
   type Analysis,
 } from './analysis';
+import { NEUTRAL_PERSONALITY, personalWeight, type BotPersonality } from './personality';
 
 interface Option {
   weight: number;
@@ -370,8 +371,13 @@ function passWeight(a: Analysis): number {
   return Math.floor(Math.abs(dif));
 }
 
-/** Picks the move for the turn. */
-export function planTurn(state: GameState, me: PlayerId, rng: RandomSource): GameAction {
+/** Picks the move for the turn, with the weights changed by the bot's personality. */
+export function planTurn(
+  state: GameState,
+  me: PlayerId,
+  rng: RandomSource,
+  personality: BotPersonality = NEUTRAL_PERSONALITY,
+): GameAction {
   const a = analyze(state, me);
   const pass: GameAction = { type: 'PASS', player: me };
   const myTotal = a.board[me].total;
@@ -389,7 +395,8 @@ export function planTurn(state: GameState, me: PlayerId, rng: RandomSource): Gam
     options.push({ weight: leaderWeight(a, rng), action: { type: 'ACTIVATE_LEADER', player: me } });
   }
   options.push({ weight: passWeight(a), action: pass });
-  for (const o of options) o.weight = Math.max(0, o.weight);
+  for (const o of options)
+    o.weight = Math.max(0, personalWeight(state, o.action, o.weight, personality));
 
   const total = options.reduce((sum, o) => sum + o.weight, 0);
   if (total === 0) {

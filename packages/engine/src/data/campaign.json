@@ -1,0 +1,82 @@
+[
+  {
+    "id": "tavern-keeper",
+    "premade": 3,
+    "leader": 58,
+    "extraCards": [[86, 1]],
+    "difficulty": "easy",
+    "mutators": [],
+    "personality": { "pass": 1.5 },
+    "reward": 86
+  },
+  {
+    "id": "spymaster",
+    "premade": 2,
+    "leader": 57,
+    "extraCards": [[72, 1]],
+    "difficulty": "easy",
+    "mutators": [],
+    "personality": { "spy": 3 },
+    "reward": 72
+  },
+  {
+    "id": "wild-hunter",
+    "premade": 4,
+    "leader": 93,
+    "extraCards": [[108, 1]],
+    "difficulty": "normal",
+    "mutators": [],
+    "personality": { "pass": 0.6, "unit": 1.2 },
+    "reward": 108
+  },
+  {
+    "id": "forest-witch",
+    "premade": 5,
+    "leader": 96,
+    "extraCards": [[126, 1]],
+    "difficulty": "normal",
+    "mutators": ["lingeringWeather"],
+    "personality": { "weather": 3 },
+    "reward": 126
+  },
+  {
+    "id": "elf-scout",
+    "premade": 6,
+    "leader": 141,
+    "extraCards": [[154, 1]],
+    "difficulty": "normal",
+    "mutators": [],
+    "personality": { "special": 2, "leader": 2 },
+    "reward": 154
+  },
+  {
+    "id": "squirrel-captain",
+    "premade": 7,
+    "leader": 143,
+    "extraCards": [[166, 1]],
+    "difficulty": "hard",
+    "mutators": [],
+    "personality": { "pass": 0.8 },
+    "reward": 166
+  },
+  {
+    "id": "dragon-envoy",
+    "premade": 6,
+    "leader": 139,
+    "extraCards": [[175, 1]],
+    "difficulty": "hard",
+    "mutators": ["inspiration"],
+    "personality": { "unit": 1.3 },
+    "reward": 175
+  },
+  {
+    "id": "jarl",
+    "premade": 8,
+    "leader": 211,
+    "extraCards": [[197, 1]],
+    "difficulty": "hard",
+    "mutators": ["fullHands"],
+    "personality": { "leader": 2 },
+    "reward": 197
+  }
+]

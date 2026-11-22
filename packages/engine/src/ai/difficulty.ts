@@ -6,6 +6,7 @@ import type { GameAction } from '../model/actions';
 import { opponentOf, type PlayerId } from '../model/ids';
 import type { GameState } from '../model/state';
 import { chooseAiAction } from './index';
+import type { BotPersonality } from './personality';
 
 export const AI_DIFFICULTIES = ['easy', 'normal', 'hard'] as const;
 export type AiDifficulty = (typeof AI_DIFFICULTIES)[number];
@@ -15,6 +16,8 @@ export interface SearchOptions {
   samples?: number;
   /** Stops early when it returns true (e.g. a time budget); at least one sample always runs. */
   shouldStop?: () => boolean;
+  /** Weight multipliers of the bot's own moves (the hard bot uses them in its simulations). */
+  personality?: BotPersonality;
 }
 
 /** Chance that the easy bot plays a random card instead of its planned move. */
@@ -36,9 +39,9 @@ export function chooseAiActionFor(
 ): GameAction | null {
   switch (difficulty) {
     case 'easy':
-      return easyAiAction(state, player, rng);
+      return easyAiAction(state, player, rng, options.personality);
     case 'normal':
-      return chooseAiAction(state, player, rng);
+      return chooseAiAction(state, player, rng, options.personality);
     case 'hard':
       return searchAiAction(state, player, rng, options);
   }
@@ -52,8 +55,9 @@ export function easyAiAction(
   state: GameState,
   player: PlayerId,
   rng: RandomSource,
+  personality?: BotPersonality,
 ): GameAction | null {
-  const planned = chooseAiAction(state, player, rng);
+  const planned = chooseAiAction(state, player, rng, personality);
   if (!planned || !isTurnDecision(state, player)) return planned;
   if (rng.float() >= EASY_BLUNDER_CHANCE) return planned;
   const plays = getLegalActions(state, player).filter((a) => a.type === 'PLAY_CARD');
@@ -103,11 +107,17 @@ function evaluate(state: GameState, player: PlayerId): number {
  * (not just the current round) matters in Gwent: winning a round with too many cards
  * usually loses the match.
  */
-function rollout(state: GameState, player: PlayerId, rng: RandomSource): number {
+function rollout(
+  state: GameState,
+  player: PlayerId,
+  rng: RandomSource,
+  personality?: BotPersonality,
+): number {
   let current = state;
   for (let step = 0; step < MAX_ROLLOUT_STEPS && current.phase !== 'gameOver'; step++) {
     const action =
-      chooseAiAction(current, player, rng) ?? chooseAiAction(current, opponentOf(player), rng);
+      chooseAiAction(current, player, rng, personality) ??
+      chooseAiAction(current, opponentOf(player), rng);
     if (!action) break;
     const result = applyAction(current, action);
     if (!result.ok) break;
@@ -140,9 +150,9 @@ export function searchAiAction(
   state: GameState,
   player: PlayerId,
   rng: RandomSource,
-  { samples = DEFAULT_SAMPLES, shouldStop }: SearchOptions = {},
+  { samples = DEFAULT_SAMPLES, shouldStop, personality }: SearchOptions = {},
 ): GameAction | null {
-  if (!isTurnDecision(state, player)) return chooseAiAction(state, player, rng);
+  if (!isTurnDecision(state, player)) return chooseAiAction(state, player, rng, personality);
   const moves = distinctMoves(state, getLegalActions(state, player));
   if (moves.length <= 1) return moves[0] ?? null;
 
@@ -151,7 +161,7 @@ export function searchAiAction(
     const world = determinize(state, player, rng);
     moves.forEach((move, i) => {
       const result = applyAction(world, move);
-      if (result.ok) totals[i]! += rollout(result.state, player, rng);
+      if (result.ok) totals[i]! += rollout(result.state, player, rng, personality);
     });
     if (shouldStop?.()) break;
   }

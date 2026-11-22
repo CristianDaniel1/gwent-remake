@@ -176,3 +176,36 @@ export {
   type CardCounts,
   type CollectionIssue,
 } from './collection/collection';
+
+// Achievements: facts of each finished match and the goals measured over them
+export {
+  ACHIEVEMENTS,
+  achievementProgress,
+  BIG_ROUND_POINTS,
+  CRUSHING_MARGIN,
+  findAchievement,
+  SPY_MASTER_SPIES,
+  VETERAN_WINS,
+  type AchievementDef,
+  type AchievementProgress,
+} from './achievements/achievements';
+export {
+  MATCH_ORIGINS,
+  matchFacts,
+  MatchFactsSchema,
+  replayMatch,
+  type MatchFacts,
+  type MatchOrigin,
+} from './achievements/facts';
+
+// Campaign: tavern opponents with their decks, bot personalities and hero rewards
+export {
+  BotPersonalitySchema,
+  MOVE_KINDS,
+  moveKind,
+  NEUTRAL_PERSONALITY,
+  type BotPersonality,
+  type MoveKind,
+} from './ai/personality';
+export { buildCampaign, isCampaignOpen, type CampaignOpponent } from './campaign/campaign';
+export { CAMPAIGN_OPPONENTS, findCampaignOpponent } from './data/campaign';
