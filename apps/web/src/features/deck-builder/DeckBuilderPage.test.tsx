@@ -39,22 +39,51 @@ describe('DeckBuilderPage with the collection', () => {
 
   afterEach(() => useSettingsStore.getState().update({ cardMode: 'free' }));
 
-  it('blocks a deck with cards the account does not own until they are removed', async () => {
-    signedInWithStarter();
-    useSettingsStore.getState().update({ cardMode: 'collection' });
+  const withMissingCard = () => {
     const [missing] = rewardTrack('realms');
     if (missing === undefined) throw new Error('empty realms track');
     const deck = currentDeck();
     useDecksStore.setState((state) => ({
       decks: { ...state.decks, realms: { ...deck, cards: [...deck.cards, [missing, 1]] } },
+      ownedDecks: {
+        ...state.ownedDecks,
+        realms: { ...deck, cards: [...deck.cards, [missing, 1]] },
+      },
     }));
+    return missing;
+  };
+  const ownedDeckHas = (cardId: number) =>
+    useDecksStore.getState().ownedDecks.realms.cards.some(([id]) => id === cardId);
+  const freeDeckHas = (cardId: number) =>
+    useDecksStore.getState().decks.realms.cards.some(([id]) => id === cardId);
+
+  it('edits a separate deck made only of owned cards, keeping the free deck', async () => {
+    signedInWithStarter();
+    useSettingsStore.getState().update({ cardMode: 'collection' });
+    const missing = withMissingCard();
     renderWithProviders(<DeckBuilderPage />);
 
-    expect(await screen.findByText('O baralho tem 1 carta que você não tem.')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Iniciar jogo' })).toBeDisabled();
-    await userEvent.click(screen.getByRole('button', { name: 'Tirar as cartas que não tenho' }));
-    expect(currentDeck().cards.some(([cardId]) => cardId === missing)).toBe(false);
-    expect(screen.queryByText(/que você não tem/)).not.toBeInTheDocument();
+    await waitFor(() => expect(ownedDeckHas(missing)).toBe(false));
+    expect(useDecksStore.getState().pool).toBe('owned');
+    expect(freeDeckHas(missing)).toBe(true);
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Iniciar jogo' })).toBeEnabled());
+  });
+
+  it('limits a campaign deck to the owned cards even in the free mode', async () => {
+    signedInWithStarter();
+    const missing = withMissingCard();
+    renderWithProviders(<DeckBuilderPage />, {
+      route: { path: '/deck-builder', entry: '/deck-builder?campaign=tavern-keeper' },
+    });
+
+    await waitFor(() => expect(ownedDeckHas(missing)).toBe(false));
+    expect(screen.getByText('Seu oponente: Bram, o taverneiro')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Desafiar' })).toBeEnabled());
+  });
+
+  it('uses the free decks without the collection', () => {
+    renderWithProviders(<DeckBuilderPage />);
+    expect(useDecksStore.getState().pool).toBe('free');
   });
 });
 

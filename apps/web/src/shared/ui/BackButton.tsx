@@ -5,11 +5,13 @@ import { cn } from '@/shared/lib/cn';
 interface BackButtonProps {
   onClick: () => void;
   className?: string;
+  label?: string;
 }
 
 export const BackButton = ({
   onClick,
   className = 'absolute top-[1cqw] left-[1cqw]',
+  label,
 }: BackButtonProps) => {
   const { t: translate } = useTranslation();
   return (
@@ -22,7 +24,7 @@ export const BackButton = ({
       )}
     >
       <ArrowLeft aria-hidden className="size-[1.2cqw]" />
-      {translate('deckBuilder.back')}
+      {label ?? translate('deckBuilder.back')}
     </button>
   );
 };

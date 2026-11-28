@@ -1,5 +1,6 @@
-import { findCardDef, type DeckList } from '@gwent/engine';
+import { findCardDef, leadersOf, type DeckList } from '@gwent/engine';
 import { describe, expect, it } from 'vitest';
+import { fitOwnedDeck } from './collection';
 import { addCopy, copiesLeft, removeCopy } from './deck-edit';
 import { deckToJson, parseDeckFile } from './deck-file';
 import { matchesFilter } from './filters';
@@ -77,5 +78,29 @@ describe('filters', () => {
     expect(matchesFilter(harpy, 'close')).toBe(true);
     expect(matchesFilter(harpy, 'ranged')).toBe(true);
     expect(matchesFilter(harpy, 'siege')).toBe(false);
+  });
+});
+
+describe('fitOwnedDeck', () => {
+  it('drops the copies the account lacks and swaps a leader it does not own', () => {
+    const [leader, other] = leadersOf('realms');
+    if (!leader || !other) throw new Error('realms needs two leaders');
+    const owned = new Map([
+      [other.id, 1],
+      [BALLISTA, 1],
+    ]);
+    const deck: DeckList = {
+      faction: 'realms',
+      leader: leader.id,
+      cards: [
+        [BALLISTA, 2],
+        [DECOY, 1],
+      ],
+    };
+    expect(fitOwnedDeck(deck, owned)).toEqual({
+      faction: 'realms',
+      leader: other.id,
+      cards: [[BALLISTA, 1]],
+    });
   });
 });

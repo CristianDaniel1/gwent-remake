@@ -6,7 +6,7 @@ import {
   type DeckList,
   type PlayerId,
 } from '@gwent/engine';
-import { useDecksStore } from '../store/decks.store';
+import { selectCurrentDeck, useDecksStore } from '../store/decks.store';
 
 /**
  * Picks the decks of both players for a match.
@@ -15,8 +15,9 @@ import { useDecksStore } from '../store/decks.store';
  * @returns The decks by player, or null when the player's deck is not valid.
  */
 export const matchDecks = (seed: number): Record<PlayerId, DeckList> | null => {
-  const { faction, decks, opponent } = useDecksStore.getState();
-  const human = decks[faction];
+  const state = useDecksStore.getState();
+  const { opponent } = state;
+  const human = selectCurrentDeck(state);
   if (validateDeck(human).length) return null;
   if (opponent.kind === 'custom' && !validateDeck(opponent.deck).length) {
     return { p1: human, p2: opponent.deck };

@@ -235,6 +235,7 @@ describe('MatchesService.record', () => {
       campaignOpponent: 'tavern-keeper',
     });
     expect(campaign.ensureCampaignMatch).toHaveBeenCalledWith(
+      PROFILE_ID,
       expect.objectContaining({ campaignOpponent: 'tavern-keeper' }),
     );
     expect(campaign.recordWin).toHaveBeenCalledWith(PROFILE_ID, 'tavern-keeper');

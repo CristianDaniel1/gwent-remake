@@ -1,5 +1,6 @@
 import { findCardDef, type Faction } from '@gwent/engine';
 import type { RewardTrack } from '@gwent/shared';
+import { Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useCardText } from '@/shared/i18n/useCardText';
 import { useFactionText } from '@/shared/i18n/useFactionText';
@@ -19,26 +20,28 @@ export const TrackCard = ({ faction, track }: TrackCardProps) => {
   const title = factionText(faction);
 
   return (
-    <section
-      aria-label={title}
-      className="flex w-[14cqw] flex-col items-center gap-[0.5cqw] rounded border border-gold/30 bg-ink/70 p-[0.8cqw] text-center"
-    >
-      <h2 className="flex items-center gap-[0.4cqw] text-[1.05cqw] text-gold">
-        <FactionShield faction={faction} className="size-[1.4cqw]" />
-        {title}
-      </h2>
+    <section aria-label={title} className="collection-track">
+      <FactionShield faction={faction} className="size-[3cqw]" />
+      <h2 className="text-[1.15cqw] text-gold-light">{title}</h2>
       {next ? (
         <>
-          <p className="text-[0.85cqw] text-[tan]">{translate('collection.next')}</p>
-          <div className="h-[11cqw] w-[5.8cqw]">
+          <p className="text-[0.8cqw] tracking-[0.3em] text-tan uppercase">
+            {translate('collection.next')}
+          </p>
+          <div className="relative h-[11.5cqw] w-[6.1cqw]">
+            <span aria-hidden className="collection-track-glow animate-turn-pulse" />
             <GameCard def={next} size="fill" lift={false} label={cardText(next).name} />
           </div>
-          <p className="text-[0.85cqw]">
+          <p className="text-[0.95cqw] text-parchment-dark">{cardText(next).name}</p>
+          <p className="text-[0.85cqw] text-tan">
             {translate('collection.remaining', { count: track.remaining })}
           </p>
         </>
       ) : (
-        <p className="text-[0.95cqw] text-lime-300">{translate('collection.complete')}</p>
+        <p className="flex flex-1 items-center gap-[0.4cqw] text-[1.05cqw] text-lime-300">
+          <Check aria-hidden className="size-[1.2cqw]" />
+          {translate('collection.complete')}
+        </p>
       )}
     </section>
   );

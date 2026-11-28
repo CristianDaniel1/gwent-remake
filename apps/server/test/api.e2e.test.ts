@@ -511,6 +511,17 @@ describe.skipIf(!databaseUrl)('API (e2e, gwent_test database)', () => {
         .expect(422);
     });
 
+    it('rejects a campaign match played with cards the account does not own', async () => {
+      const { agent, profile } = await signUp();
+      const mirror = { p1: opponent.deck, p2: opponent.deck };
+      const { seed, actions, mutators } = playBotMatch(5, mirror, [...opponent.mutators]);
+      const response = await agent
+        .post(`/api/profiles/${profile.id}/matches`)
+        .send({ seed, decks: mirror, mutators, actions, campaignOpponent: opponent.id })
+        .expect(422);
+      expect(toError(response.body).message).toBe('The deck uses cards the account does not own');
+    });
+
     it("keeps a player's campaign to that player", async () => {
       const owner = await signUp('Ciri');
       const intruder = await signUp('Yennefer');

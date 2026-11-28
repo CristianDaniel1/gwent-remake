@@ -1,46 +1,44 @@
-import { CAMPAIGN_OPPONENTS } from '@gwent/engine';
-import { useTranslation } from 'react-i18next';
+import { findCampaignOpponent } from '@gwent/engine';
+import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { useAccount } from '@/features/server';
 import { BackButton } from '@/shared/ui/BackButton';
 import { Stage } from '@/shared/ui/Stage';
-import { OpponentCard } from './components/OpponentCard';
+import { CampaignHeader } from './components/CampaignHeader';
+import { CampaignTrail } from './components/CampaignTrail';
+import { OpponentDetails } from './components/OpponentDetails';
 import { useBeatenOpponents } from './hooks/useBeatenOpponents';
-import { opponentStatus } from './lib/campaign-status';
+import { nextOpponentId, opponentStatus } from './lib/campaign-status';
 
 export const CampaignPage = () => {
-  const { t: translate } = useTranslation();
   const navigate = useNavigate();
-  const { profile, checking } = useAccount();
   const { beaten, loading } = useBeatenOpponents();
+  const [pickedId, setPickedId] = useState<string>();
+  const selected = findCampaignOpponent(pickedId ?? nextOpponentId(beaten));
 
   return (
-    <Stage scene="history">
-      <div className="absolute inset-0 flex flex-col items-center gap-[1.2cqw] overflow-y-auto bg-black/80 px-[4cqw] py-[3cqw]">
+    <Stage scene="campaign">
+      <div
+        aria-hidden
+        className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_40%,rgba(0,0,0,0.35),rgba(0,0,0,0.9)_80%)]"
+      />
+      <div
+        aria-hidden
+        className="absolute inset-x-0 top-0 h-[28%] bg-gradient-to-b from-black/80 to-transparent"
+      />
+      <div
+        aria-hidden
+        className="absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-black via-black/85 to-transparent"
+      />
+      <div className="absolute inset-0 flex flex-col items-center px-[4cqw] pt-[2cqw] pb-[2.2cqw]">
         <BackButton onClick={() => void navigate('/')} />
-        <h1 className="text-[2.4cqw] text-gold">{translate('campaign.title')}</h1>
-        <p className="max-w-[55cqw] text-center text-[1cqw] text-[tan]">
-          {translate('campaign.intro')}
-        </p>
-        {!checking && !profile && (
-          <p className="max-w-[55cqw] text-center text-[1cqw]">{translate('campaign.noAccount')}</p>
-        )}
-        <p className="text-[1.1cqw] text-gold-light">
-          {translate('campaign.progress', {
-            beaten: beaten.size,
-            total: CAMPAIGN_OPPONENTS.length,
-          })}
-        </p>
+        <CampaignHeader beaten={beaten.size} />
         {!loading && (
-          <ol className="grid grid-cols-2 gap-[0.8cqw]">
-            {CAMPAIGN_OPPONENTS.map((opponent) => (
-              <OpponentCard
-                key={opponent.id}
-                opponent={opponent}
-                status={opponentStatus(opponent.id, beaten)}
-              />
-            ))}
-          </ol>
+          <>
+            <CampaignTrail beaten={beaten} selectedId={selected?.id ?? ''} onSelect={setPickedId} />
+            {selected && (
+              <OpponentDetails opponent={selected} status={opponentStatus(selected.id, beaten)} />
+            )}
+          </>
         )}
       </div>
     </Stage>

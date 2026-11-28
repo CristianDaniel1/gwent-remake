@@ -41,12 +41,15 @@ export class MatchesService implements MatchRecorder {
    * @throws NotFoundException - When the profile does not exist.
    * @throws ConflictException - When this match was already recorded.
    * @throws UnprocessableEntityException - When the match cannot be replayed or did not finish, or
-   * a campaign match does not use the opponent's deck and rules.
+   * a campaign match does not use the opponent's deck and rules or uses cards the account does
+   * not own.
    */
   async record(profileId: string, input: CreateMatch): Promise<MatchSummary> {
     await this.profiles.ensureExists(profileId);
     const { campaignOpponent } = input;
-    if (campaignOpponent) this.campaign.ensureCampaignMatch({ ...input, campaignOpponent });
+    if (campaignOpponent) {
+      await this.campaign.ensureCampaignMatch(profileId, { ...input, campaignOpponent });
+    }
     const outcome = this.replayer.replay(input);
     const { result, rounds } = outcome;
     const facts = matchFacts(outcome, 'p1', 'bot');

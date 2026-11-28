@@ -281,6 +281,185 @@ textarea {
     @apply mt-[0.4cqw] text-[1.3cqw] text-tan/60;
   }
 
+  .campaign-trail-line {
+    @apply h-[0.2cqw];
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--color-frame) 4%,
+      var(--color-frame) 96%,
+      transparent
+    );
+  }
+  .campaign-trail-progress {
+    background: linear-gradient(90deg, transparent, #f0a030 6%, #ffd864);
+    box-shadow: 0 0 0.8cqw rgba(240, 160, 48, 0.7);
+  }
+
+  .campaign-medallion {
+    @apply relative size-[5.2cqw] rotate-45 overflow-hidden bg-ink;
+    border: 0.15cqw solid var(--color-frame);
+    box-shadow:
+      0 0 0 0.25cqw rgba(0, 0, 0, 0.8),
+      0 0.3cqw 1cqw rgba(0, 0, 0, 0.9);
+    transition:
+      scale 0.25s,
+      border-color 0.25s,
+      box-shadow 0.25s,
+      filter 0.25s;
+  }
+  .campaign-medallion-portrait {
+    @apply absolute -inset-[35%] -rotate-45 bg-no-repeat;
+    background-size: 185%;
+    background-position: 50% 22%;
+  }
+  .campaign-medallion-beaten {
+    border-color: #c9a45c;
+  }
+  .campaign-medallion-open {
+    border-color: var(--color-gold);
+  }
+  .campaign-medallion-locked {
+    filter: grayscale(1) brightness(0.4);
+  }
+  .group:hover .campaign-medallion,
+  .group:focus-visible .campaign-medallion,
+  .campaign-medallion-selected {
+    scale: 1.14;
+    border-color: var(--color-frame-bright);
+    box-shadow:
+      0 0 0 0.25cqw rgba(0, 0, 0, 0.8),
+      0 0 1.4cqw rgba(240, 160, 48, 0.75);
+  }
+  .group:hover .campaign-medallion-locked,
+  .group:focus-visible .campaign-medallion-locked {
+    filter: grayscale(1) brightness(0.6);
+  }
+  .campaign-medallion-selected.campaign-medallion-locked {
+    filter: grayscale(0.7) brightness(0.65);
+  }
+  .group:focus-visible .campaign-medallion {
+    outline: 0.12cqw solid var(--color-gold);
+    outline-offset: 0.3cqw;
+  }
+  .campaign-medallion-beacon {
+    @apply absolute size-[6.2cqw] rotate-45;
+    box-shadow: 0 0 1.6cqw 0.3cqw rgba(240, 160, 48, 0.75);
+  }
+  .campaign-medallion-badge {
+    @apply absolute bottom-[0.2cqw] flex size-[1.6cqw] items-center justify-center rounded-full text-ink;
+    background: radial-gradient(circle at 35% 30%, #fff1c2, #d9a441 60%, #8a6220);
+    box-shadow: 0 0 0.5cqw rgba(0, 0, 0, 0.9);
+  }
+
+  .campaign-details {
+    @apply relative flex w-[84cqw] items-center gap-[2.6cqw] px-[3cqw] py-[1.6cqw];
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(8, 6, 4, 0.82) 10%,
+      rgba(8, 6, 4, 0.82) 90%,
+      transparent
+    );
+  }
+  .campaign-details::before,
+  .campaign-details::after {
+    @apply absolute inset-x-0 h-[0.08cqw] content-[''];
+    background: linear-gradient(90deg, transparent, var(--color-frame), transparent);
+  }
+  .campaign-details::before {
+    top: 0;
+  }
+  .campaign-details::after {
+    bottom: 0;
+  }
+
+  .campaign-rule {
+    @apply rounded-[0.2cqw] px-[0.6cqw] py-[0.1cqw] text-parchment-dark;
+    border: 0.08cqw solid var(--color-frame);
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .campaign-reward-glow {
+    @apply absolute -inset-[1.6cqw];
+    background: radial-gradient(closest-side, rgba(240, 160, 48, 0.5), transparent);
+  }
+
+  .collection-progress {
+    @apply relative h-[0.6cqw] w-[24cqw] overflow-hidden rounded-full bg-white/10;
+    box-shadow: inset 0 0 0 0.06cqw var(--color-frame);
+  }
+  .collection-progress-fill {
+    @apply h-full rounded-full;
+    background: linear-gradient(90deg, #b07a2a, #f0a030 60%, #ffd864);
+    box-shadow: 0 0 0.6cqw rgba(240, 160, 48, 0.7);
+  }
+
+  .collection-tab {
+    @apply relative cursor-pointer pb-[0.3cqw] font-display text-[1.4cqw] tracking-[0.08em] text-tan transition-colors;
+    text-shadow: 0 0.1cqw 0.25cqw #000;
+  }
+  .collection-tab::after {
+    @apply absolute inset-x-0 bottom-0 h-[0.12cqw] scale-x-0 content-[''];
+    background: linear-gradient(90deg, transparent, #f0a030, transparent);
+    transition: scale 0.25s;
+  }
+  .collection-tab:hover {
+    @apply text-gold-light;
+  }
+  .collection-tab-active {
+    @apply text-gold;
+  }
+  .collection-tab-active::after {
+    @apply scale-x-100;
+  }
+
+  .collection-filter {
+    @apply flex cursor-pointer items-center gap-[0.4cqw] rounded-full px-[0.9cqw] py-[0.3cqw] text-[1cqw] text-tan transition-colors;
+    border: 0.08cqw solid transparent;
+  }
+  .collection-filter:hover {
+    @apply text-gold-light;
+    border-color: var(--color-frame);
+  }
+  .collection-filter-active {
+    @apply text-gold-light;
+    border-color: rgba(240, 160, 48, 0.7);
+    background: rgba(240, 160, 48, 0.12);
+    box-shadow: 0 0 0.6cqw rgba(240, 160, 48, 0.25);
+  }
+
+  .collection-shelves {
+    @apply relative flex min-h-0 w-full flex-1 flex-col gap-[1.6cqw] overflow-y-auto px-[2cqw] py-[1.4cqw];
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(8, 6, 4, 0.7) 6%,
+      rgba(8, 6, 4, 0.7) 94%,
+      transparent
+    );
+    border-block: 0.08cqw solid;
+    border-image: linear-gradient(90deg, transparent, var(--color-frame), transparent) 1;
+  }
+  .collection-shelf-title {
+    @apply flex items-center gap-[0.6cqw] pb-[0.4cqw] font-display text-[1.3cqw] text-gold-light;
+    border-bottom: 0.06cqw solid;
+    border-image: linear-gradient(90deg, var(--color-frame), transparent 70%) 1;
+  }
+
+  .collection-track {
+    @apply relative flex w-[15cqw] flex-col items-center gap-[0.5cqw] px-[0.8cqw] py-[1cqw] text-center;
+    background: linear-gradient(180deg, rgba(40, 30, 18, 0.7), rgba(10, 8, 5, 0.85));
+    border: 0.08cqw solid var(--color-frame);
+    box-shadow:
+      inset 0 0 1.2cqw rgba(0, 0, 0, 0.8),
+      0 0.3cqw 1cqw rgba(0, 0, 0, 0.7);
+  }
+  .collection-track-glow {
+    @apply absolute -inset-[1.4cqw];
+    background: radial-gradient(closest-side, rgba(240, 160, 48, 0.45), transparent);
+  }
+
   .score-number {
     @apply leading-none font-bold text-black;
     text-shadow:

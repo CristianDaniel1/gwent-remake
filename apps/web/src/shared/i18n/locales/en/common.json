@@ -113,11 +113,7 @@
     "codeCopyFailed": "Could not copy: select the code and copy it manually.",
     "codePaste": "Paste the code of another deck",
     "codeLoad": "Load",
-    "codeInvalid": "Invalid deck code.",
-    "notOwned_one": "The deck has {{count}} card you do not own.",
-    "notOwned_other": "The deck has {{count}} cards you do not own.",
-    "fitCollection": "Remove the cards I do not own",
-    "leaderNotOwned": "You do not own this leader: pick another."
+    "codeInvalid": "Invalid deck code."
   },
   "rotateHint": "Rotate your device for a better view",
   "server": {
@@ -378,8 +374,8 @@
     "room": "Collection cards only"
   },
   "collection": {
-    "menu": "Collection",
-    "title": "Collection",
+    "menu": "My cards",
+    "title": "My cards",
     "intro": "Every win against the computer gives the next card of the track of your deck's faction. The first win of the day in the daily challenge gives a card too.",
     "owned": "{{owned}} of {{total}} cards",
     "next": "Next card",
@@ -388,6 +384,20 @@
     "complete": "Track complete",
     "locked": "Special heroes and leaders",
     "lockedHint": "They come from achievements (leaders) and the campaign (heroes).",
+    "tabs": {
+      "owned": "My cards",
+      "tracks": "Full collection"
+    },
+    "groups": "Card group",
+    "filters": {
+      "all": "All",
+      "neutral": "Neutral",
+      "special": "Special"
+    },
+    "copiesOwned_one": "You own {{count}} copy",
+    "copiesOwned_other": "You own {{count}} copies",
+    "notOwned": "You do not own this card yet",
+    "empty": "No cards of this group yet.",
     "needAccount": "Create an account or sign in to have a collection."
   },
   "rewardCard": "New card for the collection: {{card}}",
@@ -546,16 +556,28 @@
   "campaign": {
     "menu": "Campaign",
     "title": "Tavern campaign",
-    "intro": "Face the tavern players one at a time with your deck from the deck builder. Each one you beat for the first time gives the hero they play with.",
-    "noAccount": "Without an account, the campaign is kept in this browser and gives no cards. Sign in to win the heroes.",
+    "intro": "Face the tavern players one at a time. Each one beaten for the first time gives the hero they play. With an account, your deck may only hold the cards you have won.",
+    "noAccount": "Without an account, the campaign is kept in this browser, accepts any card and gives no new cards. Sign in to win the heroes.",
     "progress": "{{beaten}} of {{total}} opponents beaten",
-    "reward": "Reward: {{card}}",
     "beaten": "Beaten",
     "locked": "Beat the previous opponent to challenge",
     "challenge": "Challenge",
     "rematch": "Play again",
     "back": "Back to the campaign",
     "heroReward": "New hero for the collection: {{card}}",
+    "chapter": "Challenge {{number}}",
+    "difficulty": "Difficulty",
+    "rules": "Table rules",
+    "normalRules": "Standard rules",
+    "rewardTitle": "Reward",
+    "rewardWon": "Hero won",
+    "next": "Next challenge",
+    "trail": "Campaign opponents",
+    "champion": "You are the tavern champion!",
+    "deckBuilderTitle": "Campaign deck",
+    "deckBuilderOpponent": "Your opponent: {{name}}",
+    "deckBuilderHint": "Only the cards your account owns are shown.",
+    "deckBuilderFree": "Without an account, the campaign uses every card.",
     "opponents": {
       "tavern-keeper": {
         "name": "Bram the tavern keeper",

@@ -1,8 +1,8 @@
-import { validateDeck, type CampaignOpponent } from '@gwent/engine';
+import type { CampaignOpponent } from '@gwent/engine';
 import { useCallback, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { selectCurrentDeck, useDecksStore } from '@/features/deck-builder';
+import { selectDeckOf, useDecksStore } from '@/features/deck-builder';
 import {
   Board,
   randomSeed,
@@ -11,6 +11,7 @@ import {
   useGameStore,
   useUiStore,
 } from '@/features/game';
+import { useProfile } from '@/features/server';
 import { useOpponentText } from '../hooks/useOpponentText';
 import { useCampaignStore } from '../store/campaign.store';
 
@@ -27,13 +28,13 @@ export const CampaignMatch = ({ opponent }: CampaignMatchProps) => {
   const leave = useGameStore((store) => store.leave);
   const resetUi = useUiStore((store) => store.reset);
   const markBeaten = useCampaignStore((store) => store.markBeaten);
+  const hasAccount = !!useProfile();
   useBotTurn();
   useGameSounds();
 
   const start = useCallback(() => {
     resetUi();
-    const deck = selectCurrentDeck(useDecksStore.getState());
-    if (validateDeck(deck).length) return void navigate('/deck-builder', { replace: true });
+    const deck = selectDeckOf(hasAccount ? 'owned' : 'free')(useDecksStore.getState());
     startMatch({
       seed: randomSeed(),
       decks: { p1: deck, p2: opponent.deck },
@@ -42,7 +43,7 @@ export const CampaignMatch = ({ opponent }: CampaignMatchProps) => {
       personality: opponent.personality,
       campaignOpponent: opponent.id,
     });
-  }, [opponent, resetUi, startMatch, navigate]);
+  }, [opponent, hasAccount, resetUi, startMatch]);
 
   useEffect(() => {
     start();

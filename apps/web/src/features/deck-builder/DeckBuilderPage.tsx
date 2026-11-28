@@ -1,4 +1,4 @@
-import { collectionIssues, fitToCollection, validateDeck, type DeckList } from '@gwent/engine';
+import { collectionIssues, validateDeck, type DeckList } from '@gwent/engine';
 import { Server } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import { useEffect, useState } from 'react';
@@ -10,11 +10,14 @@ import { sfx } from '@/shared/audio/audio-manager';
 import { assets } from '@/shared/lib/assets';
 import { BackButton } from '@/shared/ui/BackButton';
 import { Stage } from '@/shared/ui/Stage';
+import { CampaignDeckNote } from './components/CampaignDeckNote';
 import { CardPanel } from './components/CardPanel';
 import { DeckSummary } from './components/DeckSummary';
 import { FactionHeader } from './components/FactionHeader';
 import { OpponentPicker } from './components/OpponentPicker';
+import { useCampaignOpponentParam } from './hooks/useCampaignOpponentParam';
 import { useCardPool } from './hooks/useCardPool';
+import { useDeckPool } from './hooks/useDeckPool';
 import { useDeckFileReader } from './hooks/useDeckFileReader';
 import { collectionCards, deckCards } from './lib/panel-cards';
 import { selectCurrentDeck, useDecksStore } from './store/decks.store';
@@ -37,7 +40,9 @@ export const DeckBuilderPage = () => {
   );
   const { message, setMessage, readDeck } = useDeckFileReader();
   const [serverOpen, setServerOpen] = useState(false);
-  const { owned } = useCardPool();
+  const campaignOpponent = useCampaignOpponentParam();
+  const { owned, hasAccount, usesCollection, loading } = useCardPool(!!campaignOpponent);
+  useDeckPool(usesCollection, owned);
   const ownsDeck = !owned || !collectionIssues(deck, owned).length;
   useEffect(() => sfx.play('menu_opening'), []);
 
@@ -63,7 +68,10 @@ export const DeckBuilderPage = () => {
   return (
     <Stage background={assets.board()}>
       <div className="absolute inset-0 grid grid-cols-[1fr_0.55fr_1fr] grid-rows-[auto_1fr] gap-x-[2cqw] gap-y-[1cqw] bg-black/80 px-[6cqw] pt-[1.5cqw] pb-[1.2cqw]">
-        <BackButton onClick={() => void navigate('/')} />
+        <BackButton
+          onClick={() => void navigate(campaignOpponent ? '/campaign' : '/')}
+          {...(campaignOpponent && { label: translate('campaign.back') })}
+        />
         <button
           type="button"
           onClick={() => setServerOpen(true)}
@@ -89,7 +97,7 @@ export const DeckBuilderPage = () => {
 
         <CardPanel
           title={translateGame('deck.cardCollection')}
-          cards={collectionCards(deck, owned)}
+          cards={loading ? [] : collectionCards(deck, owned)}
           actionLabel={(name) => translate('deckBuilder.addCard', { card: name })}
           onCardClick={(def) => {
             sfx.play('ui_card_bank');
@@ -98,22 +106,26 @@ export const DeckBuilderPage = () => {
         />
 
         <div className="flex flex-col items-center justify-between gap-[1cqw] overflow-y-auto">
+          {campaignOpponent && (
+            <CampaignDeckNote opponentId={campaignOpponent} hasAccount={hasAccount} />
+          )}
           <DeckSummary
             deck={deck}
             onLeader={setLeader}
             owned={owned}
-            onFitCollection={() => {
-              if (owned) importDeck(fitToCollection(deck, owned));
-            }}
+            {...(campaignOpponent && { startLabel: translate('campaign.challenge') })}
             onStart={() => {
-              if (!validateDeck(deck).length && ownsDeck) void navigate('/game');
+              if (validateDeck(deck).length || !ownsDeck) return;
+              void navigate(campaignOpponent ? `/campaign/${campaignOpponent}` : '/game');
             }}
           />
-          <OpponentPicker
-            opponent={opponent}
-            onUpload={importOpponentDeck}
-            onRandom={() => setOpponent({ kind: 'random' })}
-          />
+          {!campaignOpponent && (
+            <OpponentPicker
+              opponent={opponent}
+              onUpload={importOpponentDeck}
+              onRandom={() => setOpponent({ kind: 'random' })}
+            />
+          )}
         </div>
 
         <CardPanel

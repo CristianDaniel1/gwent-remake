@@ -1,20 +1,23 @@
-import { FACTIONS } from '@gwent/engine';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { AccountForm, useAccount, useCollection } from '@/features/server';
-import { useCardText } from '@/shared/i18n/useCardText';
 import { ONLINE_MENU_PATH } from '@/shared/constants/routes';
 import { BackButton } from '@/shared/ui/BackButton';
 import { Stage } from '@/shared/ui/Stage';
-import { TrackCard } from './components/TrackCard';
-import { collectionTotals, missingSpecials } from './lib/collection-stats';
+import { CollectionProgress } from './components/CollectionProgress';
+import { CollectionTabs } from './components/CollectionTabs';
+import { OwnedCards } from './components/OwnedCards';
+import { RewardTracks } from './components/RewardTracks';
+import type { CollectionTab } from './interfaces/collection';
+import { collectionTotals } from './lib/collection-stats';
 
 export const CollectionPage = () => {
   const { t: translate } = useTranslation();
   const navigate = useNavigate();
-  const cardText = useCardText();
   const { online, checking, failed, profile } = useAccount();
   const collection = useCollection();
+  const [tab, setTab] = useState<CollectionTab>('owned');
 
   const content = () => {
     if (checking) return null;
@@ -30,37 +33,35 @@ export const CollectionPage = () => {
     }
     if (!collection.data) return null;
     const owned = new Map(collection.data.cards);
-    const totals = collectionTotals(owned);
-    const missing = missingSpecials(owned);
-    const { tracks } = collection.data;
+    const { owned: ownedCount, total } = collectionTotals(owned);
     return (
       <>
-        <p className="text-[1.1cqw] text-gold-light">{translate('collection.owned', totals)}</p>
-        <div className="flex flex-wrap justify-center gap-[1cqw]">
-          {FACTIONS.map((faction) => {
-            const track = tracks[faction];
-            return track && <TrackCard key={faction} faction={faction} track={track} />;
-          })}
+        <CollectionProgress owned={ownedCount} total={total} />
+        <CollectionTabs current={tab} onChange={setTab} />
+        <div
+          role="tabpanel"
+          aria-label={translate(`collection.tabs.${tab}`)}
+          className="flex min-h-0 w-full flex-1 flex-col items-center gap-[1cqw]"
+        >
+          {tab === 'owned' ? (
+            <OwnedCards owned={owned} />
+          ) : (
+            <RewardTracks owned={owned} tracks={collection.data.tracks} />
+          )}
         </div>
-        {!!missing.length && (
-          <section className="flex max-w-[70cqw] flex-col items-center gap-[0.4cqw] text-center">
-            <h2 className="text-[1.15cqw] text-gold">{translate('collection.locked')}</h2>
-            <p className="text-[0.9cqw] text-[tan]">{translate('collection.lockedHint')}</p>
-            <p className="text-[0.9cqw]">{missing.map((def) => cardText(def).name).join(' · ')}</p>
-          </section>
-        )}
       </>
     );
   };
 
   return (
     <Stage scene="history">
-      <div className="absolute inset-0 flex flex-col items-center gap-[1.2cqw] overflow-y-auto bg-black/80 px-[4cqw] py-[3cqw]">
+      <div
+        aria-hidden
+        className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_20%,rgba(0,0,0,0.55),rgba(0,0,0,0.92)_75%)]"
+      />
+      <div className="absolute inset-0 flex flex-col items-center gap-[1cqw] px-[4cqw] pt-[2cqw] pb-[1.6cqw]">
         <BackButton onClick={() => void navigate(ONLINE_MENU_PATH)} />
         <h1 className="text-[2.4cqw] text-gold">{translate('collection.title')}</h1>
-        <p className="max-w-[50cqw] text-center text-[1cqw] text-[tan]">
-          {translate('collection.intro')}
-        </p>
         {content()}
       </div>
     </Stage>

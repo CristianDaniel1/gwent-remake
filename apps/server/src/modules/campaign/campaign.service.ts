@@ -1,26 +1,39 @@
 import { Injectable, UnprocessableEntityException } from '@nestjs/common';
 import { findCampaignOpponent } from '@gwent/engine';
 import type { CampaignProgress, CreateMatch } from '@gwent/shared';
+import { CollectionService } from '../collection/collection.service';
 import { CampaignRepository } from './campaign.repository';
 import { matchesCampaignOpponent } from './helpers/campaign-match';
 
 /** Campaign of each account: the tavern opponents it beat and the heroes they gave. */
 @Injectable()
 export class CampaignService {
-  constructor(private readonly victories: CampaignRepository) {}
+  constructor(
+    private readonly victories: CampaignRepository,
+    private readonly collection: CollectionService,
+  ) {}
 
   /**
-   * Checks that a match sent as a campaign match was played against that opponent.
+   * Checks that a match sent as a campaign match was played against that opponent, with a deck
+   * made only of cards the account owns.
    *
+   * @param profileId - Account that played (always p1).
    * @param match - Recorded match with its campaign opponent.
-   * @throws UnprocessableEntityException - When the opponent does not exist or p2 did not use its
-   * deck and rules.
+   * @throws UnprocessableEntityException - When the opponent does not exist, p2 did not use its
+   * deck and rules, or p1 used cards the account does not own.
    */
-  ensureCampaignMatch(match: CreateMatch & { campaignOpponent: string }): void {
+  async ensureCampaignMatch(
+    profileId: string,
+    match: CreateMatch & { campaignOpponent: string },
+  ): Promise<void> {
     const opponent = findCampaignOpponent(match.campaignOpponent);
     if (!opponent) throw new UnprocessableEntityException('Unknown campaign opponent');
     if (!matchesCampaignOpponent(match, opponent)) {
       throw new UnprocessableEntityException('The match does not use the opponent deck and rules');
+    }
+    const issues = await this.collection.deckIssues(profileId, match.decks.p1);
+    if (issues.length) {
+      throw new UnprocessableEntityException('The deck uses cards the account does not own');
     }
   }
 

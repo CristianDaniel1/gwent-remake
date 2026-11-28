@@ -8,7 +8,7 @@ import { type CardFilter } from '../interfaces/filters';
 import { FILTER_LABELS } from '../data/filters';
 import type { PanelCard } from '../interfaces/panel-cards';
 import { CardFilters } from './CardFilters';
-import { CardTile } from './CardTile';
+import { CardTile } from '@/shared/ui/CardTile';
 
 interface CardPanelProps {
   title: string;

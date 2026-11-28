@@ -21,16 +21,11 @@ interface DeckSummaryProps {
   onStart: () => void;
   /** Cards of the account when playing with the collection. */
   owned?: CardCounts | undefined;
-  onFitCollection: () => void;
+  /** Text of the start button (the default starts a match against the computer). */
+  startLabel?: string;
 }
 
-export const DeckSummary = ({
-  deck,
-  onLeader,
-  onStart,
-  owned,
-  onFitCollection,
-}: DeckSummaryProps) => {
+export const DeckSummary = ({ deck, onLeader, onStart, owned, startLabel }: DeckSummaryProps) => {
   const { t: translate } = useTranslation();
   const { t: translateGame } = useTranslation('game');
   const cardText = useCardText();
@@ -38,8 +33,6 @@ export const DeckSummary = ({
   const [choosingLeader, setChoosingLeader] = useState(false);
   const issues = validateDeck(deck);
   const missing = owned ? collectionIssues(deck, owned) : [];
-  const leaderMissing = missing.some((issue) => issue.cardId === deck.leader);
-  const missingCards = missing.filter((issue) => issue.cardId !== deck.leader);
   const leader = findCardDef(deck.leader);
 
   return (
@@ -58,27 +51,6 @@ export const DeckSummary = ({
 
       <DeckStats deck={deck} />
 
-      {!!missing.length && (
-        <div
-          role="alert"
-          className="flex flex-col items-center gap-[0.3cqw] text-[0.85cqw] text-amber-300"
-        >
-          {leaderMissing && <p>{translate('deckBuilder.leaderNotOwned')}</p>}
-          {!!missingCards.length && (
-            <>
-              <p>{translate('deckBuilder.notOwned', { count: missingCards.length })}</p>
-              <button
-                type="button"
-                onClick={onFitCollection}
-                className="cursor-pointer text-gold-light underline underline-offset-2 hover:text-gold"
-              >
-                {translate('deckBuilder.fitCollection')}
-              </button>
-            </>
-          )}
-        </div>
-      )}
-
       {issues.length ? (
         <div role="alert" className="text-[0.85cqw] text-red-300">
           <p>{translate('deckBuilder.issuesTitle')}</p>
@@ -93,7 +65,7 @@ export const DeckSummary = ({
       )}
 
       <Button disabled={!!issues.length || !!missing.length} onClick={onStart}>
-        {translateGame('deck.startGame')}
+        {startLabel ?? translateGame('deck.startGame')}
       </Button>
 
       <AnimatePresence>

@@ -113,11 +113,7 @@
     "codeCopyFailed": "Não foi possível copiar: selecione o código e copie manualmente.",
     "codePaste": "Colar código de outro baralho",
     "codeLoad": "Carregar",
-    "codeInvalid": "Código de baralho inválido.",
-    "notOwned_one": "O baralho tem {{count}} carta que você não tem.",
-    "notOwned_other": "O baralho tem {{count}} cartas que você não tem.",
-    "fitCollection": "Tirar as cartas que não tenho",
-    "leaderNotOwned": "Você não tem este líder: escolha outro."
+    "codeInvalid": "Código de baralho inválido."
   },
   "rotateHint": "Gire o aparelho para jogar melhor",
   "server": {
@@ -378,8 +374,8 @@
     "room": "Só cartas da coleção"
   },
   "collection": {
-    "menu": "Coleção",
-    "title": "Coleção",
+    "menu": "Minhas cartas",
+    "title": "Minhas cartas",
     "intro": "Cada vitória contra o computador dá a próxima carta da trilha da facção do seu baralho. A primeira vitória do dia no desafio diário também dá uma carta.",
     "owned": "{{owned}} de {{total}} cartas",
     "next": "Próxima carta",
@@ -388,6 +384,20 @@
     "complete": "Trilha completa",
     "locked": "Heróis e líderes especiais",
     "lockedHint": "Vêm das conquistas (líderes) e da campanha (heróis).",
+    "tabs": {
+      "owned": "Minhas cartas",
+      "tracks": "Coleção completa"
+    },
+    "groups": "Grupo de cartas",
+    "filters": {
+      "all": "Todas",
+      "neutral": "Neutras",
+      "special": "Especiais"
+    },
+    "copiesOwned_one": "Você tem {{count}} cópia",
+    "copiesOwned_other": "Você tem {{count}} cópias",
+    "notOwned": "Você ainda não tem esta carta",
+    "empty": "Nenhuma carta deste grupo ainda.",
     "needAccount": "Crie uma conta ou entre para ter uma coleção."
   },
   "rewardCard": "Nova carta para a coleção: {{card}}",
@@ -546,16 +556,28 @@
   "campaign": {
     "menu": "Campanha",
     "title": "Campanha da taverna",
-    "intro": "Enfrente os jogadores da taverna, um de cada vez, com o baralho do montador. Cada um vencido pela primeira vez dá o herói que ele usa.",
-    "noAccount": "Sem conta, a campanha fica guardada neste navegador e não dá cartas. Entre numa conta para ganhar os heróis.",
+    "intro": "Enfrente os jogadores da taverna, um de cada vez. Cada um vencido pela primeira vez dá o herói que ele usa. Com conta, seu baralho só pode ter as cartas que você já ganhou.",
+    "noAccount": "Sem conta, a campanha fica guardada neste navegador, aceita qualquer carta e não dá cartas novas. Entre numa conta para ganhar os heróis.",
     "progress": "{{beaten}} de {{total}} oponentes vencidos",
-    "reward": "Recompensa: {{card}}",
     "beaten": "Vencido",
     "locked": "Vença o oponente anterior para desafiar",
     "challenge": "Desafiar",
     "rematch": "Jogar de novo",
     "back": "Voltar à campanha",
     "heroReward": "Novo herói para a coleção: {{card}}",
+    "chapter": "Desafio {{number}}",
+    "difficulty": "Dificuldade",
+    "rules": "Regras da mesa",
+    "normalRules": "Regras normais",
+    "rewardTitle": "Recompensa",
+    "rewardWon": "Herói conquistado",
+    "next": "Próximo desafio",
+    "trail": "Oponentes da campanha",
+    "champion": "Você é o campeão da taverna!",
+    "deckBuilderTitle": "Baralho da campanha",
+    "deckBuilderOpponent": "Seu oponente: {{name}}",
+    "deckBuilderHint": "Só aparecem as cartas que sua conta tem.",
+    "deckBuilderFree": "Sem conta, a campanha usa todas as cartas.",
     "opponents": {
       "tavern-keeper": {
         "name": "Bram, o taverneiro",

@@ -27,7 +27,7 @@ describe('MenuPage', () => {
     expect(await screen.findByRole('heading', { name: 'Jogar online' })).toBeInTheDocument();
     const firstOption = screen.getByRole('button', { name: 'Partida online' });
     expect(firstOption).toHaveFocus();
-    for (const name of ['Torneios', 'Coleção', 'Conquistas', 'Histórico', 'Conta']) {
+    for (const name of ['Torneios', 'Minhas cartas', 'Conquistas', 'Histórico', 'Conta']) {
       expect(screen.getByRole('button', { name })).toBeEnabled();
     }
 

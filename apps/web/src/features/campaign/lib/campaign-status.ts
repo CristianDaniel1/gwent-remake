@@ -27,3 +27,15 @@ export const sanitizeBeaten = (value: unknown): string[] => {
     CAMPAIGN_OPPONENTS.some((opponent) => opponent.id === id),
   );
 };
+
+/**
+ * Picks the opponent the campaign should show first: the first one not beaten yet, or the last one
+ * when every opponent was beaten.
+ *
+ * @param beaten - Opponents already beaten.
+ * @returns The opponent id.
+ */
+export const nextOpponentId = (beaten: ReadonlySet<string>): string => {
+  const next = CAMPAIGN_OPPONENTS.find((opponent) => !beaten.has(opponent.id));
+  return (next ?? CAMPAIGN_OPPONENTS.at(-1))?.id ?? '';
+};

@@ -3,4 +3,5 @@ export const SCREEN_BACKGROUNDS = {
   menu: 'card-table.jpg',
   online: 'tavern-table.jpg',
   history: 'campfire.jpg',
+  campaign: 'tavern-table.jpg',
 } as const;

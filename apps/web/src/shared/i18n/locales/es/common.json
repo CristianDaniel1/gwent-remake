@@ -113,11 +113,7 @@
     "codeCopyFailed": "No se pudo copiar: selecciona el código y cópialo manualmente.",
     "codePaste": "Pega el código de otro mazo",
     "codeLoad": "Cargar",
-    "codeInvalid": "Código de mazo no válido.",
-    "notOwned_one": "El mazo tiene {{count}} carta que no tienes.",
-    "notOwned_other": "El mazo tiene {{count}} cartas que no tienes.",
-    "fitCollection": "Quitar las cartas que no tengo",
-    "leaderNotOwned": "No tienes este líder: elige otro."
+    "codeInvalid": "Código de mazo no válido."
   },
   "rotateHint": "Gira el dispositivo para jugar mejor",
   "server": {
@@ -378,8 +374,8 @@
     "room": "Solo cartas de la colección"
   },
   "collection": {
-    "menu": "Colección",
-    "title": "Colección",
+    "menu": "Mis cartas",
+    "title": "Mis cartas",
     "intro": "Cada victoria contra la computadora da la siguiente carta de la ruta de la facción de tu mazo. La primera victoria del día en el desafío diario también da una carta.",
     "owned": "{{owned}} de {{total}} cartas",
     "next": "Siguiente carta",
@@ -388,6 +384,20 @@
     "complete": "Ruta completa",
     "locked": "Héroes y líderes especiales",
     "lockedHint": "Vienen de los logros (líderes) y de la campaña (héroes).",
+    "tabs": {
+      "owned": "Mis cartas",
+      "tracks": "Colección completa"
+    },
+    "groups": "Grupo de cartas",
+    "filters": {
+      "all": "Todas",
+      "neutral": "Neutrales",
+      "special": "Especiales"
+    },
+    "copiesOwned_one": "Tienes {{count}} copia",
+    "copiesOwned_other": "Tienes {{count}} copias",
+    "notOwned": "Todavía no tienes esta carta",
+    "empty": "Todavía no hay cartas de este grupo.",
     "needAccount": "Crea una cuenta o entra para tener una colección."
   },
   "rewardCard": "Nueva carta para la colección: {{card}}",
@@ -546,16 +556,28 @@
   "campaign": {
     "menu": "Campaña",
     "title": "Campaña de la taberna",
-    "intro": "Enfréntate a los jugadores de la taberna, uno a la vez, con el mazo del editor. Cada uno que venzas por primera vez da el héroe que usa.",
-    "noAccount": "Sin cuenta, la campaña se guarda en este navegador y no da cartas. Entra en una cuenta para ganar los héroes.",
+    "intro": "Enfréntate a los jugadores de la taberna, uno a la vez. Cada uno vencido por primera vez da el héroe que usa. Con cuenta, tu mazo solo puede tener las cartas que ya ganaste.",
+    "noAccount": "Sin cuenta, la campaña se guarda en este navegador, acepta cualquier carta y no da cartas nuevas. Entra en una cuenta para ganar los héroes.",
     "progress": "{{beaten}} de {{total}} rivales vencidos",
-    "reward": "Recompensa: {{card}}",
     "beaten": "Vencido",
     "locked": "Vence al rival anterior para desafiarlo",
     "challenge": "Desafiar",
     "rematch": "Jugar de nuevo",
     "back": "Volver a la campaña",
     "heroReward": "Nuevo héroe para la colección: {{card}}",
+    "chapter": "Desafío {{number}}",
+    "difficulty": "Dificultad",
+    "rules": "Reglas de la mesa",
+    "normalRules": "Reglas normales",
+    "rewardTitle": "Recompensa",
+    "rewardWon": "Héroe conquistado",
+    "next": "Próximo desafío",
+    "trail": "Oponentes de la campaña",
+    "champion": "¡Eres el campeón de la taberna!",
+    "deckBuilderTitle": "Mazo de la campaña",
+    "deckBuilderOpponent": "Tu oponente: {{name}}",
+    "deckBuilderHint": "Solo aparecen las cartas que tu cuenta tiene.",
+    "deckBuilderFree": "Sin cuenta, la campaña usa todas las cartas.",
     "opponents": {
       "tavern-keeper": {
         "name": "Bram, el tabernero",
