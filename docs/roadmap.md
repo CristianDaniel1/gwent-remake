@@ -11,14 +11,14 @@ Esforço: **P** (até 1 dia), **M** (alguns dias), **G** (uma semana ou mais).
 | 1   | [Contas de usuário](#1-contas-de-usuário)                            | G       | —            | ✅ Feito |
 | 2   | [Mutadores no online](#2-mutadores-no-online)                        | P       | —            | ✅ Feito |
 | 3   | [Estatísticas e conquistas](#3-estatísticas-e-conquistas)            | M       | 1, 13        | ✅ Feito |
-| 4   | [Quebra-cabeças](#4-quebra-cabeças)                                  | M       | —            | ✅ Feito |
+| 4   | [Quebra-cabeças](#4-quebra-cabeças)                                  | M       | —            | Removido |
 | 5   | [Desafio diário](#5-desafio-diário)                                  | P       | 4 (opcional) | ✅ Feito |
 | 6   | [Bot mais forte (ISMCTS)](#6-bot-mais-forte-ismcts)                  | M       | —            | Testado  |
 | 7   | [Campanha (taverna)](#7-campanha-taverna)                            | G       | 13           | ✅ Feito |
 | 8   | [Código de baralho](#8-código-de-baralho)                            | P       | —            | ✅ Feito |
 | 9   | [Emotes no multiplayer](#9-emotes-no-multiplayer)                    | P       | —            | ✅ Feito |
 | 10  | [Torneio entre amigos](#10-torneio-entre-amigos)                     | G       | 1            | ✅ Feito |
-| 11  | [Tutorial interativo](#11-tutorial-interativo)                       | M       | 4            | ✅ Feito |
+| 11  | [Tutorial interativo](#11-tutorial-interativo)                       | M       | 4            | Removido |
 | 12  | [Celular e PWA](#12-celular-e-pwa)                                   | M       | —            | ✅ Feito |
 | 13  | [Coleção de cartas e modo livre](#13-coleção-de-cartas-e-modo-livre) | G       | 1            | ✅ Feito |
 
@@ -100,7 +100,9 @@ conquistas ("vença sem usar o líder", "ganhe uma rodada com 100+ pontos").
 
 ## 4. Quebra-cabeças
 
-> ✅ **Feito** ([ADR 010](adr/010-quebra-cabecas-tutorial-e-desafio-diario.md)). `scenario()` virou API
+> **Removido em 2026-11-28** (o código saiu do projeto; `scenario()` continua para os testes).
+>
+> Antes: ✅ **Feito** ([ADR 010](adr/010-quebra-cabecas-tutorial-e-desafio-diario.md)). `scenario()` virou API
 > pública com `ScenarioSpecSchema`; 6 quebra-cabeças em `data/puzzles.json`, sempre na última
 > rodada, contra o bot fácil ou normal. Em vez de rodar o bot difícil, um solucionador exato
 > (`solvePuzzle`) garante nos testes que cada um tem solução e que passar de cara não resolve.
@@ -221,7 +223,9 @@ desbloqueando cartas como no Witcher 3.
 
 ## 11. Tutorial interativo
 
-> ✅ **Feito** ([ADR 010](adr/010-quebra-cabecas-tutorial-e-desafio-diario.md)). 3 lições em
+> **Removido em 2026-11-28.**
+>
+> Antes: ✅ **Feito** ([ADR 010](adr/010-quebra-cabecas-tutorial-e-desafio-diario.md)). 3 lições em
 > `data/tutorial.json`; cada passo explica ou espera uma jogada (`ActionPattern`), e o tabuleiro só
 > oferece essa jogada (`actionFilter` no store do jogo), com a carta destacada.
 
@@ -232,7 +236,9 @@ desbloqueando cartas como no Witcher 3.
 
 ## 12. Celular e PWA
 
-> ✅ **Feito** ([ADR 011](adr/011-pwa-e-experimento-ismcts.md)). `vite-plugin-pwa` com manifesto (tela cheia,
+> **A PWA foi removida em 2026-11-28**; os ajustes de toque no celular continuam.
+>
+> Antes: ✅ **Feito** ([ADR 011](adr/011-pwa-e-experimento-ismcts.md)). `vite-plugin-pwa` com manifesto (tela cheia,
 > paisagem, ícones gerados do favicon) e service worker: código, estilos e ícones ficam em cache na
 > instalação (cerca de 1,3 MB); imagens, sons e fontes entram em cache na primeira vez em que são
 > usados. Uma versão nova aparece num aviso com **Atualizar**, para não recarregar no meio de uma

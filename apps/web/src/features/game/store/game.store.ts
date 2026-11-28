@@ -1,10 +1,6 @@
 import {
   applyAction,
   createGame,
-  createLessonGame,
-  createPuzzleGame,
-  puzzleBotSeed,
-  type AiDifficulty,
   deriveSeed,
   opponentOf,
   randomFrom,
@@ -137,28 +133,6 @@ export const useGameStore = create<GameStore>()(
         });
       };
 
-      const startPosition = (
-        origin: MatchOrigin,
-        state: GameState,
-        difficulty: AiDifficulty,
-        botSeed: number,
-      ) => {
-        stopPresenting();
-        set({
-          match: {
-            mode: 'local',
-            origin,
-            state,
-            human: 'p1',
-            opponent: 'p2',
-            botRandom: randomFrom({ state: botSeed }),
-            difficulty,
-            actions: [],
-          },
-          ...empty(),
-        });
-      };
-
       const startLocal = (origin: Extract<MatchOrigin, { setup: MatchSetup }>) => {
         stopPresenting();
         const { setup } = origin;
@@ -181,30 +155,11 @@ export const useGameStore = create<GameStore>()(
 
       return {
         match: null,
-        actionFilter: null,
         ...empty(),
 
         startMatch: (setup) => startLocal({ kind: 'setup', setup }),
 
         startDaily: (setup) => startLocal({ kind: 'daily', setup }),
-
-        startPuzzle: (puzzle) =>
-          startPosition(
-            { kind: 'puzzle', puzzleId: puzzle.id },
-            createPuzzleGame(puzzle),
-            puzzle.opponent,
-            puzzleBotSeed(puzzle),
-          ),
-
-        startLesson: (lesson) =>
-          startPosition(
-            { kind: 'lesson', lessonId: lesson.id },
-            createLessonGame(lesson),
-            'normal',
-            deriveSeed(lesson.scenario.seed ?? 1, 'bot'),
-          ),
-
-        setActionFilter: (actionFilter) => set({ actionFilter }),
 
         receiveOnline: (update, connection) => {
           const current = get().match;
@@ -237,10 +192,6 @@ export const useGameStore = create<GameStore>()(
             void sendOnline(match, action);
             return true;
           }
-          const { actionFilter } = get();
-          if (action.player === match.human && actionFilter && !actionFilter(action, match.state)) {
-            return false;
-          }
           const result = applyAction(match.state, action);
           if (!result.ok) {
             console.warn('Action rejected by the engine', result.error);
@@ -255,7 +206,7 @@ export const useGameStore = create<GameStore>()(
         closeReveal: () => set({ revealed: null }),
         leave: () => {
           stopPresenting();
-          set({ match: null, actionFilter: null, ...empty() });
+          set({ match: null, ...empty() });
         },
       };
     },

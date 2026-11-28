@@ -1,6 +1,6 @@
 # ADR 010: Quebra-cabeças, tutorial e desafio diário
 
-**Status:** aceito
+**Status:** aceito; quebra-cabeças e tutorial removidos em 2026-11-28 (só o desafio diário continua)
 
 ## Contexto
 

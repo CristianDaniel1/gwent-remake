@@ -1,20 +1,35 @@
 import { AnimatePresence, m } from 'motion/react';
 import { useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
 import { SettingsModal } from '@/features/settings';
 import { Stage } from '@/shared/ui/Stage';
-import { MenuItem } from './components/MenuItem';
+import { MainMenu } from './components/MainMenu';
 import { MenuTitle } from './components/MenuTitle';
+import { OnlineMenu } from './components/OnlineMenu';
+import { MENU_SECTION_SLIDE_PX, MENU_SECTION_TRANSITION } from './constants/menu';
 import { MENU_STEP_KEYS } from './data/menu-keys';
+import { useMenuSection } from './hooks/useMenuSection';
 import { focusMenuSibling } from './lib/menu-focus';
 
 export const MenuPage = () => {
   const { t: translate } = useTranslation();
-  const navigate = useNavigate();
+  const { section, openOnline, closeOnline } = useMenuSection();
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [switched, setSwitched] = useState(false);
+
+  const slide = section === 'online' ? MENU_SECTION_SLIDE_PX : -MENU_SECTION_SLIDE_PX;
+
+  const switchTo = (open: () => void) => {
+    setSwitched(true);
+    open();
+  };
 
   const onMenuKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    if (event.key === 'Escape' && section === 'online') {
+      event.preventDefault();
+      switchTo(closeOnline);
+      return;
+    }
     const step = MENU_STEP_KEYS[event.key];
     if (!step) return;
     event.preventDefault();
@@ -42,30 +57,26 @@ export const MenuPage = () => {
           onKeyDown={onMenuKeyDown}
           className="menu-panel mt-[2.5cqw]"
         >
-          <MenuItem
-            label={translate('menu.playVsBot')}
-            onClick={() => void navigate('/deck-builder')}
-          />
-          <MenuItem label={translate('campaign.menu')} onClick={() => void navigate('/campaign')} />
-          <MenuItem label={translate('daily.menu')} onClick={() => void navigate('/daily')} />
-          <MenuItem label={translate('puzzles.menu')} onClick={() => void navigate('/puzzles')} />
-          <MenuItem label={translate('tutorial.menu')} onClick={() => void navigate('/tutorial')} />
-          <MenuItem label={translate('online.menu')} onClick={() => void navigate('/online')} />
-          <MenuItem
-            label={translate('tournaments.menu')}
-            onClick={() => void navigate('/tournaments')}
-          />
-          <MenuItem
-            label={translate('collection.menu')}
-            onClick={() => void navigate('/collection')}
-          />
-          <MenuItem
-            label={translate('achievements.menu')}
-            onClick={() => void navigate('/achievements')}
-          />
-          <MenuItem label={translate('history.menu')} onClick={() => void navigate('/history')} />
-          <MenuItem label={translate('account.menu')} onClick={() => void navigate('/account')} />
-          <MenuItem label={translate('menu.settings')} onClick={() => setSettingsOpen(true)} />
+          <AnimatePresence mode="wait" initial={false}>
+            <m.div
+              key={section}
+              initial={{ opacity: 0, x: slide }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: slide }}
+              transition={MENU_SECTION_TRANSITION}
+              className="flex flex-col"
+            >
+              {section === 'online' ? (
+                <OnlineMenu focusFirst={switched} onBack={() => switchTo(closeOnline)} />
+              ) : (
+                <MainMenu
+                  focusOnline={switched}
+                  onOpenOnline={() => switchTo(openOnline)}
+                  onOpenSettings={() => setSettingsOpen(true)}
+                />
+              )}
+            </m.div>
+          </AnimatePresence>
         </m.nav>
       </div>
 

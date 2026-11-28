@@ -77,7 +77,6 @@ const targetsOf = (options: readonly TargetOption[]): Targets => {
 export const useHumanControls = (match: BoardMatch) => {
   const { state, human } = match;
   const dispatch = useGameStore((store) => store.dispatch);
-  const actionFilter = useGameStore((store) => store.actionFilter);
   const selected = useUiStore((store) => store.selected);
   const targetIndex = useUiStore((store) => store.targetIndex);
   const clearSelected = useUiStore((store) => store.clearSelected);
@@ -87,9 +86,8 @@ export const useHumanControls = (match: BoardMatch) => {
     match.mode === 'spectate';
   const legal = useMemo(() => {
     if (locked) return [];
-    const actions = getLegalActions(state, human);
-    return actionFilter ? actions.filter((action) => actionFilter(action, state)) : actions;
-  }, [locked, state, human, actionFilter]);
+    return getLegalActions(state, human);
+  }, [locked, state, human]);
 
   const canPass = legal.some((action) => action.type === 'PASS');
   const canUseLeader = legal.some((action) => action.type === 'ACTIVATE_LEADER');

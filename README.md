@@ -39,7 +39,6 @@ Além do jogo original, o projeto tem:
   ele pode ver.
 - **Replays:** linha do tempo com as rodadas, velocidade, troca de lado, a sugestão do bot para cada
   jogada e exportação para arquivo.
-- **Quebra-cabeças e tutorial:** posições montadas para resolver e lições guiadas passo a passo.
 - **Desafio diário:** a mesma partida para todo mundo no dia, com ranking conferido pelo servidor.
 - **Coleção de cartas:** com uma conta, cada vitória contra o computador dá a próxima carta da
   trilha da facção; jogue com qualquer carta ou só com as que você tem, também no online.
@@ -52,8 +51,7 @@ Além do jogo original, o projeto tem:
 - **Código de baralho:** compartilhe um baralho como um texto curto (`NR-24-…`).
 - **Histórico** de partidas no servidor, que reproduz cada partida para conferir o resultado.
 - **Teclado, controle de videogame e acessibilidade** (leitores de tela e navegação sem mouse).
-- **Celular e app instalável (PWA):** joga com o aparelho deitado e funciona offline depois de
-  carregado uma vez.
+- **Celular:** joga com o aparelho deitado, com áreas de toque maiores nos botões da partida.
 - **Três idiomas:** português, inglês e espanhol.
 - **Testes automatizados:** unitários, de API e e2e.
 
@@ -113,14 +111,12 @@ local), apague o `apps/server/.env` e rode `pnpm db:setup` de novo.
   passar, Y mostra detalhes, LT/RT usam o líder. Nos menus, o direcional move o foco e A clica.
 - **Código do baralho** (no montador) mostra o código do baralho atual para copiar e carrega um
   baralho colando o código de outra pessoa.
-- **Tutorial** ensina as regras em lições curtas: em cada passo só a jogada indicada fica disponível.
-- **Quebra-cabeças:** situações na última rodada para vencer (com dica); o progresso fica no navegador.
 - **Desafio diário:** a mesma partida para todos no dia (seed, baralhos e regras saem da data).
   Tente quantas vezes quiser; o navegador guarda as tentativas e a melhor margem.
-- **Instalar como app:** no celular ou no Chrome/Edge, use "Instalar app" / "Adicionar à tela inicial".
-  As imagens e os sons ficam salvos à medida que aparecem, então o que já foi visto funciona offline.
-  O service worker só existe no build (`pnpm --filter @gwent/web build && pnpm --filter @gwent/web preview`).
-- **Coleção** (menu, com conta): cada facção tem uma trilha fixa de cartas. Cada vitória contra o
+- **Menu:** a tela inicial tem Jogar contra o computador, Campanha, Desafio diário, Jogar online e
+  Configurações. **Jogar online** abre a segunda parte do menu, com as salas online e o que usa a
+  conta: Partida online, Torneios, Coleção, Conquistas, Histórico e Conta (Esc ou **Voltar** retorna).
+- **Coleção** (Jogar online, com conta): cada facção tem uma trilha fixa de cartas. Cada vitória contra o
   computador com um baralho dela dá a próxima carta, e a primeira vitória do dia no desafio diário
   também dá uma. Em **Opções da partida → Cartas**, escolha **Todas as cartas** ou **Minha coleção**
   (o montador mostra só o que você tem). Nas **Regras da sala**, quem cria a sala online escolhe o
@@ -129,7 +125,7 @@ local), apague o `apps/server/.env` e rode `pnpm db:setup` de novo.
   regras e um jeito de jogar (um passa cedo, outro adora espiões, outro clima). Você joga com o
   baralho do montador; cada oponente abre quando o anterior é vencido. Com conta, a primeira vitória
   contra cada um dá o herói que ele usa; sem conta, o progresso fica no navegador e não dá cartas.
-- **Conquistas** (menu, com conta): metas medidas sobre as partidas gravadas (contra o computador,
+- **Conquistas** (Jogar online, com conta): metas medidas sobre as partidas gravadas (contra o computador,
   online e desafio diário), como "vença 5 partidas com Monstros" ou "vença com Scoia'tael sem usar o
   líder". As de facção dão um dos 13 líderes que nenhum baralho pronto tem. A tela final avisa quando
   uma partida desbloqueia uma conquista. A aba **Estatísticas** mostra vitórias por facção, as cartas
@@ -139,20 +135,20 @@ local), apague o `apps/server/.env` e rode `pnpm db:setup` de novo.
 
 ### Com o servidor
 
-- **Conta** (menu): crie uma com nome de usuário e senha, ou entre. A conta é opcional: sem ela o
+- **Conta** (Jogar online): crie uma com nome de usuário e senha, ou entre. A conta é opcional: sem ela o
   jogo continua todo liberado. Com ela, **Baralhos no servidor** (no montador) salva e carrega
   baralhos, as partidas terminadas vão para o **Histórico** (o servidor reproduz cada uma para
   conferir o resultado) e, no online, você joga com o nome da conta. Não há recuperação de senha.
   Um perfil criado antes das contas é mantido, com baralhos e histórico, ao criar a conta neste
   navegador.
-- **Jogar online:** sala com código de 5 letras, entrar pelo código ou partida rápida. Para testar
+- **Partida online** (Jogar online): sala com código de 5 letras, entrar pelo código ou partida rápida. Para testar
   sozinho, abra duas abas. Cada jogador só recebe o que pode ver. Em **Regras da sala**, quem cria
   a sala escolhe mutadores (a partida rápida não usa mutadores); quem entra vê as regras no tabuleiro.
 - **Ranking do desafio diário:** com uma conta, cada vitória é enviada; o servidor
   reproduz a partida para conferir e guarda a melhor margem do dia.
 - **Reações** (balão no canto esquerdo do tabuleiro): Olá!, Boa jogada!, Obrigado!, Hmm… e Ops!,
   sem texto livre. Aparecem por 2 s sobre o painel do jogador; dá para **silenciar o oponente**.
-- **Torneios** (menu, com conta): crie um torneio (nome, 4 ou 8 vagas, regras e modo de cartas) e
+- **Torneios** (Jogar online, com conta): crie um torneio (nome, 4 ou 8 vagas, regras e modo de cartas) e
   passe o código; os amigos entram pelo código. Ao **Começar**, o chaveamento é sorteado e quem fica
   sem adversário na primeira rodada passa direto. Na página do torneio, **Jogar a partida** abre a
   sala do seu confronto com o baralho atual do montador; a partida começa quando os dois entram. O

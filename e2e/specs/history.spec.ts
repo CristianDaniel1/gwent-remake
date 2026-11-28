@@ -28,6 +28,7 @@ test.describe('Server profile and history', { tag: SERVER_TAG }, () => {
 
       await test.step('find the match in the history', async () => {
         await page.getByRole('button', { name: 'Menu principal' }).click();
+        await page.getByRole('button', { name: 'Jogar online' }).click();
         await page.getByRole('button', { name: 'Histórico' }).click();
         await expect(page.getByText(`Perfil: ${profileName}`)).toBeVisible();
         await expect(page.getByRole('row')).toHaveCount(2);

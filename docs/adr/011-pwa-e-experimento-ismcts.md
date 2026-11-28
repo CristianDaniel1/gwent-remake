@@ -1,6 +1,6 @@
 # ADR 011: PWA, toque no celular e o experimento com ISMCTS
 
-**Status:** aceito
+**Status:** aceito; a PWA (manifesto, service worker e aviso de atualização) foi removida em 2026-11-28
 
 ## Contexto
 

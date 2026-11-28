@@ -2,6 +2,8 @@
   "title": "Gwent",
   "menu": {
     "playVsBot": "Jogar contra o computador",
+    "onlineMatch": "Partida online",
+    "back": "Voltar",
     "settings": "Configurações",
     "subtitle": "Remake",
     "label": "Menu principal"
@@ -118,12 +120,6 @@
     "leaderNotOwned": "Você não tem este líder: escolha outro."
   },
   "rotateHint": "Gire o aparelho para jogar melhor",
-  "appUpdate": {
-    "title": "Atualização do jogo",
-    "available": "Há uma nova versão do jogo.",
-    "reload": "Atualizar",
-    "later": "Depois"
-  },
   "server": {
     "button": "Baralhos no servidor",
     "title": "Baralhos no servidor",
@@ -336,59 +332,6 @@
     "rules_one": "{{count}} mutador",
     "rules_other": "{{count}} mutadores"
   },
-  "puzzles": {
-    "menu": "Quebra-cabeças",
-    "title": "Quebra-cabeças",
-    "intro": "Situações montadas na última rodada: vença a rodada para resolver. Cada uma tem uma solução e uma dica.",
-    "progress": "{{solved}} de {{total}} resolvidos",
-    "solved": "Resolvido",
-    "level": {
-      "easy": "Fácil",
-      "medium": "Médio",
-      "hard": "Difícil"
-    },
-    "play": "{{title}} ({{level}})",
-    "goal": "Objetivo do quebra-cabeça",
-    "hint": "Dica",
-    "showHint": "Mostrar dica",
-    "solvedNote": "Quebra-cabeça resolvido!",
-    "failedNote": "Não foi dessa vez. Tente outra ordem de jogadas.",
-    "retry": "Tentar de novo",
-    "next": "Próximo quebra-cabeça",
-    "items": {
-      "clear-skies": {
-        "title": "Céu limpo",
-        "goal": "O oponente passou. Vença esta rodada para ganhar a partida.",
-        "hint": "Limpar o tempo também ajuda o oponente. Nenhuma das duas cartas basta sozinha."
-      },
-      "spy-draw": {
-        "title": "Informação privilegiada",
-        "goal": "O oponente passou. Vença esta rodada para ganhar a partida.",
-        "hint": "Um espião dá pontos ao oponente, mas compra duas cartas do seu baralho."
-      },
-      "scorch-order": {
-        "title": "A ordem importa",
-        "goal": "O oponente passou. Vença esta rodada para ganhar a partida.",
-        "hint": "O Queimar destrói as unidades mais fortes do tabuleiro, de qualquer lado."
-      },
-      "graveyard-spy": {
-        "title": "Espião no cemitério",
-        "goal": "O oponente passou. Vença esta rodada para ganhar a partida.",
-        "hint": "Os médicos revivem uma carta do cemitério. A mais forte nem sempre é a melhor escolha."
-      },
-      "weather-war": {
-        "title": "Guerra do clima",
-        "goal": "O oponente passou. Vença esta rodada para ganhar a partida.",
-        "hint": "O Tempo Claro remove todo o clima, inclusive o que você tiver jogado antes dele."
-      },
-      "bait-the-scorch": {
-        "title": "Isca para o Queimar",
-        "goal": "O oponente ainda tem cartas, entre elas um Queimar. Vença esta rodada para ganhar a partida.",
-        "hint": "Não fortaleça suas unidades enquanto o oponente puder queimá-las."
-      }
-    },
-    "backToList": "Voltar aos quebra-cabeças"
-  },
   "daily": {
     "menu": "Desafio diário",
     "title": "Desafio diário",
@@ -421,47 +364,6 @@
       "saving": "Enviando ao ranking…",
       "saved": "Resultado no ranking!",
       "error": "Não foi possível enviar ao ranking."
-    }
-  },
-  "tutorial": {
-    "menu": "Tutorial",
-    "title": "Tutorial",
-    "intro": "Aprenda as regras jogando, passo a passo. Em cada lição só a jogada indicada fica disponível.",
-    "lessonNumber": "Lição {{number}}",
-    "finished": "Concluída",
-    "coach": "Instruções do tutorial",
-    "step": "Passo {{number}} de {{count}}",
-    "next": "Próximo",
-    "nextLesson": "Próxima lição",
-    "retry": "Repetir lição",
-    "backToList": "Voltar ao tutorial",
-    "lessonDone": "Lição concluída!",
-    "lessonFailed": "Algo deu errado. Repita a lição.",
-    "lessons": {
-      "basics": {
-        "title": "Unidades e rodadas",
-        "steps": {
-          "goal": "A partida tem até três rodadas. Vence a rodada quem tiver mais pontos quando os dois passarem. Aqui é a última rodada, e o oponente já passou com 10 pontos.",
-          "close": "Jogue Vesemir (destacado na sua mão). Unidades corpo a corpo vão para a fileira mais perto do centro.",
-          "ranged": "Agora jogue Keira Metz: ela vai para a fileira de longo alcance. Os números nas moedas mostram os pontos de cada fileira.",
-          "pass": "Você tem 11 pontos contra 10. Não é preciso jogar todas as cartas: passe para vencer a rodada."
-        }
-      },
-      "special-cards": {
-        "title": "Clima e Corneta",
-        "steps": {
-          "weather": "Frio Congelante reduz a 1 a força de todas as unidades corpo a corpo, dos dois lados. Jogue-o para enfraquecer o oponente.",
-          "horn": "A Corneta do Comandante dobra a força de uma fileira. Jogue-a na sua fileira de longo alcance."
-        }
-      },
-      "spies-and-heroes": {
-        "title": "Espiões e heróis",
-        "steps": {
-          "spy": "Espiões vão para o lado do oponente e dão pontos a ele, mas você compra duas cartas. Jogue Sigismund Dijkstra.",
-          "hero": "Você comprou dois heróis. Heróis não são afetados por clima nem por habilidades. Jogue Philippa Eilhart.",
-          "last": "Agora jogue Vernon Roche. Sem cartas na mão, você passa automaticamente."
-        }
-      }
     }
   },
   "cardMode": {

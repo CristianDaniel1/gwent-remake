@@ -22,7 +22,7 @@ const recordingStatus = (
 };
 
 /**
- * Sends a finished match against the computer to the server history (puzzles are not recorded).
+ * Sends a finished match against the computer to the server history.
  *
  * @param match - Match on the board.
  * @returns The sending status, the card the win gave and the achievements unlocked.

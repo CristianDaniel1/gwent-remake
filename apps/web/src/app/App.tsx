@@ -1,5 +1,4 @@
 import { RouterProvider } from 'react-router';
-import { UpdatePrompt } from '@/features/app-update';
 import { MusicPlayer } from '@/features/settings';
 import { RotateHint } from '@/shared/ui/RotateHint';
 import { Providers } from './providers';
@@ -10,6 +9,5 @@ export const App = () => (
     <RouterProvider router={router} />
     <MusicPlayer />
     <RotateHint />
-    <UpdatePrompt />
   </Providers>
 );

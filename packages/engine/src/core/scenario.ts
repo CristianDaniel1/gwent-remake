@@ -1,4 +1,4 @@
-// Builds a match in progress with specific cards in each zone (tests and puzzles).
+// Builds a match in progress with specific cards in each zone (tests).
 import { produce } from 'immer';
 import { z } from 'zod';
 import { allCardDefs, findCardDef, getCardDef } from '../data/catalog';

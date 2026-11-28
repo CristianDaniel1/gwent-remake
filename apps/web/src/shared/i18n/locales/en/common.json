@@ -2,6 +2,8 @@
   "title": "Gwent",
   "menu": {
     "playVsBot": "Play vs computer",
+    "onlineMatch": "Online match",
+    "back": "Back",
     "settings": "Settings",
     "subtitle": "Remake",
     "label": "Main menu"
@@ -118,12 +120,6 @@
     "leaderNotOwned": "You do not own this leader: pick another."
   },
   "rotateHint": "Rotate your device for a better view",
-  "appUpdate": {
-    "title": "Game update",
-    "available": "A new version of the game is available.",
-    "reload": "Update",
-    "later": "Later"
-  },
   "server": {
     "button": "Server decks",
     "title": "Decks on the server",
@@ -336,59 +332,6 @@
     "rules_one": "{{count}} mutator",
     "rules_other": "{{count}} mutators"
   },
-  "puzzles": {
-    "menu": "Puzzles",
-    "title": "Puzzles",
-    "intro": "Set positions in the last round: win the round to solve them. Each one has a solution and a hint.",
-    "progress": "{{solved}} of {{total}} solved",
-    "solved": "Solved",
-    "level": {
-      "easy": "Easy",
-      "medium": "Medium",
-      "hard": "Hard"
-    },
-    "play": "{{title}} ({{level}})",
-    "goal": "Puzzle goal",
-    "hint": "Hint",
-    "showHint": "Show hint",
-    "solvedNote": "Puzzle solved!",
-    "failedNote": "Not this time. Try another order of moves.",
-    "retry": "Try again",
-    "next": "Next puzzle",
-    "items": {
-      "clear-skies": {
-        "title": "Clear skies",
-        "goal": "Your opponent passed. Win this round to win the match.",
-        "hint": "Clearing the weather helps your opponent too. Neither card is enough on its own."
-      },
-      "spy-draw": {
-        "title": "Inside information",
-        "goal": "Your opponent passed. Win this round to win the match.",
-        "hint": "A spy gives your opponent points, but draws two cards from your deck."
-      },
-      "scorch-order": {
-        "title": "Order matters",
-        "goal": "Your opponent passed. Win this round to win the match.",
-        "hint": "Scorch destroys the strongest units on the board, on either side."
-      },
-      "graveyard-spy": {
-        "title": "Spy in the graveyard",
-        "goal": "Your opponent passed. Win this round to win the match.",
-        "hint": "Medics revive a card from the graveyard. The strongest one is not always the best choice."
-      },
-      "weather-war": {
-        "title": "Weather war",
-        "goal": "Your opponent passed. Win this round to win the match.",
-        "hint": "Clear Weather removes all weather, including what you played before it."
-      },
-      "bait-the-scorch": {
-        "title": "Bait the Scorch",
-        "goal": "Your opponent still has cards, a Scorch among them. Win this round to win the match.",
-        "hint": "Do not strengthen your units while your opponent can scorch them."
-      }
-    },
-    "backToList": "Back to puzzles"
-  },
   "daily": {
     "menu": "Daily challenge",
     "title": "Daily challenge",
@@ -421,47 +364,6 @@
       "saving": "Sending to the ranking…",
       "saved": "Result in the ranking!",
       "error": "Could not send to the ranking."
-    }
-  },
-  "tutorial": {
-    "menu": "Tutorial",
-    "title": "Tutorial",
-    "intro": "Learn the rules by playing, step by step. In each lesson only the move shown is available.",
-    "lessonNumber": "Lesson {{number}}",
-    "finished": "Done",
-    "coach": "Tutorial instructions",
-    "step": "Step {{number}} of {{count}}",
-    "next": "Next",
-    "nextLesson": "Next lesson",
-    "retry": "Repeat lesson",
-    "backToList": "Back to the tutorial",
-    "lessonDone": "Lesson complete!",
-    "lessonFailed": "Something went wrong. Repeat the lesson.",
-    "lessons": {
-      "basics": {
-        "title": "Units and rounds",
-        "steps": {
-          "goal": "A match has up to three rounds. Whoever has more points when both players pass wins the round. This is the last round, and your opponent already passed with 10 points.",
-          "close": "Play Vesemir (highlighted in your hand). Close combat units go to the row nearest the middle.",
-          "ranged": "Now play Keira Metz: she goes to the ranged row. The numbers on the coins show the points of each row.",
-          "pass": "You have 11 points against 10. You do not need to play every card: pass to win the round."
-        }
-      },
-      "special-cards": {
-        "title": "Weather and Horn",
-        "steps": {
-          "weather": "Biting Frost sets every close combat unit to 1, on both sides. Play it to weaken your opponent.",
-          "horn": "Commander's Horn doubles the strength of a row. Play it on your ranged row."
-        }
-      },
-      "spies-and-heroes": {
-        "title": "Spies and heroes",
-        "steps": {
-          "spy": "Spies go to the opponent's side and give them points, but you draw two cards. Play Sigismund Dijkstra.",
-          "hero": "You drew two heroes. Heroes are not affected by weather or abilities. Play Philippa Eilhart.",
-          "last": "Now play Vernon Roche. With no cards in hand, you pass automatically."
-        }
-      }
     }
   },
   "cardMode": {

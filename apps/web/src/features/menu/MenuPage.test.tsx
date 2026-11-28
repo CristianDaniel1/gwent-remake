@@ -16,6 +16,30 @@ describe('MenuPage', () => {
     renderWithProviders(<MenuPage />);
     expect(screen.getByRole('heading', { name: 'Gwent' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Jogar contra o computador' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Jogar online' })).toBeEnabled();
+    expect(screen.queryByRole('button', { name: 'Torneios' })).not.toBeInTheDocument();
+  });
+
+  it('opens the online section with the account pages and goes back with Escape', async () => {
+    renderWithProviders(<MenuPage />);
+    await userEvent.click(screen.getByRole('button', { name: 'Jogar online' }));
+
+    expect(await screen.findByRole('heading', { name: 'Jogar online' })).toBeInTheDocument();
+    const firstOption = screen.getByRole('button', { name: 'Partida online' });
+    expect(firstOption).toHaveFocus();
+    for (const name of ['Torneios', 'Coleção', 'Conquistas', 'Histórico', 'Conta']) {
+      expect(screen.getByRole('button', { name })).toBeEnabled();
+    }
+
+    await userEvent.keyboard('{Escape}');
+    expect(await screen.findByRole('button', { name: 'Jogar online' })).toHaveFocus();
+    expect(screen.queryByRole('button', { name: 'Torneios' })).not.toBeInTheDocument();
+  });
+
+  it('opens on the online section when the address asks for it', () => {
+    renderWithProviders(<MenuPage />, { route: { path: '/', entry: '/?menu=online' } });
+    expect(screen.getByRole('button', { name: 'Partida online' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Voltar' })).toBeInTheDocument();
   });
 
   it('moves through the menu with the arrow keys, wrapping at the ends', async () => {

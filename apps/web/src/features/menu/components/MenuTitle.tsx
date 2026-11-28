@@ -11,10 +11,10 @@ export const MenuTitle = () => {
       className="flex flex-col items-center"
     >
       <h1 className="menu-title">{translate('title')}</h1>
-      <p className="flex items-center gap-[1cqw] text-[1.2cqw] tracking-[0.6em] text-parchment/75 uppercase">
-        <span aria-hidden className="h-px w-[5cqw] bg-gradient-to-r from-transparent to-gold/70" />
+      <p className="flex items-center gap-[1cqw] text-[1.2cqw] tracking-[0.6em] text-tan uppercase">
+        <span aria-hidden className="h-px w-[5cqw] bg-gradient-to-r from-transparent to-frame" />
         {translate('menu.subtitle')}
-        <span aria-hidden className="h-px w-[5cqw] bg-gradient-to-l from-transparent to-gold/70" />
+        <span aria-hidden className="h-px w-[5cqw] bg-gradient-to-l from-transparent to-frame" />
       </p>
     </m.header>
   );

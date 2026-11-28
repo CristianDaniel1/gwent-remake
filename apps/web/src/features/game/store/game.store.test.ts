@@ -1,6 +1,5 @@
 import {
   createGame,
-  findPuzzle,
   PREMADE_DECKS,
   projectFor,
   type CardInstanceId,
@@ -11,6 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LANDING_MS } from '../constants/timings';
 import { SPOTLIGHT_MS } from '../constants/timings';
 import { useGameStore } from './game.store';
+import { selectNoticesPending } from './selectors';
 
 const { state } = createGame({
   seed: 1,
@@ -98,6 +98,27 @@ describe('presenting the opponent move', () => {
     expect(store().settling).toBe(false);
   });
 
+  it('keeps the notices pending while the card that ends the match lands', () => {
+    const finished = opponentPlayed([
+      { type: 'ROUND_ENDED', round: 3, winner: 'p1', scores: { p1: 20, p2: 10 } },
+      { type: 'GAME_ENDED', result: 'p1' },
+    ]);
+    finished.state = { ...finished.state, phase: 'gameOver', result: 'p1' };
+    store().receiveOnline(finished, connection);
+    vi.advanceTimersByTime(SPOTLIGHT_MS);
+
+    expect(store().match?.state.phase).toBe('gameOver');
+    expect(store().notices).toEqual([]);
+    expect(selectNoticesPending(store())).toBe(true);
+
+    vi.advanceTimersByTime(LANDING_MS);
+    expect(store().notices.map((notice) => notice.key)).toContain('win-round');
+    expect(selectNoticesPending(store())).toBe(true);
+
+    useGameStore.setState({ notices: [] });
+    expect(selectNoticesPending(store())).toBe(false);
+  });
+
   it('applies updates that arrive meanwhile afterwards, in order', () => {
     const first = opponentPlayed();
     const second = { you: 'p1' as const, state: structuredClone(update.state), events: [] };
@@ -133,20 +154,5 @@ describe('presenting the opponent move', () => {
     expect(store().dispatch(endRedraw)).toBe(false);
     vi.advanceTimersByTime(SPOTLIGHT_MS);
     expect(store().dispatch(endRedraw)).toBe(true);
-  });
-});
-
-describe('game store puzzles', () => {
-  it('starts a puzzle from its position against its bot', () => {
-    const puzzle = findPuzzle('graveyard-spy');
-    if (!puzzle) throw new Error('missing puzzle');
-    useGameStore.getState().startPuzzle(puzzle);
-    const match = useGameStore.getState().match;
-    if (match?.mode !== 'local') throw new Error('no local match');
-    expect(match.origin).toEqual({ kind: 'puzzle', puzzleId: 'graveyard-spy' });
-    expect(match.difficulty).toBe('normal');
-    expect(match.state.phase).toBe('playing');
-    expect(match.state.players.p2.passed).toBe(true);
-    expect(match.state.players.p1.hand).toHaveLength(1);
   });
 });

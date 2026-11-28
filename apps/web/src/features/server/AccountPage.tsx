@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
+import { ONLINE_MENU_PATH } from '@/shared/constants/routes';
 import { BackButton } from '@/shared/ui/BackButton';
 import { Stage } from '@/shared/ui/Stage';
 import { useAccount } from './api/queries';
@@ -22,7 +23,7 @@ export const AccountPage = () => {
   return (
     <Stage scene="history">
       <div className="absolute inset-0 flex flex-col items-center gap-[1.5cqw] overflow-y-auto bg-black/80 px-[4cqw] py-[3cqw]">
-        <BackButton onClick={() => void navigate('/')} />
+        <BackButton onClick={() => void navigate(ONLINE_MENU_PATH)} />
         <h1 className="text-[2.4cqw] text-gold">{translate('account.title')}</h1>
         {content()}
       </div>

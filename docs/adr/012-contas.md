@@ -24,8 +24,8 @@ ranqueada foi descartada, e com ela o rating e as temporadas.
   minuto, padrão 10). O limite é por endereço. Atrás de um proxy, `TRUST_PROXY` diz quantos proxies
   existem, para o servidor ver o endereço de cada jogador e não o do proxy.
 - **Sessões vencidas** de uma conta são apagadas quando ela entra de novo.
-- **A conta é opcional.** Sem conta, joga-se tudo como antes, contra o computador, os
-  quebra-cabeças, o tutorial, o desafio diário local e as salas online com um nome digitado.
+- **A conta é opcional.** Sem conta, joga-se tudo como antes, contra o computador, o
+  desafio diário local e as salas online com um nome digitado.
   Baralhos no servidor, histórico e ranking do desafio diário pedem a conta. O modo coleção
   (feature 13) também vai pedir.
 - **Perfis antigos.** Ao criar a conta, o navegador manda o id do perfil antigo que tinha guardado

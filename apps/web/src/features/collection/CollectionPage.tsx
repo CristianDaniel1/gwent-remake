@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { AccountForm, useAccount, useCollection } from '@/features/server';
 import { useCardText } from '@/shared/i18n/useCardText';
+import { ONLINE_MENU_PATH } from '@/shared/constants/routes';
 import { BackButton } from '@/shared/ui/BackButton';
 import { Stage } from '@/shared/ui/Stage';
 import { TrackCard } from './components/TrackCard';
@@ -55,7 +56,7 @@ export const CollectionPage = () => {
   return (
     <Stage scene="history">
       <div className="absolute inset-0 flex flex-col items-center gap-[1.2cqw] overflow-y-auto bg-black/80 px-[4cqw] py-[3cqw]">
-        <BackButton onClick={() => void navigate('/')} />
+        <BackButton onClick={() => void navigate(ONLINE_MENU_PATH)} />
         <h1 className="text-[2.4cqw] text-gold">{translate('collection.title')}</h1>
         <p className="max-w-[50cqw] text-center text-[1cqw] text-[tan]">
           {translate('collection.intro')}

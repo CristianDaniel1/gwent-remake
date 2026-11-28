@@ -8,6 +8,7 @@ test.describe('Account', { tag: SERVER_TAG }, () => {
   test('creates an account, signs out and signs back in', async ({ page, account }) => {
     const username = uniqueUsername('acc');
     await page.goto('/');
+    await page.getByRole('button', { name: 'Jogar online' }).click();
     await page.getByRole('button', { name: 'Conta' }).click();
     await account.register(username);
     await expect(account.signedInAs(username)).toBeVisible();

@@ -6,7 +6,6 @@ import { DeckBuilderPage } from '../pages/deck-builder.page';
 import { HistoryPage } from '../pages/history.page';
 import { LobbyPage } from '../pages/lobby.page';
 import { MatchPage } from '../pages/match.page';
-import { PuzzlesPage } from '../pages/puzzles.page';
 import { ReplayPage } from '../pages/replay.page';
 
 /** A player with a browser of their own, for multiplayer tests. */
@@ -29,7 +28,6 @@ interface Fixtures {
   deckBuilder: DeckBuilderPage;
   history: HistoryPage;
   replay: ReplayPage;
-  puzzles: PuzzlesPage;
   daily: DailyPage;
   account: AccountPage;
 }
@@ -82,10 +80,6 @@ export const test = base.extend<Fixtures>({
 
   replay: async ({ page }, use) => {
     await use(new ReplayPage(page));
-  },
-
-  puzzles: async ({ page }, use) => {
-    await use(new PuzzlesPage(page));
   },
 
   daily: async ({ page }, use) => {

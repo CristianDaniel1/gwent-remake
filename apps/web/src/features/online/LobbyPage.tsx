@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router';
 import { useShallow } from 'zustand/react/shallow';
 import { selectCurrentDeck, useDecksStore } from '@/features/deck-builder';
 import { useServerStatus } from '@/features/server';
+import { ONLINE_MENU_PATH } from '@/shared/constants/routes';
 import { BackButton } from '@/shared/ui/BackButton';
 import { Button } from '@/shared/ui/Button';
 import { Stage } from '@/shared/ui/Stage';
@@ -73,7 +74,7 @@ export const LobbyPage = () => {
   return (
     <Stage scene="online">
       <div className="absolute inset-0 flex flex-col items-center justify-center gap-[2cqw] bg-black/70">
-        <BackButton onClick={() => void navigate('/')} />
+        <BackButton onClick={() => void navigate(ONLINE_MENU_PATH)} />
         <h1 className="font-serif text-[3.5cqw] text-gold">{translate('online.title')}</h1>
         {content()}
         {online && IDLE_PHASES.has(phase) && <LiveMatches disabled={phase === 'connecting'} />}

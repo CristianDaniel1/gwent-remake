@@ -12,6 +12,9 @@
   --color-ink: #1b1b1b;
   --color-ink-soft: #242424;
   --color-danger: #d4553f;
+  --color-tan: #d2b48c;
+  --color-frame: rgb(255 255 255 / 0.35);
+  --color-frame-bright: rgb(255 255 255 / 0.7);
 
   --spacing-board-w: 1920px;
   --spacing-board-h: 1080px;
@@ -138,13 +141,13 @@ textarea {
   }
 
   .game-button {
-    @apply relative rounded-[0.25cqw] px-[1.8cqw] py-[0.55cqw] font-display text-[1.25cqw] leading-tight font-medium tracking-wide text-gold-light;
-    border: 0.1cqw solid #8f6d3a;
+    @apply relative rounded-[0.25cqw] px-[1.8cqw] py-[0.55cqw] font-display text-[1.25cqw] leading-tight font-medium tracking-wide text-parchment-dark;
+    border: 0.1cqw solid var(--color-frame);
     background: linear-gradient(180deg, #3a2a19 0%, #24190e 52%, #160f08 100%);
     box-shadow:
       inset 0 0 0 0.1cqw rgba(0, 0, 0, 0.6),
-      inset 0 0 0 0.17cqw rgba(214, 178, 110, 0.25),
-      inset 0 0.12cqw 0 rgba(255, 230, 170, 0.14),
+      inset 0 0 0 0.17cqw rgba(255, 255, 255, 0.12),
+      inset 0 0.12cqw 0 rgba(255, 255, 255, 0.1),
       0 0.15cqw 0.5cqw rgba(0, 0, 0, 0.75);
     text-shadow: 0 0.08cqw 0.15cqw #000;
     transition:
@@ -157,7 +160,7 @@ textarea {
   .game-button::after {
     @apply absolute top-1/2 size-[0.5cqw] rotate-45 content-[''];
     margin-top: -0.25cqw;
-    border: 0.08cqw solid #8f6d3a;
+    border: 0.08cqw solid var(--color-frame);
     background: #1c130b;
     transition:
       border-color 0.2s,
@@ -173,17 +176,17 @@ textarea {
     cursor: pointer;
   }
   .game-button:enabled:hover {
-    color: #fff0c4;
-    border-color: #d9a94f;
+    color: var(--color-parchment);
+    border-color: var(--color-frame-bright);
     box-shadow:
       inset 0 0 0 0.1cqw rgba(0, 0, 0, 0.55),
-      inset 0 0 0 0.17cqw rgba(255, 200, 110, 0.45),
-      inset 0 0.12cqw 0 rgba(255, 230, 170, 0.22),
+      inset 0 0 0 0.17cqw rgba(255, 255, 255, 0.25),
+      inset 0 0.12cqw 0 rgba(255, 255, 255, 0.16),
       0 0 0.9cqw rgba(255, 170, 60, 0.4);
   }
   .game-button:enabled:hover::before,
   .game-button:enabled:hover::after {
-    border-color: #d9a94f;
+    border-color: var(--color-frame-bright);
     background-color: #f0a030;
   }
   .game-button:enabled:active {
@@ -220,7 +223,7 @@ textarea {
   .menu-panel::before,
   .menu-panel::after {
     @apply absolute inset-x-0 h-[0.08cqw] content-[''];
-    background: linear-gradient(90deg, transparent, rgba(214, 170, 90, 0.75), transparent);
+    background: linear-gradient(90deg, transparent, var(--color-frame), transparent);
   }
   .menu-panel::before {
     top: 0;
@@ -230,7 +233,7 @@ textarea {
   }
 
   .menu-item {
-    @apply relative w-full cursor-pointer py-[0.8cqw] font-display text-[1.7cqw] font-medium tracking-[0.08em] text-parchment-dark outline-none;
+    @apply relative w-full cursor-pointer py-[0.8cqw] font-display text-[1.7cqw] font-medium tracking-[0.08em] text-tan outline-none;
     text-shadow: 0 0.1cqw 0.25cqw #000;
     transition:
       color 0.25s,
@@ -258,7 +261,7 @@ textarea {
   }
   .menu-item:hover,
   .menu-item:focus-visible {
-    @apply text-gold;
+    @apply text-gold-light;
     letter-spacing: 0.11em;
     background: linear-gradient(90deg, transparent, rgba(255, 180, 70, 0.16), transparent);
   }
@@ -268,6 +271,14 @@ textarea {
   .menu-item:focus-visible::after {
     opacity: 1;
     transform: translateX(0) rotate(45deg);
+  }
+
+  .menu-heading {
+    @apply pb-[0.6cqw] text-center text-[1.1cqw] tracking-[0.4em] text-gold-light uppercase;
+  }
+
+  .menu-item-back {
+    @apply mt-[0.4cqw] text-[1.3cqw] text-tan/60;
   }
 
   .score-number {

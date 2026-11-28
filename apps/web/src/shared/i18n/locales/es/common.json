@@ -2,6 +2,8 @@
   "title": "Gwent",
   "menu": {
     "playVsBot": "Jugar contra la computadora",
+    "onlineMatch": "Partida en línea",
+    "back": "Volver",
     "settings": "Configuración",
     "subtitle": "Remake",
     "label": "Menú principal"
@@ -118,12 +120,6 @@
     "leaderNotOwned": "No tienes este líder: elige otro."
   },
   "rotateHint": "Gira el dispositivo para jugar mejor",
-  "appUpdate": {
-    "title": "Actualización del juego",
-    "available": "Hay una nueva versión del juego.",
-    "reload": "Actualizar",
-    "later": "Después"
-  },
   "server": {
     "button": "Mazos en el servidor",
     "title": "Mazos en el servidor",
@@ -336,59 +332,6 @@
     "rules_one": "{{count}} mutador",
     "rules_other": "{{count}} mutadores"
   },
-  "puzzles": {
-    "menu": "Rompecabezas",
-    "title": "Rompecabezas",
-    "intro": "Situaciones preparadas en la última ronda: gana la ronda para resolverlas. Cada una tiene una solución y una pista.",
-    "progress": "{{solved}} de {{total}} resueltos",
-    "solved": "Resuelto",
-    "level": {
-      "easy": "Fácil",
-      "medium": "Medio",
-      "hard": "Difícil"
-    },
-    "play": "{{title}} ({{level}})",
-    "goal": "Objetivo del rompecabezas",
-    "hint": "Pista",
-    "showHint": "Mostrar pista",
-    "solvedNote": "¡Rompecabezas resuelto!",
-    "failedNote": "Esta vez no. Prueba otro orden de jugadas.",
-    "retry": "Intentar de nuevo",
-    "next": "Siguiente rompecabezas",
-    "items": {
-      "clear-skies": {
-        "title": "Cielo despejado",
-        "goal": "El oponente pasó. Gana esta ronda para ganar la partida.",
-        "hint": "Despejar el tiempo también ayuda al oponente. Ninguna de las dos cartas basta por sí sola."
-      },
-      "spy-draw": {
-        "title": "Información privilegiada",
-        "goal": "El oponente pasó. Gana esta ronda para ganar la partida.",
-        "hint": "Un espía da puntos al oponente, pero roba dos cartas de tu mazo."
-      },
-      "scorch-order": {
-        "title": "El orden importa",
-        "goal": "El oponente pasó. Gana esta ronda para ganar la partida.",
-        "hint": "La Quemadura destruye las unidades más fuertes del tablero, de cualquier lado."
-      },
-      "graveyard-spy": {
-        "title": "Espía en el cementerio",
-        "goal": "El oponente pasó. Gana esta ronda para ganar la partida.",
-        "hint": "Los médicos reviven una carta del cementerio. La más fuerte no siempre es la mejor opción."
-      },
-      "weather-war": {
-        "title": "Guerra del clima",
-        "goal": "El oponente pasó. Gana esta ronda para ganar la partida.",
-        "hint": "El Tiempo despejado elimina todo el clima, incluso el que jugaste antes."
-      },
-      "bait-the-scorch": {
-        "title": "Cebo para la Quemadura",
-        "goal": "El oponente aún tiene cartas, entre ellas una Quemadura. Gana esta ronda para ganar la partida.",
-        "hint": "No fortalezcas tus unidades mientras el oponente pueda quemarlas."
-      }
-    },
-    "backToList": "Volver a los rompecabezas"
-  },
   "daily": {
     "menu": "Desafío diario",
     "title": "Desafío diario",
@@ -421,47 +364,6 @@
       "saving": "Enviando al ranking…",
       "saved": "¡Resultado en el ranking!",
       "error": "No se pudo enviar al ranking."
-    }
-  },
-  "tutorial": {
-    "menu": "Tutorial",
-    "title": "Tutorial",
-    "intro": "Aprende las reglas jugando, paso a paso. En cada lección solo está disponible la jugada indicada.",
-    "lessonNumber": "Lección {{number}}",
-    "finished": "Completada",
-    "coach": "Instrucciones del tutorial",
-    "step": "Paso {{number}} de {{count}}",
-    "next": "Siguiente",
-    "nextLesson": "Siguiente lección",
-    "retry": "Repetir lección",
-    "backToList": "Volver al tutorial",
-    "lessonDone": "¡Lección completada!",
-    "lessonFailed": "Algo salió mal. Repite la lección.",
-    "lessons": {
-      "basics": {
-        "title": "Unidades y rondas",
-        "steps": {
-          "goal": "Una partida tiene hasta tres rondas. Gana la ronda quien tenga más puntos cuando ambos pasan. Esta es la última ronda y el oponente ya pasó con 10 puntos.",
-          "close": "Juega a Vesemir (resaltado en tu mano). Las unidades cuerpo a cuerpo van a la fila más cercana al centro.",
-          "ranged": "Ahora juega a Keira Metz: va a la fila de ataque a distancia. Los números de las monedas muestran los puntos de cada fila.",
-          "pass": "Tienes 11 puntos contra 10. No hace falta jugar todas las cartas: pasa para ganar la ronda."
-        }
-      },
-      "special-cards": {
-        "title": "Clima y Cuerno",
-        "steps": {
-          "weather": "La Escarcha heladora reduce a 1 todas las unidades cuerpo a cuerpo, de ambos lados. Juégala para debilitar al oponente.",
-          "horn": "El Cuerno de comandante duplica la fuerza de una fila. Juégalo en tu fila de ataque a distancia."
-        }
-      },
-      "spies-and-heroes": {
-        "title": "Espías y héroes",
-        "steps": {
-          "spy": "Los espías van al lado del oponente y le dan puntos, pero robas dos cartas. Juega a Sigismund Dijkstra.",
-          "hero": "Robaste dos héroes. Los héroes no se ven afectados por el clima ni por las habilidades. Juega a Philippa Eilhart.",
-          "last": "Ahora juega a Vernon Roche. Sin cartas en la mano, pasas automáticamente."
-        }
-      }
     }
   },
   "cardMode": {
