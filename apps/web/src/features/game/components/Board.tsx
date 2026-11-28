@@ -11,6 +11,7 @@ import { ROW_COINS } from '../data/layout';
 import { ROWS } from '../data/layout';
 import type { BoardMatch } from '../interfaces/match';
 import { useGameStore } from '../store/game.store';
+import { selectNoticesPending } from '../store/selectors';
 import { BoardMenu } from './BoardMenu';
 import { BoardRow } from './BoardRow';
 import { CardPreview } from './CardPreview';
@@ -57,8 +58,8 @@ export const Board = ({
   const score = useMemo(() => computeBoard(state), [state]);
   const weather = weatherOverlays(state);
   const turn = currentTurn(state);
-  const noticeShowing = useGameStore((store) => !!store.notices.length);
-  const gameOver = state.phase === 'gameOver' && !noticeShowing && !readOnly;
+  const noticesPending = useGameStore(selectNoticesPending);
+  const gameOver = state.phase === 'gameOver' && !noticesPending && !readOnly;
 
   useGamepadKeyMode();
   useKeyboardControls({

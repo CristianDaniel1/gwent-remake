@@ -5,6 +5,7 @@ import { thinkBotMove } from '../bot/think';
 import { BOT_DELAY_MS, HARD_DELAY_MS } from '../constants/bot';
 import type { LocalMatch } from '../interfaces/match';
 import { useGameStore } from '../store/game.store';
+import { selectNoticesPending } from '../store/selectors';
 
 const playBotTurn = async (
   match: LocalMatch,
@@ -28,7 +29,7 @@ const playBotTurn = async (
 /** Plays the computer's turn after a short delay whenever it has to act. */
 export const useBotTurn = () => {
   const match = useGameStore((store) => store.match);
-  const busy = useGameStore((store) => !!store.notices.length || store.settling);
+  const busy = useGameStore(selectNoticesPending);
   const dispatch = useGameStore((store) => store.dispatch);
 
   useEffect(() => {
