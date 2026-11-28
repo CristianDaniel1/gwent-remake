@@ -1,8 +1,7 @@
 import type { AiDifficulty } from '@gwent/engine';
 import { Skull } from 'lucide-react';
 import { cn } from '@/shared/lib/cn';
-import { MAX_DIFFICULTY_SKULLS } from '../constants/campaign';
-import { DIFFICULTY_SKULLS } from '../data/campaign';
+import { DIFFICULTY_SKULLS, MAX_DIFFICULTY_SKULLS } from '../data/difficulty';
 
 interface DifficultySkullsProps {
   difficulty: AiDifficulty;

@@ -63,6 +63,7 @@ describe('useDailyResult', () => {
         bestScore: dailyScore(state),
       }),
     );
+    expect(useDailyProgressStore.getState().winDates).toEqual([DATE]);
   });
 
   it('records a lost attempt without a margin and keeps it out of the ranking', async () => {

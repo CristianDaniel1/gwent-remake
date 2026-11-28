@@ -352,7 +352,7 @@ textarea {
     box-shadow: 0 0 0.5cqw rgba(0, 0, 0, 0.9);
   }
 
-  .campaign-details {
+  .page-band {
     @apply relative flex w-[84cqw] items-center gap-[2.6cqw] px-[3cqw] py-[1.6cqw];
     background: linear-gradient(
       90deg,
@@ -362,15 +362,15 @@ textarea {
       transparent
     );
   }
-  .campaign-details::before,
-  .campaign-details::after {
+  .page-band::before,
+  .page-band::after {
     @apply absolute inset-x-0 h-[0.08cqw] content-[''];
     background: linear-gradient(90deg, transparent, var(--color-frame), transparent);
   }
-  .campaign-details::before {
+  .page-band::before {
     top: 0;
   }
-  .campaign-details::after {
+  .page-band::after {
     bottom: 0;
   }
 
@@ -380,9 +380,38 @@ textarea {
     background: rgba(255, 255, 255, 0.04);
   }
 
-  .campaign-reward-glow {
-    @apply absolute -inset-[1.6cqw];
+  .reward-glow {
+    @apply absolute -inset-[1.5cqw];
     background: radial-gradient(closest-side, rgba(240, 160, 48, 0.5), transparent);
+  }
+
+  .info-tip {
+    @apply pointer-events-none absolute bottom-[calc(100%+0.6cqw)] left-1/2 z-20 w-[22cqw] -translate-x-1/2 px-[0.9cqw] py-[0.6cqw] text-center text-[0.9cqw] leading-snug tracking-normal whitespace-normal text-parchment-dark normal-case opacity-0;
+    background: rgba(12, 10, 8, 0.96);
+    border: 0.08cqw solid var(--color-frame);
+    box-shadow: 0 0.3cqw 1cqw rgba(0, 0, 0, 0.8);
+    transition: opacity 0.2s;
+  }
+  .group:hover > .info-tip,
+  .group:focus-within > .info-tip {
+    @apply opacity-100;
+  }
+
+  .daily-rank-row {
+    @apply flex items-center gap-[1cqw] px-[1cqw] py-[0.45cqw] text-parchment-dark;
+    border-bottom: 0.06cqw solid rgba(255, 255, 255, 0.08);
+  }
+  .daily-rank-row-you {
+    @apply text-gold-light;
+    background: linear-gradient(90deg, transparent, rgba(240, 160, 48, 0.16), transparent);
+  }
+
+  .daily-versus {
+    @apply font-serif text-[4cqw] leading-none font-bold tracking-[0.1em];
+    background: linear-gradient(180deg, #fff1c2 0%, #f0c060 45%, #b07a2a 100%);
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0.2cqw 0.5cqw rgba(0, 0, 0, 0.9));
   }
 
   .collection-progress {
@@ -454,10 +483,6 @@ textarea {
     box-shadow:
       inset 0 0 1.2cqw rgba(0, 0, 0, 0.8),
       0 0.3cqw 1cqw rgba(0, 0, 0, 0.7);
-  }
-  .collection-track-glow {
-    @apply absolute -inset-[1.4cqw];
-    background: radial-gradient(closest-side, rgba(240, 160, 48, 0.45), transparent);
   }
 
   .score-number {

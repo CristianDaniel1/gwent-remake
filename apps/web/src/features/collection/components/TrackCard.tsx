@@ -29,7 +29,7 @@ export const TrackCard = ({ faction, track }: TrackCardProps) => {
             {translate('collection.next')}
           </p>
           <div className="relative h-[11.5cqw] w-[6.1cqw]">
-            <span aria-hidden className="collection-track-glow animate-turn-pulse" />
+            <span aria-hidden className="reward-glow animate-turn-pulse" />
             <GameCard def={next} size="fill" lift={false} label={cardText(next).name} />
           </div>
           <p className="text-[0.95cqw] text-parchment-dark">{cardText(next).name}</p>

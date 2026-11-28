@@ -12,7 +12,8 @@ test.describe('Daily challenge', () => {
     await expect(page.getByText('19 de novembro de 2026')).toBeVisible();
     await expect(page.getByText('Líder: Foltest - Mestre do Cerco')).toBeVisible();
     await expect(page.getByText('Líder: Emhyr var Emreis - a Chama Branca')).toBeVisible();
-    await expect(daily.progress).toHaveText('Nenhuma tentativa hoje · Ainda sem vitória hoje');
+    await expect(page.getByText('Clima persistente', { exact: true })).toBeVisible();
+    await expect(daily.progress).toContainText('Tentativas hoje0');
   });
 
   test(
@@ -25,7 +26,7 @@ test.describe('Daily challenge', () => {
       await expect(match.endScreen.getByText(/Margem|Só vitórias entram no ranking/)).toBeVisible();
 
       await page.getByRole('button', { name: 'Voltar ao desafio' }).click();
-      await expect(daily.progress).toContainText('1 tentativa hoje');
+      await expect(daily.progress).toContainText('Tentativas hoje1');
     },
   );
 });

@@ -1,58 +1,56 @@
+import type { DailyLeaderboard as DailyLeaderboardData } from '@gwent/shared';
 import { useTranslation } from 'react-i18next';
-import { useAccount, useDailyLeaderboard } from '@/features/server';
+import { useAccount } from '@/features/server';
 import { cn } from '@/shared/lib/cn';
 import { formatScore } from '../lib/progress';
 
 interface DailyLeaderboardProps {
-  date: string;
+  board: DailyLeaderboardData | undefined;
+  failed: boolean;
 }
 
-export const DailyLeaderboard = ({ date }: DailyLeaderboardProps) => {
+export const DailyLeaderboard = ({ board, failed }: DailyLeaderboardProps) => {
   const { t: translate } = useTranslation();
   const { online, checking, profile } = useAccount();
-  const board = useDailyLeaderboard(date);
 
   const content = () => {
     if (checking) return null;
-    if (!online) return <p className="text-[tan]">{translate('daily.leaderboardOffline')}</p>;
-    if (board.isError) return <p role="alert">{translate('server.error')}</p>;
-    if (!board.data) return null;
-    if (!board.data.entries.length) {
-      return <p className="text-[tan]">{translate('daily.leaderboardEmpty')}</p>;
+    if (!online) return <p className="text-tan">{translate('daily.leaderboardOffline')}</p>;
+    if (failed) return <p role="alert">{translate('server.error')}</p>;
+    if (!board) return null;
+    if (!board.entries.length) {
+      return <p className="text-tan">{translate('daily.leaderboardEmpty')}</p>;
     }
     return (
-      <ol className="flex flex-col gap-[0.2cqw]">
-        {board.data.entries.map((entry) => (
+      <ol className="flex flex-col">
+        {board.entries.map((entry) => (
           <li
             key={entry.rank}
-            className={cn('flex justify-between gap-[1cqw]', entry.isYou && 'text-gold-light')}
+            className={cn('daily-rank-row', entry.isYou && 'daily-rank-row-you')}
           >
-            <span>
-              {translate('daily.rank', { rank: entry.rank })} {entry.name}
+            <span className="w-[3cqw] font-display text-gold">
+              {translate('daily.rank', { rank: entry.rank })}
             </span>
-            <span>{formatScore(entry.score)}</span>
+            <span className="flex-1 truncate">{entry.name}</span>
+            <span className="font-display text-gold-light">{formatScore(entry.score)}</span>
           </li>
         ))}
       </ol>
     );
   };
 
-  const you = board.data?.you;
+  const you = board?.you;
   return (
-    <section
-      aria-labelledby="daily-leaderboard"
-      className="flex w-[30cqw] flex-col gap-[0.5cqw] rounded border border-gold/30 bg-ink/70 p-[0.8cqw] text-[1cqw]"
-    >
-      <h2 id="daily-leaderboard" className="text-[1.15cqw] text-gold">
-        {translate('daily.leaderboard')}
-      </h2>
+    <div className="flex w-[36cqw] flex-col gap-[0.8cqw] text-[1.1cqw]">
       {content()}
-      {you && !board.data?.entries.some((entry) => entry.isYou) && (
-        <p className="text-gold-light">{translate('daily.yourRank', { rank: you.rank })}</p>
+      {you && !board.entries.some((entry) => entry.isYou) && (
+        <p className="text-center text-gold-light">
+          {translate('daily.yourRank', { rank: you.rank })}
+        </p>
       )}
       {online && !checking && !profile && (
-        <p className="text-[0.9cqw] text-[tan]">{translate('daily.needProfile')}</p>
+        <p className="text-center text-[1cqw] text-tan">{translate('daily.needProfile')}</p>
       )}
-    </section>
+    </div>
   );
 };

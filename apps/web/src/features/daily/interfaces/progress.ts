@@ -10,6 +10,8 @@ export interface DailyProgress {
 
 export interface DailyProgressState {
   progress: DailyProgress | null;
+  /** Days with a won challenge in this browser (YYYY-MM-DD), oldest first. */
+  winDates: string[];
   /**
    * Records a finished attempt.
    *

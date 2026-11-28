@@ -6,7 +6,7 @@ export class DailyPage {
   readonly playButton: Locator;
 
   constructor(readonly page: Page) {
-    this.progress = page.getByRole('status').filter({ hasText: /tentativas? hoje/ });
+    this.progress = page.getByRole('status').filter({ hasText: 'Tentativas hoje' });
     this.playButton = page.getByRole('button', { name: 'Jogar o desafio' });
   }
 

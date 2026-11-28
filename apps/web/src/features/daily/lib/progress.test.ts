@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { addAttempt, formatScore, sanitizeProgress } from './progress';
+import {
+  addAttempt,
+  addWinDate,
+  formatScore,
+  sanitizeProgress,
+  sanitizeWinDates,
+  timeUntilNextChallenge,
+  winStreak,
+} from './progress';
 
 describe('addAttempt', () => {
   it('starts the day with the first attempt', () => {
@@ -57,5 +65,39 @@ describe('formatScore', () => {
     [-3, '-3'],
   ])('formats %i as %s', (score, text) => {
     expect(formatScore(score)).toBe(text);
+  });
+});
+
+describe('win streak', () => {
+  it('counts the days in a row up to today', () => {
+    expect(winStreak(['2026-11-15', '2026-11-17', '2026-11-18', '2026-11-19'], '2026-11-19')).toBe(
+      3,
+    );
+  });
+
+  it('keeps the streak of yesterday while today is not won yet', () => {
+    expect(winStreak(['2026-11-17', '2026-11-18'], '2026-11-19')).toBe(2);
+  });
+
+  it('breaks after a day without a win', () => {
+    expect(winStreak(['2026-11-16', '2026-11-17'], '2026-11-19')).toBe(0);
+  });
+
+  it('adds each won day once, in order, and drops malformed days', () => {
+    expect(addWinDate(['2026-11-18', '2026-11-17'], '2026-11-18')).toEqual([
+      '2026-11-17',
+      '2026-11-18',
+    ]);
+    expect(sanitizeWinDates({ winDates: ['2026-11-18', 'ontem', 3, '2026-02-30'] })).toEqual([
+      '2026-11-18',
+    ]);
+    expect(sanitizeWinDates(null)).toEqual([]);
+  });
+});
+
+describe('timeUntilNextChallenge', () => {
+  it('counts down to midnight UTC', () => {
+    expect(timeUntilNextChallenge(new Date('2026-11-19T22:58:30Z'))).toBe('01:01:30');
+    expect(timeUntilNextChallenge(new Date('2026-11-19T00:00:00Z'))).toBe('24:00:00');
   });
 });

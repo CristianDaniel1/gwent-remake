@@ -14,7 +14,7 @@ import { CHALLENGE_NUMERALS } from '../data/campaign';
 import { useOpponentText } from '../hooks/useOpponentText';
 import { campaignDeckPath } from '../lib/campaign-paths';
 import type { OpponentStatus } from '../interfaces/campaign';
-import { DifficultySkulls } from './DifficultySkulls';
+import { DifficultySkulls } from '@/shared/ui/DifficultySkulls';
 import { OpponentReward } from './OpponentReward';
 
 interface OpponentDetailsProps {
@@ -41,7 +41,7 @@ export const OpponentDetails = ({ opponent, status }: OpponentDetailsProps) => {
         animate={{ opacity: 1, x: 0 }}
         exit={{ opacity: 0, x: -OPPONENT_DETAILS_SHIFT_PX }}
         transition={OPPONENT_DETAILS_TRANSITION}
-        className="campaign-details mt-auto"
+        className="page-band mt-auto"
       >
         <div
           className={cn(
