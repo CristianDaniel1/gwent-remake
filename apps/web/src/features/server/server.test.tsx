@@ -1,6 +1,6 @@
 import { PREMADE_DECKS, type DeckList } from '@gwent/engine';
 import type { DeckRecord, MatchSummary, Profile } from '@gwent/shared';
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { apiServer, http, HttpResponse } from '@/test/msw';
@@ -179,7 +179,12 @@ describe('HistoryPage', () => {
     expect(screen.getByText('Reinos do Norte')).toBeInTheDocument();
     expect(screen.getByText('Monstros')).toBeInTheDocument();
     expect(screen.getAllByText('Ciri').length).toBeGreaterThan(0);
-    expect(screen.getByText(/50–40\s+30–20/)).toBeInTheDocument();
+    const rounds = screen.getByRole('list', { name: 'Placar das rodadas' });
+    expect(
+      within(rounds)
+        .getAllByRole('listitem')
+        .map((round) => round.textContent),
+    ).toEqual(['50–40', '30–20']);
     expect(screen.getByRole('button', { name: /Assistir replay de/ })).toBeInTheDocument();
   });
 

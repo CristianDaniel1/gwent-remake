@@ -8,8 +8,8 @@ import { BackButton } from '@/shared/ui/BackButton';
 import { FileButton } from '@/shared/ui/FileButton';
 import { Stage } from '@/shared/ui/Stage';
 import { useAccount, useMatchHistory } from './api/queries';
-import { MatchHistoryTable } from './components/MatchHistoryTable';
 import { AccountForm } from './components/AccountForm';
+import { MatchHistory } from './components/MatchHistory';
 
 export const HistoryPage = () => {
   const { t: translate } = useTranslation();
@@ -31,13 +31,16 @@ export const HistoryPage = () => {
     if (!profile) return <AccountForm />;
     if (history.isError) return <p role="alert">{translate('server.error')}</p>;
     if (!history.data) return null;
-    if (!history.data.length) return <p>{translate('history.empty')}</p>;
-    return <MatchHistoryTable matches={history.data} />;
+    return <MatchHistory matches={history.data} />;
   };
 
   return (
     <Stage scene="history">
-      <div className="absolute inset-0 flex flex-col items-center gap-[1.5cqw] overflow-y-auto bg-black/80 px-[4cqw] py-[3cqw]">
+      <div
+        aria-hidden
+        className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_20%,rgba(0,0,0,0.55),rgba(0,0,0,0.92)_75%)]"
+      />
+      <div className="absolute inset-0 flex flex-col items-center gap-[1cqw] px-[4cqw] pt-[2cqw] pb-[1.6cqw]">
         <BackButton onClick={() => void navigate(ONLINE_MENU_PATH)} />
         <div className="absolute top-[1cqw] right-[1cqw] flex flex-col items-end gap-[0.3cqw] text-[1cqw]">
           <span className="flex items-center gap-[0.4cqw]">
@@ -56,11 +59,6 @@ export const HistoryPage = () => {
           )}
         </div>
         <h1 className="text-[2.4cqw] text-gold">{translate('history.title')}</h1>
-        {profile && online && (
-          <p className="text-[1cqw] text-[tan]">
-            {translate('server.playingAs', { name: profile.name })}
-          </p>
-        )}
         {content()}
       </div>
     </Stage>

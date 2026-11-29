@@ -195,7 +195,18 @@
     "replay": "Replay",
     "watch": "Watch the replay from {{date}}",
     "openFile": "Open replay file",
-    "invalidFile": "This file is not a valid replay."
+    "invalidFile": "This file is not a valid replay.",
+    "filters": {
+      "all": "All",
+      "win": "Wins",
+      "loss": "Losses",
+      "draw": "Draws"
+    },
+    "filtersLabel": "Filter by result",
+    "emptyHint": "Play while signed in and your matches show up here.",
+    "emptyFilter": "No matches with this result.",
+    "roundLabel": "Round {{round}}: {{you}} to {{opponent}}",
+    "roundsLabel": "Round scores"
   },
   "record": {
     "saving": "Saving to history…",

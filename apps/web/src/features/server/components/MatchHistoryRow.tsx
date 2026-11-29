@@ -1,18 +1,13 @@
-import { opponentOf } from '@gwent/engine';
 import type { MatchSummary } from '@gwent/shared';
-import { Play } from 'lucide-react';
+import { Bot, Play, User } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { mutatorText } from '@/shared/i18n/mutator-text';
 import { useFactionText } from '@/shared/i18n/useFactionText';
 import { cn } from '@/shared/lib/cn';
 import { FactionShield } from '@/shared/ui/FactionShield';
-import { RESULT_STYLES } from '../constants/styles';
-
-const roundScores = (match: MatchSummary) =>
-  match.rounds
-    .map((round) => `${round.scores[match.side]}–${round.scores[opponentOf(match.side)]}`)
-    .join('  ');
+import { HISTORY_ROW_STYLES, RESULT_STYLES } from '../constants/styles';
+import { RoundScores } from './RoundScores';
 
 interface MatchHistoryRowProps {
   match: MatchSummary;
@@ -24,40 +19,49 @@ export const MatchHistoryRow = ({ match, date }: MatchHistoryRowProps) => {
   const factionText = useFactionText();
   const navigate = useNavigate();
   const watchLabel = translate('history.watch', { date });
+  const isOnline = match.mode === 'online';
+  const OpponentIcon = isOnline ? User : Bot;
 
   return (
-    <tr className="border-t border-gold/15">
-      <td className="py-[0.4cqw]">{date}</td>
-      <td className="flex items-center gap-[0.4cqw] py-[0.4cqw]">
-        {[match.faction, match.opponent].map((faction, index) => (
-          <span key={index} className="flex items-center gap-[0.3cqw]">
-            {index === 1 && <span className="text-[tan]">×</span>}
-            <FactionShield faction={faction} className="size-[1.4cqw]" />
-            {factionText(faction)}
-          </span>
-        ))}
+    <tr className={cn('history-row', HISTORY_ROW_STYLES[match.result])}>
+      <td className="text-[0.95cqw] whitespace-nowrap text-tan">{date}</td>
+      <td>
+        <span className="flex items-center gap-[0.6cqw]">
+          {[match.faction, match.opponent].map((faction, index) => (
+            <span key={index} className="flex items-center gap-[0.4cqw]">
+              {index === 1 && <span className="px-[0.2cqw] text-[0.8cqw] text-tan/60">VS</span>}
+              <FactionShield faction={faction} className="size-[1.6cqw]" />
+              {factionText(faction)}
+            </span>
+          ))}
+        </span>
       </td>
-      <td className="py-[0.4cqw]">
-        {match.mode === 'online' ? match.opponentName : translate('history.vsBot')}
+      <td>
+        <span className="flex items-center gap-[0.4cqw]">
+          <OpponentIcon aria-hidden className="size-[1cqw] text-tan/70" />
+          {isOnline ? match.opponentName : translate('history.vsBot')}
+        </span>
         {!!match.mutators.length && (
-          <span className="block text-[0.8cqw] text-[tan]">
+          <span className="block text-[0.8cqw] text-tan/80">
             {match.mutators.map((id) => mutatorText(translate, id).name).join(' · ')}
           </span>
         )}
       </td>
-      <td className={cn('py-[0.4cqw] font-bold', RESULT_STYLES[match.result])}>
+      <td className={cn('font-display text-[1.15cqw]', RESULT_STYLES[match.result])}>
         {translate(`history.${match.result}`)}
       </td>
-      <td className="py-[0.4cqw] font-mono">{roundScores(match)}</td>
-      <td className="py-[0.4cqw]">
+      <td>
+        <RoundScores match={match} />
+      </td>
+      <td className="text-right">
         <button
           type="button"
           aria-label={watchLabel}
           title={watchLabel}
           onClick={() => void navigate(`/replay/${match.id}`)}
-          className="flex size-[2cqw] cursor-pointer items-center justify-center rounded-full border border-gold/60 text-gold hover:bg-gold/20"
+          className="history-replay"
         >
-          <Play aria-hidden className="size-[55%]" />
+          <Play aria-hidden className="size-[50%] translate-x-[8%]" />
         </button>
       </td>
     </tr>

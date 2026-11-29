@@ -195,7 +195,18 @@
     "replay": "Replay",
     "watch": "Assistir replay de {{date}}",
     "openFile": "Abrir arquivo de replay",
-    "invalidFile": "Esse arquivo não é um replay válido."
+    "invalidFile": "Esse arquivo não é um replay válido.",
+    "filters": {
+      "all": "Todas",
+      "win": "Vitórias",
+      "loss": "Derrotas",
+      "draw": "Empates"
+    },
+    "filtersLabel": "Filtrar por resultado",
+    "emptyHint": "Jogue com a conta conectada para as partidas aparecerem aqui.",
+    "emptyFilter": "Nenhuma partida com esse resultado.",
+    "roundLabel": "Rodada {{round}}: {{you}} a {{opponent}}",
+    "roundsLabel": "Placar das rodadas"
   },
   "record": {
     "saving": "Salvando no histórico…",

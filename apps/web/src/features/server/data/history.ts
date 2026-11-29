@@ -1,3 +1,5 @@
+import type { HistoryFilter } from '../interfaces/history';
+
 /** Columns of the match history table. */
 export const HISTORY_COLUMNS = [
   'date',
@@ -7,3 +9,6 @@ export const HISTORY_COLUMNS = [
   'rounds',
   'replay',
 ] as const;
+
+/** Filters of the match history, in order. */
+export const HISTORY_FILTERS: readonly HistoryFilter[] = ['all', 'win', 'loss', 'draw'];

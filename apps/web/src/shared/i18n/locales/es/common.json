@@ -195,7 +195,18 @@
     "replay": "Repetición",
     "watch": "Ver la repetición del {{date}}",
     "openFile": "Abrir archivo de repetición",
-    "invalidFile": "Este archivo no es una repetición válida."
+    "invalidFile": "Este archivo no es una repetición válida.",
+    "filters": {
+      "all": "Todas",
+      "win": "Victorias",
+      "loss": "Derrotas",
+      "draw": "Empates"
+    },
+    "filtersLabel": "Filtrar por resultado",
+    "emptyHint": "Juega con la cuenta conectada para que tus partidas aparezcan aquí.",
+    "emptyFilter": "Ninguna partida con ese resultado.",
+    "roundLabel": "Ronda {{round}}: {{you}} a {{opponent}}",
+    "roundsLabel": "Marcador de las rondas"
   },
   "record": {
     "saving": "Guardando en el historial…",

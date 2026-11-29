@@ -543,6 +543,65 @@ textarea {
     box-shadow: 0 0 0.5cqw rgba(0, 0, 0, 0.9);
   }
 
+  .history-table {
+    @apply w-full border-separate border-spacing-y-[0.5cqw] text-[1.05cqw] text-parchment-dark;
+  }
+  .history-table th {
+    @apply px-[1cqw] pb-[0.1cqw] text-[0.8cqw] font-normal tracking-[0.12em] text-tan/80 uppercase;
+  }
+  .history-row > td {
+    @apply px-[1cqw] py-[0.65cqw] align-middle;
+    background: rgba(255, 255, 255, 0.04);
+    border-block: 0.06cqw solid rgba(255, 255, 255, 0.08);
+  }
+  .history-row > td:first-child {
+    border-left: 0.2cqw solid var(--history-accent);
+  }
+  .history-row > td:last-child {
+    border-right: 0.06cqw solid rgba(255, 255, 255, 0.08);
+  }
+  .history-row:hover > td {
+    background: rgba(240, 160, 48, 0.08);
+  }
+  .history-row-win {
+    --history-accent: #f0a030;
+  }
+  .history-row-loss {
+    --history-accent: #c0533f;
+  }
+  .history-row-draw {
+    --history-accent: var(--color-frame-bright);
+  }
+
+  .history-replay {
+    @apply inline-flex size-[2.2cqw] cursor-pointer items-center justify-center rounded-full text-gold transition-shadow;
+    border: 0.08cqw solid rgba(240, 160, 48, 0.7);
+    background: radial-gradient(circle, rgba(240, 160, 48, 0.18), rgba(0, 0, 0, 0.5));
+  }
+  .history-replay:hover,
+  .history-replay:focus-visible {
+    @apply outline-none;
+    box-shadow: 0 0 0.8cqw rgba(240, 160, 48, 0.6);
+  }
+
+  .round-chip {
+    @apply rounded-[0.2cqw] px-[0.5cqw] py-[0.1cqw] text-[0.9cqw] tabular-nums;
+    border: 0.06cqw solid var(--color-frame);
+  }
+  .round-chip-win {
+    @apply text-gold-light;
+    border-color: rgba(240, 160, 48, 0.6);
+    background: rgba(240, 160, 48, 0.14);
+  }
+  .round-chip-loss {
+    @apply text-red-300/90;
+    border-color: rgba(192, 83, 63, 0.5);
+    background: rgba(192, 83, 63, 0.12);
+  }
+  .round-chip-draw {
+    @apply text-parchment-dark;
+  }
+
   .progress-meter {
     @apply relative h-[0.6cqw] w-[24cqw] overflow-hidden rounded-full bg-white/10;
     box-shadow: inset 0 0 0 0.06cqw var(--color-frame);

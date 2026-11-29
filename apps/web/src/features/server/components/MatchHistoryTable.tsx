@@ -1,7 +1,7 @@
 import type { MatchSummary } from '@gwent/shared';
 import { useTranslation } from 'react-i18next';
-import { MatchHistoryRow } from './MatchHistoryRow';
 import { HISTORY_COLUMNS } from '../data/history';
+import { MatchHistoryRow } from './MatchHistoryRow';
 
 interface MatchHistoryTableProps {
   matches: readonly MatchSummary[];
@@ -15,11 +15,11 @@ export const MatchHistoryTable = ({ matches }: MatchHistoryTableProps) => {
   });
 
   return (
-    <table className="w-[80cqw] text-[1.05cqw]">
-      <thead className="text-[tan]">
+    <table className="history-table">
+      <thead>
         <tr>
           {HISTORY_COLUMNS.map((column) => (
-            <th key={column} className="text-left font-normal">
+            <th key={column} className={column === 'replay' ? 'text-right' : 'text-left'}>
               {translate(`history.${column}`)}
             </th>
           ))}
