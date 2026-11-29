@@ -1,9 +1,9 @@
 import { Eye, EyeOff, Lock } from 'lucide-react';
 import { useState, type ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AccountField } from './AccountField';
+import { TextField } from '@/shared/ui/TextField';
 
-type PasswordFieldProps = Omit<ComponentProps<typeof AccountField>, 'icon' | 'action' | 'type'>;
+type PasswordFieldProps = Omit<ComponentProps<typeof TextField>, 'icon' | 'action' | 'type'>;
 
 export const PasswordField = (props: PasswordFieldProps) => {
   const { t: translate } = useTranslation();
@@ -11,7 +11,7 @@ export const PasswordField = (props: PasswordFieldProps) => {
   const Icon = isVisible ? EyeOff : Eye;
 
   return (
-    <AccountField
+    <TextField
       {...props}
       type={isVisible ? 'text' : 'password'}
       icon={Lock}

@@ -84,7 +84,7 @@ describe('AchievementsPage', () => {
     online(false);
     renderWithProviders(<AchievementsPage />);
     expect(
-      await screen.findByText('Crie uma conta ou entre para ter conquistas e estatísticas.'),
+      await screen.findByText('Entre numa conta para ter conquistas e estatísticas.'),
     ).toBeInTheDocument();
   });
 });

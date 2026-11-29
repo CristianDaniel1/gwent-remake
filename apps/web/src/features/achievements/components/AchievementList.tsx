@@ -1,6 +1,8 @@
 import type { AchievementStatus } from '@gwent/shared';
+import { Trophy } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { EmptyState } from '@/shared/ui/EmptyState';
 import type { AchievementFilter } from '../interfaces/achievements';
 import {
   achievementShelves,
@@ -31,7 +33,7 @@ export const AchievementList = ({ achievements }: AchievementListProps) => {
     <>
       <div className="flex items-center gap-[1cqw]">
         <ProgressMeter label={label} value={unlocked} max={total} />
-        <p className="text-[1.1cqw] tracking-[0.15em] text-gold-light">{label}</p>
+        <p className="text-body-lg tracking-[0.15em] text-gold-light">{label}</p>
       </div>
       <AchievementFilterBar current={filter} counts={counts} onChange={setFilter} />
       <div className="page-shelves">
@@ -39,7 +41,7 @@ export const AchievementList = ({ achievements }: AchievementListProps) => {
           <AchievementShelf key={shelf.group} shelf={shelf} />
         ))}
         {!shelves.length && (
-          <p className="text-center text-[1.1cqw] text-tan">{translate('achievements.empty')}</p>
+          <EmptyState compact icon={Trophy} title={translate('achievements.empty')} />
         )}
       </div>
     </>

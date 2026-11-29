@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { Eye, RefreshCw, Tv } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { EmptyState } from '@/shared/ui/EmptyState';
+import { IconButton } from '@/shared/ui/IconButton';
 import { useOnlineStore } from '../store/online.store';
 import { LIVE_ROOMS_REFRESH_MS } from '../constants/online';
 import { liveRoomDetails } from '../lib/room';
@@ -29,34 +31,28 @@ export const LiveMatches = ({ disabled }: LiveMatchesProps) => {
           aria-hidden
           className={rooms?.length ? 'live-dot' : 'size-[0.6cqw] rounded-full bg-tan/40'}
         />
-        <h2 id="live-matches" className="font-display text-[1.3cqw] text-gold">
+        <h2 id="live-matches" className="font-display text-lead text-gold">
           {translate('online.live')}
         </h2>
         {!!rooms?.length && <span className="round-chip text-tan">{rooms.length}</span>}
-        <button
-          type="button"
-          aria-label={translate('online.refresh')}
-          title={translate('online.refresh')}
+        <IconButton
+          icon={RefreshCw}
+          label={translate('online.refresh')}
           onClick={() => void refetch()}
-          className="deck-action ml-auto"
-        >
-          <RefreshCw aria-hidden className="size-[1cqw]" />
-        </button>
+          className="ml-auto"
+        />
       </header>
       {rooms && !rooms.length && (
-        <p className="flex items-center justify-center gap-[0.5cqw] py-[0.6cqw] text-[1cqw] text-tan/80">
-          <Tv aria-hidden className="size-[1.2cqw]" />
-          {translate('online.noLive')}
-        </p>
+        <EmptyState compact icon={Tv} title={translate('online.noLive')} />
       )}
       {!!rooms?.length && (
         <ul className="flex max-h-[11cqw] flex-col gap-[0.4cqw] overflow-y-auto pr-[0.3cqw]">
           {rooms.map((room) => (
             <li key={room.code} className="live-row">
-              <span className="min-w-0 flex-1 truncate text-[1.05cqw] text-parchment">
+              <span className="min-w-0 flex-1 truncate text-body text-parchment">
                 {translate('online.liveMatch', { p1: room.names.p1, p2: room.names.p2 })}
               </span>
-              <span className="truncate text-[0.9cqw] text-tan">
+              <span className="truncate text-small text-tan">
                 {liveRoomDetails(translate, room)}
               </span>
               <button
@@ -67,7 +63,7 @@ export const LiveMatches = ({ disabled }: LiveMatchesProps) => {
                   p2: room.names.p2,
                 })}
                 onClick={() => void watch(room.code)}
-                className="lobby-link shrink-0 text-[1cqw]"
+                className="text-link shrink-0 text-body"
               >
                 <Eye aria-hidden className="size-[1.1cqw]" />
                 {translate('online.watch')}

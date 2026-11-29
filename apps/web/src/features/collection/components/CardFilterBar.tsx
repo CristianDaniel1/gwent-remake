@@ -31,7 +31,7 @@ export const CardFilterBar = ({ current, counts, onChange }: CardFilterBarProps)
         >
           <CardGroupIcon filter={filter} className="size-[1.5cqw]" />
           {groupText(filter)}
-          <span aria-hidden className="text-[0.85cqw] text-tan/70">
+          <span aria-hidden className="text-small text-tan/70">
             {counts[filter]}
           </span>
         </button>

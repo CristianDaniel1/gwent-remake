@@ -85,14 +85,14 @@ export const OnlineGamePage = () => {
             name={opponent?.name ?? match.opponentName}
           />
           {spectators > 0 && (
-            <p className="absolute top-[1%] right-[22%] z-40 rounded border border-gold/40 bg-ink/85 px-[0.6cqw] py-[0.2cqw] text-[0.95cqw]">
+            <p className="absolute top-[1%] right-[22%] z-40 rounded border border-gold/40 bg-ink/85 px-[0.6cqw] py-[0.2cqw] text-body">
               <SpectatorCount count={spectators} />
             </p>
           )}
           {opponent && !opponent.connected && phase !== 'closed' && (
             <p
               role="status"
-              className="absolute top-[1%] left-1/2 z-40 -translate-x-1/2 rounded border border-gold/50 bg-ink/90 px-[1cqw] py-[0.4cqw] text-[1.1cqw]"
+              className="absolute top-[1%] left-1/2 z-40 -translate-x-1/2 rounded border border-gold/50 bg-ink/90 px-[1cqw] py-[0.4cqw] text-body-lg"
             >
               {translate('online.opponentDisconnected', { name: opponent.name })}
             </p>

@@ -19,7 +19,11 @@ export const Bracket = ({ tournament, profileId }: BracketProps) => {
 
   return (
     <div className="flex flex-col items-center gap-[0.6cqw]">
-      {walkover.isError && <p role="alert">{translate('server.error')}</p>}
+      {walkover.isError && (
+        <p role="alert" className="text-danger-light">
+          {translate('server.error')}
+        </p>
+      )}
       <div className="bracket">
         {rounds.map((matches, index) => {
           const round = index + 1;

@@ -67,10 +67,10 @@ test.describe('Deck builder', () => {
     match,
   }) => {
     await deckBuilder.chooseMatchOptions('Difícil', ['Mãos cheias']);
-    await expect(deckBuilder.matchOptionsSummary).toHaveText('Difícil · 1 mutador');
+    await expect(deckBuilder.matchOptionsSummary).toHaveText('Difícil · 1 regra especial');
 
     await page.reload();
-    await expect(deckBuilder.matchOptionsSummary).toHaveText('Difícil · 1 mutador');
+    await expect(deckBuilder.matchOptionsSummary).toHaveText('Difícil · 1 regra especial');
     await deckBuilder.startGameButton.click();
     await expect(match.rules).toHaveText([/^Mãos cheias/]);
     await expect(match.hand).toHaveAccessibleName('12 cartas na mão');

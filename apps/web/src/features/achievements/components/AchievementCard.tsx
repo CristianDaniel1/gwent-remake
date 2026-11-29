@@ -35,35 +35,35 @@ export const AchievementCard = ({ achievement }: AchievementCardProps) => {
       <div className="flex min-w-0 flex-1 flex-col gap-[0.15cqw]">
         <span
           className={cn(
-            'font-display text-[1.15cqw] leading-tight',
+            'font-display text-body-lg leading-tight',
             unlockedAt ? 'text-gold' : 'text-parchment-dark',
           )}
         >
           {name}
         </span>
-        <span className="text-[0.85cqw] leading-snug text-tan">
+        <span className="text-small leading-snug text-tan">
           {achievementText(id, 'description')}
         </span>
         {leader && (
-          <span className="text-[0.8cqw] text-gold-light/90">
+          <span className="text-caption text-gold-light/90">
             {translate('achievements.reward', { card: cardText(leader).name })}
           </span>
         )}
       </div>
       {unlockedAt ? (
         <span className="flex w-[7cqw] shrink-0 flex-col items-end gap-[0.15cqw]">
-          <span className="flex items-center gap-[0.3cqw] text-[0.95cqw] text-gold">
+          <span className="flex items-center gap-[0.3cqw] text-body text-gold">
             <Check aria-hidden className="size-[1cqw]" />
             {translate('achievements.done')}
           </span>
-          <span className="text-[0.75cqw] text-tan/70">
+          <span className="text-caption text-tan/70">
             {translate('achievements.unlockedOn', {
               date: dateFormat.format(new Date(unlockedAt)),
             })}
           </span>
         </span>
       ) : (
-        <span className="flex w-[7cqw] shrink-0 flex-col items-end gap-[0.35cqw] text-[0.9cqw] text-parchment-dark">
+        <span className="flex w-[7cqw] shrink-0 flex-col items-end gap-[0.35cqw] text-small text-parchment-dark">
           {translate('achievements.progress', { progress, goal })}
           <ProgressMeter
             label={translate('achievements.progressLabel', { name })}

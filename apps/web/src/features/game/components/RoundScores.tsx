@@ -16,7 +16,7 @@ export const RoundScores = ({ history, players }: RoundScoresProps) => {
         <tr>
           <th />
           {ROUND_INDEXES.map((index) => (
-            <th key={index} className="px-[2cqw] font-normal text-[tan]">
+            <th key={index} className="px-[2cqw] font-normal text-tan">
               {translate('match.end.round', { n: index + 1 })}
             </th>
           ))}

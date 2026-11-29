@@ -8,6 +8,7 @@ import { Board, useUiStore, type ReadOnlyMatch } from '@/features/game';
 import { assets } from '@/shared/lib/assets';
 import { Button } from '@/shared/ui/Button';
 import { Stage } from '@/shared/ui/Stage';
+import { WaitingStatus } from '@/shared/ui/WaitingStatus';
 import { EmoteBubble } from './components/EmoteBubble';
 import { RoomClosedModal } from './components/RoomClosedModal';
 import { SpectatorBar } from './components/SpectatorBar';
@@ -64,10 +65,8 @@ export const SpectatePage = () => {
   if (!watched) {
     return (
       <Stage background={assets.board()}>
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-[1cqw] bg-black/80 text-[1.3cqw]">
-          <p role="status" className="animate-pulse">
-            {translate('online.waitingStart')}
-          </p>
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-[1cqw] bg-black/80 text-lead">
+          <WaitingStatus text={translate('online.waitingStart')} />
           <Button onClick={exit}>{translate('online.stopWatching')}</Button>
         </div>
         {overlay}

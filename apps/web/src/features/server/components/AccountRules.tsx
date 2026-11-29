@@ -18,7 +18,7 @@ export const AccountRules = ({ id, username, password }: AccountRulesProps) => {
   };
 
   return (
-    <div id={id} className="flex flex-col gap-[0.4cqw] text-[0.85cqw]">
+    <div id={id} className="flex flex-col gap-[0.4cqw] text-small">
       <ul className="flex flex-col gap-[0.25cqw]">
         {accountRules(username.trim(), password).map((rule) => {
           const Icon = rule.isMet ? Check : Circle;

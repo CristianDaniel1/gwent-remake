@@ -6,6 +6,7 @@ import { mutatorText } from '@/shared/i18n/mutator-text';
 import { useFactionText } from '@/shared/i18n/useFactionText';
 import { cn } from '@/shared/lib/cn';
 import { FactionShield } from '@/shared/ui/FactionShield';
+import { IconButton } from '@/shared/ui/IconButton';
 import { HISTORY_ROW_STYLES, RESULT_STYLES } from '../constants/styles';
 import { RoundScores } from './RoundScores';
 
@@ -24,12 +25,12 @@ export const MatchHistoryRow = ({ match, date }: MatchHistoryRowProps) => {
 
   return (
     <tr className={cn('history-row', HISTORY_ROW_STYLES[match.result])}>
-      <td className="text-[0.95cqw] whitespace-nowrap text-tan">{date}</td>
+      <td className="text-body whitespace-nowrap text-tan">{date}</td>
       <td>
         <span className="flex items-center gap-[0.6cqw]">
           {[match.faction, match.opponent].map((faction, index) => (
             <span key={index} className="flex items-center gap-[0.4cqw]">
-              {index === 1 && <span className="px-[0.2cqw] text-[0.8cqw] text-tan/60">VS</span>}
+              {index === 1 && <span className="px-[0.2cqw] text-caption text-tan/60">VS</span>}
               <FactionShield faction={faction} className="size-[1.6cqw]" />
               {factionText(faction)}
             </span>
@@ -42,27 +43,25 @@ export const MatchHistoryRow = ({ match, date }: MatchHistoryRowProps) => {
           {isOnline ? match.opponentName : translate('history.vsBot')}
         </span>
         {!!match.mutators.length && (
-          <span className="block text-[0.8cqw] text-tan/80">
+          <span className="block text-caption text-tan/80">
             {match.mutators.map((id) => mutatorText(translate, id).name).join(' · ')}
           </span>
         )}
       </td>
-      <td className={cn('font-display text-[1.15cqw]', RESULT_STYLES[match.result])}>
+      <td className={cn('font-display text-body-lg', RESULT_STYLES[match.result])}>
         {translate(`history.${match.result}`)}
       </td>
       <td>
         <RoundScores match={match} />
       </td>
       <td className="text-right">
-        <button
-          type="button"
-          aria-label={watchLabel}
-          title={watchLabel}
+        <IconButton
+          icon={Play}
+          label={watchLabel}
           onClick={() => void navigate(`/replay/${match.id}`)}
-          className="history-replay"
-        >
-          <Play aria-hidden className="size-[50%] translate-x-[8%]" />
-        </button>
+          primary
+          className="ml-auto"
+        />
       </td>
     </tr>
   );

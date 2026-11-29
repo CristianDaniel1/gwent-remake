@@ -7,7 +7,9 @@ import { cn } from '@/shared/lib/cn';
 import { reportError } from '@/shared/lib/report-error';
 import { Button } from '@/shared/ui/Button';
 import { CardModeChoice } from '@/shared/ui/CardModeChoice';
+import { LobbyCard } from '@/shared/ui/LobbyCard';
 import { MutatorPicker } from '@/shared/ui/MutatorPicker';
+import { TextField } from '@/shared/ui/TextField';
 import { useCreateTournament } from '../api/queries';
 import { TOURNAMENT_NAME_MAX_LENGTH } from '../constants/tournaments';
 
@@ -33,63 +35,60 @@ export const CreateTournamentForm = () => {
   };
 
   return (
-    <form
-      aria-label={translate('tournaments.create')}
-      onSubmit={(event) => void submit(event)}
-      className="lobby-card gap-[1.4cqw]"
+    <LobbyCard
+      icon={Trophy}
+      title={translate('tournaments.create')}
+      hint={translate('tournaments.createHint')}
     >
-      <span aria-hidden className="lobby-card-icon">
-        <Trophy className="size-[1.6cqw]" />
-      </span>
-      <div className="flex flex-col items-center gap-[0.4cqw]">
-        <h2 className="lobby-card-title">{translate('tournaments.create')}</h2>
-        <p className="lobby-card-hint max-w-[30cqw]">{translate('tournaments.createHint')}</p>
-      </div>
-      <label htmlFor={nameId} className="account-field w-[24cqw]">
-        <span className="text-tan">{translate('tournaments.name')}</span>
-        <input
+      <form
+        aria-label={translate('tournaments.create')}
+        onSubmit={(event) => void submit(event)}
+        className="flex w-full flex-col items-center gap-[1.4cqw]"
+      >
+        <TextField
           id={nameId}
+          label={translate('tournaments.name')}
           value={name}
           required
           maxLength={TOURNAMENT_NAME_MAX_LENGTH}
           onChange={(event) => setName(event.target.value)}
-          className="min-w-0 flex-1 bg-transparent text-parchment outline-none"
+          className="w-[24cqw]"
         />
-      </label>
-      <div className="option-group">
-        <h3 id={slotsId} className="option-title">
-          {translate('tournaments.slots')}
-        </h3>
-        <div role="radiogroup" aria-labelledby={slotsId} className="option-choices">
-          {TOURNAMENT_SLOTS.map((option) => (
-            <button
-              key={option}
-              type="button"
-              role="radio"
-              aria-checked={slots === option}
-              onClick={() => setSlots(option)}
-              className={cn('option-choice', slots === option && 'option-choice-active')}
-            >
-              <Users aria-hidden className="size-[1cqw]" />
-              {option}
-            </button>
-          ))}
+        <div className="option-group">
+          <h3 id={slotsId} className="option-title">
+            {translate('tournaments.slots')}
+          </h3>
+          <div role="radiogroup" aria-labelledby={slotsId} className="option-choices">
+            {TOURNAMENT_SLOTS.map((option) => (
+              <button
+                key={option}
+                type="button"
+                role="radio"
+                aria-checked={slots === option}
+                onClick={() => setSlots(option)}
+                className={cn('option-choice', slots === option && 'option-choice-active')}
+              >
+                <Users aria-hidden className="size-[1cqw]" />
+                {option}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
-      <CardModeChoice value={cardMode} hasAccount onChange={setCardMode} />
-      <MutatorPicker
-        value={mutators}
-        hint={translate('tournaments.rulesHint')}
-        onChange={setMutators}
-      />
-      {create.isError && (
-        <p role="alert" className="text-red-300">
-          {translate('server.error')}
-        </p>
-      )}
-      <Button type="submit" disabled={create.isPending || !name.trim()}>
-        {translate('tournaments.createButton')}
-      </Button>
-    </form>
+        <CardModeChoice value={cardMode} hasAccount onChange={setCardMode} />
+        <MutatorPicker
+          value={mutators}
+          hint={translate('tournaments.rulesHint')}
+          onChange={setMutators}
+        />
+        {create.isError && (
+          <p role="alert" className="text-danger-light">
+            {translate('server.error')}
+          </p>
+        )}
+        <Button variant="primary" type="submit" disabled={create.isPending || !name.trim()}>
+          {translate('tournaments.createButton')}
+        </Button>
+      </form>
+    </LobbyCard>
   );
 };

@@ -13,14 +13,17 @@ export const ExitConfirmModal = ({ onExit, onResume }: ExitConfirmModalProps) =>
   return (
     <Modal
       title={translate('match.exit')}
+      onClose={onResume}
       footer={
         <>
-          <Button onClick={onExit}>{translateGame('game.exit')}</Button>
           <Button onClick={onResume}>{translateGame('game.resume')}</Button>
+          <Button variant="danger" onClick={onExit}>
+            {translateGame('game.exit')}
+          </Button>
         </>
       }
     >
-      <p className="text-[1.1cqw]">{translateGame('game.quitBody')}</p>
+      <p className="text-body-lg text-parchment-dark">{translateGame('game.quitBody')}</p>
     </Modal>
   );
 };

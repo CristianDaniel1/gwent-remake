@@ -37,7 +37,7 @@ export const DeckSummary = ({ deck, onLeader, onStart, owned, startLabel }: Deck
 
   return (
     <section className="flex min-h-0 w-full flex-1 flex-col items-center gap-[0.5cqw] text-center">
-      <h2 className="text-[1.2cqw] text-gold">{translateGame('deck.leader')}</h2>
+      <h2 className="text-lead text-gold">{translateGame('deck.leader')}</h2>
       {leader && (
         <div className="flex max-h-[17cqw] min-h-[11cqw] w-full flex-1 justify-center">
           <div className="aspect-[58/110] h-full">
@@ -54,7 +54,7 @@ export const DeckSummary = ({ deck, onLeader, onStart, owned, startLabel }: Deck
       <DeckStats deck={deck} />
 
       {issues.length ? (
-        <div role="alert" className="text-[0.85cqw] text-red-300">
+        <div role="alert" className="text-small text-danger-light">
           <p>{translate('deckBuilder.issuesTitle')}</p>
           <ul>
             {issues.map((issue, index) => (
@@ -63,10 +63,10 @@ export const DeckSummary = ({ deck, onLeader, onStart, owned, startLabel }: Deck
           </ul>
         </div>
       ) : (
-        <p className="text-[0.85cqw] text-lime-300">{translate('deckBuilder.ready')}</p>
+        <p className="text-small text-success">{translate('deckBuilder.ready')}</p>
       )}
 
-      <Button disabled={!!issues.length || !!missing.length} onClick={onStart}>
+      <Button variant="primary" disabled={!!issues.length || !!missing.length} onClick={onStart}>
         {startLabel ?? translateGame('deck.startGame')}
       </Button>
 

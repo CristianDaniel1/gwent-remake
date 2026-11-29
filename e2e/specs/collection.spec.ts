@@ -9,11 +9,11 @@ test.describe('Collection', { tag: SERVER_TAG }, () => {
     await account.register(username);
     await expect(account.signedInAs(username)).toBeVisible();
     await page.getByRole('button', { name: 'Voltar ao menu' }).click();
-    await page.getByRole('button', { name: 'Minhas cartas' }).click();
+    await page.getByRole('button', { name: 'Coleção' }).click();
 
-    await expect(page.getByRole('heading', { name: 'Minhas cartas', level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Coleção', level: 1 })).toBeVisible();
     await expect(page.getByRole('list', { name: 'Reinos do Norte' })).toBeVisible();
-    await page.getByRole('tab', { name: 'Coleção completa' }).click();
+    await page.getByRole('tab', { name: 'Trilhas e recompensas' }).click();
     for (const faction of [
       'Reinos do Norte',
       'Império de Nilfgaard',
@@ -37,7 +37,7 @@ test.describe('Collection', { tag: SERVER_TAG }, () => {
     await account.register(username);
     await expect(account.signedInAs(username)).toBeVisible();
     await deckBuilder.open();
-    const pool = page.getByRole('region', { name: 'Coleção de Cartas' });
+    const pool = page.getByRole('region', { name: 'Coleção de cartas' });
     const copiesOffered = async () => {
       const labels = await pool.getByText(/^x\d+$/).allInnerTexts();
       return labels.reduce((total, label) => total + Number(label.slice(1)), 0);

@@ -1,7 +1,9 @@
 import type { CardCounts, CardDef } from '@gwent/engine';
+import { Layers } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { EmptyState } from '@/shared/ui/EmptyState';
 import { CARD_GROUPS } from '../data/collection';
 import { useCardGroupText } from '../hooks/useCardGroupText';
 import type { CardFilter } from '../interfaces/collection';
@@ -43,7 +45,7 @@ export const OwnedCards = ({ owned }: OwnedCardsProps) => {
           />
         ))}
         {!visible.length && (
-          <p className="text-center text-[1.1cqw] text-tan">{translate('collection.empty')}</p>
+          <EmptyState compact icon={Layers} title={translate('collection.empty')} />
         )}
       </div>
       <AnimatePresence>

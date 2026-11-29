@@ -55,7 +55,7 @@ export const EmoteMenu = () => {
           id={menuId}
           role="group"
           aria-label={translate('online.emotes.menu')}
-          className="absolute top-0 left-[calc(100%+0.5cqw)] flex flex-col gap-[0.1cqw] rounded border border-gold/50 bg-ink/95 p-[0.3cqw] text-[1cqw]"
+          className="absolute top-0 left-[calc(100%+0.5cqw)] flex flex-col gap-[0.1cqw] rounded border border-gold/50 bg-ink/95 p-[0.3cqw] text-body"
         >
           {EMOTE_IDS.map((emote) => (
             <button
@@ -75,7 +75,7 @@ export const EmoteMenu = () => {
               type="checkbox"
               checked={opponentMuted}
               onChange={toggleOpponentMuted}
-              className="accent-[goldenrod]"
+              className="accent-gold"
             />
             {translate('online.emotes.muteOpponent')}
           </label>

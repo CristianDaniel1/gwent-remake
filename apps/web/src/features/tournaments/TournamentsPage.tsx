@@ -2,7 +2,8 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { AccountForm, useAccount } from '@/features/server';
 import { ONLINE_MENU_PATH } from '@/shared/constants/routes';
-import { BackButton } from '@/shared/ui/BackButton';
+import { LoadingState } from '@/shared/ui/LoadingState';
+import { PageHeader } from '@/shared/ui/PageHeader';
 import { Stage } from '@/shared/ui/Stage';
 import { CreateTournamentForm } from './components/CreateTournamentForm';
 import { JoinTournamentForm } from './components/JoinTournamentForm';
@@ -14,9 +15,14 @@ export const TournamentsPage = () => {
   const { online, checking, failed, profile } = useAccount();
 
   const content = () => {
-    if (checking) return null;
+    if (checking) return <LoadingState />;
     if (!online) return <p className="max-w-[40cqw] text-center">{translate('server.offline')}</p>;
-    if (failed) return <p role="alert">{translate('server.error')}</p>;
+    if (failed)
+      return (
+        <p role="alert" className="text-danger-light">
+          {translate('server.error')}
+        </p>
+      );
     if (!profile) {
       return (
         <>
@@ -45,11 +51,11 @@ export const TournamentsPage = () => {
         className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_25%,rgba(0,0,0,0.5),rgba(0,0,0,0.9)_80%)]"
       />
       <div className="absolute inset-0 flex flex-col items-center gap-[1.4cqw] overflow-y-auto px-[4cqw] py-[2.4cqw]">
-        <BackButton onClick={() => void navigate(ONLINE_MENU_PATH)} />
-        <h1 className="text-[2.4cqw] text-gold">{translate('tournaments.title')}</h1>
-        <p className="-mt-[0.6cqw] max-w-[55cqw] text-center text-[1cqw] text-tan">
-          {translate('tournaments.intro')}
-        </p>
+        <PageHeader
+          onBack={() => void navigate(ONLINE_MENU_PATH)}
+          title={translate('tournaments.title')}
+          subtitle={translate('tournaments.intro')}
+        />
         {content()}
       </div>
     </Stage>

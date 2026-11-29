@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { AccountForm, useAccount, useCollection } from '@/features/server';
 import { ONLINE_MENU_PATH } from '@/shared/constants/routes';
-import { BackButton } from '@/shared/ui/BackButton';
+import { LoadingState } from '@/shared/ui/LoadingState';
+import { PageHeader } from '@/shared/ui/PageHeader';
 import { Stage } from '@/shared/ui/Stage';
 import { CollectionProgress } from './components/CollectionProgress';
 import { CollectionTabs } from './components/CollectionTabs';
@@ -20,9 +21,14 @@ export const CollectionPage = () => {
   const [tab, setTab] = useState<CollectionTab>('owned');
 
   const content = () => {
-    if (checking) return null;
+    if (checking) return <LoadingState />;
     if (!online) return <p className="max-w-[40cqw] text-center">{translate('server.offline')}</p>;
-    if (failed || collection.isError) return <p role="alert">{translate('server.error')}</p>;
+    if (failed || collection.isError)
+      return (
+        <p role="alert" className="text-danger-light">
+          {translate('server.error')}
+        </p>
+      );
     if (!profile) {
       return (
         <>
@@ -31,7 +37,7 @@ export const CollectionPage = () => {
         </>
       );
     }
-    if (!collection.data) return null;
+    if (!collection.data) return <LoadingState />;
     const owned = new Map(collection.data.cards);
     const { owned: ownedCount, total } = collectionTotals(owned);
     return (
@@ -60,8 +66,10 @@ export const CollectionPage = () => {
         className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_20%,rgba(0,0,0,0.55),rgba(0,0,0,0.92)_75%)]"
       />
       <div className="absolute inset-0 flex flex-col items-center gap-[1cqw] px-[4cqw] pt-[2cqw] pb-[1.6cqw]">
-        <BackButton onClick={() => void navigate(ONLINE_MENU_PATH)} />
-        <h1 className="text-[2.4cqw] text-gold">{translate('collection.title')}</h1>
+        <PageHeader
+          onBack={() => void navigate(ONLINE_MENU_PATH)}
+          title={translate('collection.title')}
+        />
         {content()}
       </div>
     </Stage>

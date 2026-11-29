@@ -8,7 +8,8 @@ import { useShallow } from 'zustand/react/shallow';
 import { ServerDecksModal } from '@/features/server';
 import { sfx } from '@/shared/audio/audio-manager';
 import { assets } from '@/shared/lib/assets';
-import { BackButton } from '@/shared/ui/BackButton';
+import { HeaderAction } from '@/shared/ui/HeaderAction';
+import { PageHeader } from '@/shared/ui/PageHeader';
 import { Stage } from '@/shared/ui/Stage';
 import { CampaignDeckNote } from './components/CampaignDeckNote';
 import { CardPanel } from './components/CardPanel';
@@ -69,23 +70,22 @@ export const DeckBuilderPage = () => {
   return (
     <Stage background={assets.board()}>
       <div className="absolute inset-0 grid grid-cols-[1fr_0.55fr_1fr] grid-rows-[auto_1fr] gap-x-[2cqw] gap-y-[1cqw] bg-black/80 px-[6cqw] pt-[1.5cqw] pb-[1.2cqw]">
-        <BackButton
-          onClick={() => void navigate(campaignOpponent ? '/campaign' : '/')}
-          {...(campaignOpponent && { label: translate('campaign.back') })}
+        <PageHeader
+          onBack={() => void navigate(campaignOpponent ? '/campaign' : '/')}
+          {...(campaignOpponent && { backLabel: translate('campaign.back') })}
+          action={
+            <HeaderAction
+              icon={Server}
+              label={translate('server.button')}
+              onClick={() => setServerOpen(true)}
+            />
+          }
         />
-        <button
-          type="button"
-          onClick={() => setServerOpen(true)}
-          className="absolute top-[1cqw] right-[1cqw] flex cursor-pointer items-center gap-[0.4cqw] text-[1cqw] hover:text-gold"
-        >
-          <Server aria-hidden className="size-[1.2cqw]" />
-          {translate('server.button')}
-        </button>
 
         <div className="col-span-3">
           <FactionHeader deck={deck} onFaction={setFaction} />
           {message && (
-            <p role="status" className="mt-[0.4cqw] text-center text-[1cqw] text-amber-300">
+            <p role="status" className="mt-[0.4cqw] text-center text-body text-gold-light">
               {message}
             </p>
           )}

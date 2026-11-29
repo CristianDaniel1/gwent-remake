@@ -12,7 +12,7 @@ export const CollectionProgress = ({ owned, total }: CollectionProgressProps) =>
   return (
     <div className="flex items-center gap-[1cqw]">
       <ProgressMeter label={label} value={owned} max={total} />
-      <p className="text-[1.1cqw] tracking-[0.15em] text-gold-light">{label}</p>
+      <p className="text-body-lg tracking-[0.15em] text-gold-light">{label}</p>
     </div>
   );
 };

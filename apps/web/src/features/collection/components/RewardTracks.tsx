@@ -23,7 +23,7 @@ export const RewardTracks = ({ owned, tracks }: RewardTracksProps) => {
   return (
     <>
       <div className="page-shelves">
-        <p className="mx-auto max-w-[60cqw] text-center text-[1.05cqw] text-tan">
+        <p className="mx-auto max-w-[60cqw] text-center text-body text-tan">
           {translate('collection.intro')}
         </p>
         <div className="flex justify-center gap-[1.2cqw]">
@@ -39,9 +39,9 @@ export const RewardTracks = ({ owned, tracks }: RewardTracksProps) => {
           >
             <h2 className="page-shelf-title">
               {translate('collection.locked')}
-              <span className="text-[0.95cqw] text-tan/70">{missing.length}</span>
+              <span className="text-body text-tan/70">{missing.length}</span>
             </h2>
-            <p className="text-[0.95cqw] text-tan">{translate('collection.lockedHint')}</p>
+            <p className="text-body text-tan">{translate('collection.lockedHint')}</p>
             <ul className="grid grid-cols-[repeat(auto-fill,6.6cqw)] gap-[1cqw]">
               {missing.map(({ def }) => (
                 <li key={def.id}>

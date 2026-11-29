@@ -25,7 +25,7 @@ export const AccountStatus = ({ profile }: AccountStatusProps) => {
         <h2 className="mt-[1cqw] font-display text-[2.6cqw] leading-none text-parchment">
           {profile.name}
         </h2>
-        <p className="text-[1cqw] text-tan">
+        <p className="text-body text-tan">
           @{profile.username} · {translate('account.memberSince', { date: since })}
         </p>
       </div>
@@ -35,13 +35,13 @@ export const AccountStatus = ({ profile }: AccountStatusProps) => {
         type="button"
         disabled={logout.isPending}
         onClick={() => logout.mutate()}
-        className="flex cursor-pointer items-center gap-[0.4cqw] text-[1cqw] text-tan hover:text-red-300 disabled:cursor-not-allowed disabled:opacity-50"
+        className="flex cursor-pointer items-center gap-[0.4cqw] text-body text-tan hover:text-danger-light disabled:cursor-not-allowed disabled:opacity-50"
       >
         <LogOut aria-hidden className="size-[1cqw]" />
         {translate('account.signOut')}
       </button>
       {logout.isError && (
-        <p role="alert" className="text-red-300">
+        <p role="alert" className="text-danger-light">
           {translate('server.error')}
         </p>
       )}

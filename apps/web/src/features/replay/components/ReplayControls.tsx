@@ -9,9 +9,9 @@ import {
   StepForward,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { IconButton } from '@/shared/ui/IconButton';
 import { type Speed } from '../interfaces/playback';
 import { SPEEDS } from '../data/playback';
-import { IconButton } from './IconButton';
 
 interface ReplayControlsProps {
   frame: number;
@@ -53,7 +53,7 @@ export const ReplayControls = ({
     <div
       role="group"
       aria-label={translate('replay.title')}
-      className="absolute bottom-0 left-[24.5%] z-40 flex h-[9.4%] w-[51%] flex-col justify-center gap-[0.35cqw] rounded-t-[0.6cqw] border-x border-t border-gold/40 bg-ink/90 px-[1cqw] text-[0.95cqw]"
+      className="absolute bottom-0 left-[24.5%] z-40 flex h-[9.4%] w-[51%] flex-col justify-center gap-[0.35cqw] rounded-t-[0.6cqw] border-x border-t border-gold/40 bg-ink/90 px-[1cqw] text-body"
     >
       <div className="flex items-center gap-[0.5cqw]">
         <IconButton
@@ -73,6 +73,7 @@ export const ReplayControls = ({
           label={playing ? translate('replay.pause') : translate('replay.play')}
           onClick={onToggle}
           primary
+          size="md"
         />
         <IconButton
           icon={StepForward}
@@ -96,7 +97,7 @@ export const ReplayControls = ({
             aria-label={translate('replay.timeline')}
             aria-valuetext={`${step} · ${roundLabel}`}
             onChange={(event) => onSeek(Number(event.target.value))}
-            className="w-full cursor-pointer accent-[goldenrod]"
+            className="w-full cursor-pointer accent-gold"
           />
           {last > 0 &&
             roundStarts.map((start) => (
@@ -109,10 +110,8 @@ export const ReplayControls = ({
             ))}
         </div>
 
-        <span className="w-[7cqw] shrink-0 text-center font-mono text-[0.85cqw] text-[tan]">
-          {step}
-        </span>
-        <label className="flex shrink-0 items-center gap-[0.3cqw] text-[0.85cqw] text-[tan]">
+        <span className="w-[7cqw] shrink-0 text-center font-mono text-small text-tan">{step}</span>
+        <label className="flex shrink-0 items-center gap-[0.3cqw] text-small text-tan">
           <span className="sr-only">{translate('replay.speed')}</span>
           <select
             value={speed}
@@ -134,11 +133,11 @@ export const ReplayControls = ({
         <IconButton icon={Download} label={translate('replay.export')} onClick={onExport} />
       </div>
 
-      <div className="flex items-center justify-between gap-[1cqw] truncate text-[0.9cqw]">
+      <div className="flex items-center justify-between gap-[1cqw] truncate text-small">
         <p role="status" className="truncate">
           <span className="text-gold">{roundLabel}</span> · {caption}
         </p>
-        {hint && <p className="shrink-0 truncate text-[tan] italic">{hint}</p>}
+        {hint && <p className="shrink-0 truncate text-tan italic">{hint}</p>}
       </div>
     </div>
   );

@@ -29,10 +29,10 @@ export const AbilityList = ({ def, className, style }: AbilityListProps) => {
       {abilities.map((ability) => (
         <p
           key={ability.name + ability.description}
-          className={cn('text-[0.88cqw] leading-snug', icon ? 'px-[3cqw]' : 'px-[1cqw]')}
+          className={cn('text-small leading-snug', icon ? 'px-[3cqw]' : 'px-[1cqw]')}
         >
           {ability.name && (
-            <strong className="block text-[1cqw] text-gold-light capitalize">{ability.name}</strong>
+            <strong className="block text-body text-gold-light capitalize">{ability.name}</strong>
           )}
           {ability.description}
         </p>

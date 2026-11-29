@@ -22,9 +22,7 @@ export const ChampionBanner = ({ name }: ChampionBannerProps) => {
         <Trophy className="size-[2.2cqw]" />
       </span>
       <span aria-hidden className="flex flex-col items-start gap-[0.4cqw]">
-        <span className="text-[0.9cqw] tracking-[0.35em] text-tan uppercase">
-          {translate('tournaments.championLabel')}
-        </span>
+        <span className="eyebrow">{translate('tournaments.championLabel')}</span>
         <span className="champion-name">{name}</span>
       </span>
     </m.section>

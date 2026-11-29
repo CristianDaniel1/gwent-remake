@@ -37,7 +37,7 @@ export const TopCards = ({ cards }: TopCardsProps) => {
               >
                 <span className="stats-card-rank">{index + 1}</span>
               </span>
-              <span aria-hidden className="text-[0.85cqw] text-gold-light">
+              <span aria-hidden className="text-small text-gold-light">
                 {translate('stats.times', { count: times })}
               </span>
             </li>

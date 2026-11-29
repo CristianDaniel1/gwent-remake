@@ -27,7 +27,7 @@ export const AchievementFilterBar = ({ current, counts, onChange }: AchievementF
           className={cn('page-filter', filter === current && 'page-filter-active')}
         >
           {translate(`achievements.filters.${filter}`)}
-          <span aria-hidden className="text-[0.85cqw] text-tan/70">
+          <span aria-hidden className="text-small text-tan/70">
             {counts[filter]}
           </span>
         </button>

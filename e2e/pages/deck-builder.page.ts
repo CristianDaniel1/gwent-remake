@@ -13,7 +13,9 @@ export class DeckBuilderPage {
     this.totalCards = page.locator('dt', { hasText: 'Total de cartas no baralho' }).locator('+ dd');
     this.startGameButton = page.getByRole('button', { name: 'Iniciar jogo' });
     this.fileMessage = page.getByRole('status');
-    this.matchOptionsSummary = page.getByText(/^(Fácil|Normal|Difícil) · \d+ mutador(es)?$/);
+    this.matchOptionsSummary = page.getByText(
+      /^(Fácil|Normal|Difícil) · \d+ regras? especia(l|is)$/,
+    );
   }
 
   async open() {
@@ -26,7 +28,7 @@ export class DeckBuilderPage {
    * @param file - Path of the file, or its name and content.
    */
   async uploadDeck(file: UploadFile) {
-    await this.page.getByLabel('Enviar Baralho', { exact: true }).setInputFiles(file);
+    await this.page.getByLabel('Importar baralho', { exact: true }).setInputFiles(file);
   }
 
   /**
@@ -36,7 +38,7 @@ export class DeckBuilderPage {
    */
   async downloadDeck(): Promise<Download> {
     const download = this.page.waitForEvent('download');
-    await this.page.getByRole('button', { name: 'Baixar Baralho' }).click();
+    await this.page.getByRole('button', { name: 'Exportar baralho' }).click();
     return download;
   }
 
@@ -86,7 +88,7 @@ export class DeckBuilderPage {
    * @param faction - Faction name as shown on screen.
    */
   async changeFaction(faction: string) {
-    await this.page.getByRole('button', { name: 'Trocar Facção' }).click();
+    await this.page.getByRole('button', { name: 'Trocar facção' }).click();
     const dialog = this.page.getByRole('dialog', { name: 'Escolha a facção' });
     const previous = dialog.getByRole('button', { name: 'Facção anterior' });
     const next = dialog.getByRole('button', { name: 'Próxima facção' });
@@ -100,7 +102,7 @@ export class DeckBuilderPage {
   /** Adds the first card of the collection to the deck. */
   async addFirstCollectionCard() {
     await this.page
-      .getByRole('region', { name: 'Coleção de Cartas' })
+      .getByRole('region', { name: 'Coleção de cartas' })
       .getByRole('button', { name: /^Adicionar / })
       .first()
       .click();

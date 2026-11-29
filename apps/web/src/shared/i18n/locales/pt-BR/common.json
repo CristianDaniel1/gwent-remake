@@ -6,9 +6,16 @@
     "back": "Voltar",
     "settings": "Configurações",
     "subtitle": "Remake",
-    "label": "Menu principal"
+    "label": "Menu principal",
+    "backToMenu": "Voltar ao menu"
   },
   "language": "Idioma",
+  "loading": "Carregando…",
+  "clipboard": {
+    "copy": "Copiar",
+    "copied": "Copiado!",
+    "failed": "Não foi possível copiar."
+  },
   "error": {
     "title": "Algo deu errado"
   },
@@ -70,6 +77,8 @@
   },
   "settings": {
     "title": "Configurações",
+    "general": "Geral",
+    "audio": "Áudio",
     "notifications": "Mostrar notificações na partida",
     "open": "Configurações",
     "sound": "Efeitos sonoros",
@@ -78,7 +87,6 @@
     "musicHint": "A trilha toca do YouTube (precisa de internet)."
   },
   "deckBuilder": {
-    "back": "Voltar ao menu",
     "chooseLeader": "Escolha o líder",
     "chooseFaction": "Escolha a facção",
     "previousLeader": "Líder anterior",
@@ -89,7 +97,7 @@
     "ready": "Baralho pronto para jogar",
     "opponentCustom": "Personalizado",
     "removeOpponent": "Usar aleatório",
-    "uploadOpponent": "Enviar baralho do oponente",
+    "uploadOpponent": "Importar baralho do oponente",
     "imported": "Baralho importado",
     "addCard": "Adicionar {{card}}",
     "removeCard": "Remover {{card}}",
@@ -109,8 +117,6 @@
     "codeTitle": "Código do baralho",
     "codeCurrent": "Código deste baralho",
     "codeCopy": "Copiar código",
-    "codeCopied": "Código copiado!",
-    "codeCopyFailed": "Não foi possível copiar: selecione o código e copie manualmente.",
     "codePaste": "Colar código de outro baralho",
     "codeLoad": "Carregar",
     "codeInvalid": "Código de baralho inválido."
@@ -119,16 +125,17 @@
   "server": {
     "button": "Baralhos no servidor",
     "title": "Baralhos no servidor",
-    "offline": "Servidor offline: seus baralhos ficam salvos só neste navegador. Para usar o servidor: docker compose up -d e pnpm dev:server.",
+    "offline": "Servidor offline: seus baralhos ficam salvos só neste navegador.",
     "saveAs": "Nome do baralho",
     "save": "Salvar baralho atual",
     "load": "Carregar",
     "remove": "Excluir",
+    "removeConfirm": "Excluir \"{{name}}\"?",
     "empty": "Nenhum baralho salvo no servidor ainda.",
     "saved": "Baralho salvo no servidor",
     "loaded": "Baralho carregado",
     "error": "Não foi possível falar com o servidor.",
-    "playingAs": "Perfil: {{name}}"
+    "playingAs": "Conectado como {{name}}"
   },
   "account": {
     "menu": "Conta",
@@ -206,13 +213,14 @@
     "emptyHint": "Jogue com a conta conectada para as partidas aparecerem aqui.",
     "emptyFilter": "Nenhuma partida com esse resultado.",
     "roundLabel": "Rodada {{round}}: {{you}} a {{opponent}}",
-    "roundsLabel": "Placar das rodadas"
+    "roundsLabel": "Placar das rodadas",
+    "back": "Voltar ao histórico"
   },
   "record": {
     "saving": "Salvando no histórico…",
     "saved": "Partida salva no histórico",
     "offline": "Servidor offline: a partida não foi salva",
-    "noProfile": "Crie um perfil no servidor para guardar o histórico",
+    "noProfile": "Entre numa conta para guardar o histórico",
     "error": "Não foi possível salvar a partida"
   },
   "online": {
@@ -230,7 +238,7 @@
     "joinTitle": "Entrar numa sala",
     "joinHint": "Digite o código que seu amigo enviou para jogar ou assistir.",
     "friendCode": "Código do amigo",
-    "noRules": "Regras padrão",
+    "noRules": "Regras normais",
     "changeDeck": "Trocar baralho",
     "searchingHint": "A partida começa assim que outro jogador entrar na fila.",
     "yourDeck": "Seu baralho",
@@ -239,11 +247,10 @@
     "waiting": "Aguardando o oponente entrar…",
     "shareCode": "Passe este código para o seu amigo:",
     "copy": "Copiar código",
-    "copied": "Copiado!",
     "needDeck": "Monte um baralho válido antes de jogar online.",
-    "toDeckBuilder": "Ir para o montador",
+    "toDeckBuilder": "Montar baralho",
     "deckInfo": "Seu baralho: {{faction}}",
-    "offline": "O servidor está fora do ar. Para jogar online: docker compose up -d e pnpm dev:server.",
+    "offline": "O servidor está fora do ar. Tente de novo mais tarde.",
     "rematch": "Revanche",
     "rematchWaiting": "Aguardando o oponente aceitar a revanche…",
     "rematchOffered": "{{name}} quer revanche!",
@@ -252,7 +259,7 @@
       "opponentLeft": "O oponente saiu da partida.",
       "opponentTimedOut": "O oponente não voltou a tempo."
     },
-    "backToLobby": "Voltar",
+    "backToLobby": "Sair da sala",
     "error": {
       "CONNECTION": "Não foi possível conectar ao servidor.",
       "ROOM_NOT_FOUND": "Sala não encontrada.",
@@ -264,7 +271,7 @@
       "SESSION_NOT_FOUND": "A sala não existe mais.",
       "NOT_IN_ROOM": "Você não está numa sala.",
       "ILLEGAL_ACTION": "Jogada inválida.",
-      "INVALID_MUTATORS": "Mutador desconhecido.",
+      "INVALID_MUTATORS": "Regra especial desconhecida.",
       "SAME_ACCOUNT": "Essa conta já está do outro lado da mesa.",
       "ACCOUNT_REQUIRED": "Salas com cartas da coleção precisam de uma conta.",
       "CARDS_NOT_OWNED": "Seu baralho tem cartas que você ainda não tem na coleção.",
@@ -288,7 +295,7 @@
     "viewSide": "Ver do lado de {{name}}",
     "waitingStart": "Aguardando a partida começar…",
     "roomRules": "Regras da sala",
-    "roomRulesHint": "Regras extras da sala que você criar. Quem entrar pelo código joga com elas; a partida rápida não usa mutadores.",
+    "roomRulesHint": "Valem só para a sala que você criar: quem entrar pelo código joga com elas. A partida rápida usa as regras normais.",
     "rulesInRoom": "Regras: {{rules}}",
     "emotes": {
       "menu": "Reações",
@@ -351,7 +358,7 @@
     }
   },
   "mutators": {
-    "title": "Mutadores",
+    "title": "Regras especiais",
     "hint": "Regras extras para a próxima partida contra o computador.",
     "active": "Regras desta partida",
     "fullHands": {
@@ -374,8 +381,8 @@
   "matchOptions": {
     "open": "Opções da partida",
     "title": "Opções da partida",
-    "rules_one": "{{count}} mutador",
-    "rules_other": "{{count}} mutadores"
+    "rules_one": "{{count}} regra especial",
+    "rules_other": "{{count}} regras especiais"
   },
   "daily": {
     "menu": "Desafio diário",
@@ -444,8 +451,8 @@
     "room": "Só cartas da coleção"
   },
   "collection": {
-    "menu": "Minhas cartas",
-    "title": "Minhas cartas",
+    "menu": "Coleção",
+    "title": "Coleção",
     "intro": "Cada vitória contra o computador dá a próxima carta da trilha da facção do seu baralho. A primeira vitória do dia no desafio diário também dá uma carta.",
     "owned": "{{owned}} de {{total}} cartas",
     "next": "Próxima carta",
@@ -456,7 +463,7 @@
     "lockedHint": "Vêm das conquistas (líderes) e da campanha (heróis).",
     "tabs": {
       "owned": "Minhas cartas",
-      "tracks": "Coleção completa"
+      "tracks": "Trilhas e recompensas"
     },
     "groups": "Grupo de cartas",
     "filters": {
@@ -468,13 +475,13 @@
     "copiesOwned_other": "Você tem {{count}} cópias",
     "notOwned": "Você ainda não tem esta carta",
     "empty": "Nenhuma carta deste grupo ainda.",
-    "needAccount": "Crie uma conta ou entre para ter uma coleção."
+    "needAccount": "Entre numa conta para ter uma coleção."
   },
   "rewardCard": "Nova carta para a coleção: {{card}}",
   "achievements": {
     "menu": "Conquistas",
     "title": "Conquistas e estatísticas",
-    "needAccount": "Crie uma conta ou entre para ter conquistas e estatísticas.",
+    "needAccount": "Entre numa conta para ter conquistas e estatísticas.",
     "tabs": {
       "achievements": "Conquistas",
       "stats": "Estatísticas"
@@ -590,7 +597,7 @@
     "menu": "Torneios",
     "title": "Torneios entre amigos",
     "intro": "Crie um torneio, passe o código para os amigos e comece quando todos tiverem entrado. Cada confronto é uma partida online; quem vence avança no chaveamento.",
-    "needAccount": "Crie uma conta ou entre para participar de torneios.",
+    "needAccount": "Entre numa conta para participar de torneios.",
     "create": "Novo torneio",
     "createButton": "Criar torneio",
     "createHint": "Escolha as vagas e as regras; o código sai na hora para passar aos amigos.",
@@ -617,8 +624,6 @@
     "championLabel": "Campeão",
     "freeSlot": "Vaga livre",
     "you": "Você",
-    "copyCode": "Copiar código",
-    "copied": "Código copiado",
     "trophyPending": "A definir",
     "hostBadge": "Anfitrião",
     "eliminated": "Eliminado",
@@ -647,7 +652,8 @@
     "play": "Jogar a partida",
     "waitingOpponent": "Aguardando {{name}} na sala…",
     "leaveRoom": "Sair da sala",
-    "claim": "O oponente não veio: ganhar por W.O."
+    "claim": "O oponente não veio: ganhar por W.O.",
+    "back": "Voltar aos torneios"
   },
   "campaign": {
     "menu": "Campanha",
@@ -663,7 +669,7 @@
     "heroReward": "Novo herói para a coleção: {{card}}",
     "chapter": "Desafio {{number}}",
     "difficulty": "Dificuldade",
-    "rules": "Regras da mesa",
+    "rules": "Regras da partida",
     "normalRules": "Regras normais",
     "rewardTitle": "Recompensa",
     "rewardWon": "Herói conquistado",

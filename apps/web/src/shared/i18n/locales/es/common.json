@@ -6,9 +6,16 @@
     "back": "Volver",
     "settings": "Configuración",
     "subtitle": "Remake",
-    "label": "Menú principal"
+    "label": "Menú principal",
+    "backToMenu": "Volver al menú"
   },
   "language": "Idioma",
+  "loading": "Cargando…",
+  "clipboard": {
+    "copy": "Copiar",
+    "copied": "¡Copiado!",
+    "failed": "No se pudo copiar."
+  },
   "error": {
     "title": "Algo salió mal"
   },
@@ -70,6 +77,8 @@
   },
   "settings": {
     "title": "Configuración",
+    "general": "General",
+    "audio": "Audio",
     "notifications": "Mostrar notificaciones en la partida",
     "open": "Configuración",
     "sound": "Efectos de sonido",
@@ -78,7 +87,6 @@
     "musicHint": "La banda sonora se reproduce desde YouTube (requiere internet)."
   },
   "deckBuilder": {
-    "back": "Volver al menú",
     "chooseLeader": "Elige tu líder",
     "chooseFaction": "Elige una facción",
     "previousLeader": "Líder anterior",
@@ -89,7 +97,7 @@
     "ready": "Mazo listo para jugar",
     "opponentCustom": "Personalizado",
     "removeOpponent": "Usar aleatorio",
-    "uploadOpponent": "Subir mazo del oponente",
+    "uploadOpponent": "Importar mazo del oponente",
     "imported": "Mazo importado",
     "addCard": "Añadir {{card}}",
     "removeCard": "Quitar {{card}}",
@@ -109,8 +117,6 @@
     "codeTitle": "Código del mazo",
     "codeCurrent": "Código de este mazo",
     "codeCopy": "Copiar código",
-    "codeCopied": "¡Código copiado!",
-    "codeCopyFailed": "No se pudo copiar: selecciona el código y cópialo manualmente.",
     "codePaste": "Pega el código de otro mazo",
     "codeLoad": "Cargar",
     "codeInvalid": "Código de mazo no válido."
@@ -119,16 +125,17 @@
   "server": {
     "button": "Mazos en el servidor",
     "title": "Mazos en el servidor",
-    "offline": "Servidor desconectado: tus mazos se guardan solo en este navegador. Para usar el servidor: docker compose up -d y pnpm dev:server.",
+    "offline": "Servidor desconectado: tus mazos se guardan solo en este navegador.",
     "saveAs": "Nombre del mazo",
     "save": "Guardar mazo actual",
     "load": "Cargar",
     "remove": "Eliminar",
+    "removeConfirm": "¿Eliminar \"{{name}}\"?",
     "empty": "Aún no hay mazos guardados en el servidor.",
     "saved": "Mazo guardado en el servidor",
     "loaded": "Mazo cargado",
     "error": "No se pudo conectar con el servidor.",
-    "playingAs": "Perfil: {{name}}"
+    "playingAs": "Conectado como {{name}}"
   },
   "account": {
     "menu": "Cuenta",
@@ -206,13 +213,14 @@
     "emptyHint": "Juega con la cuenta conectada para que tus partidas aparezcan aquí.",
     "emptyFilter": "Ninguna partida con ese resultado.",
     "roundLabel": "Ronda {{round}}: {{you}} a {{opponent}}",
-    "roundsLabel": "Marcador de las rondas"
+    "roundsLabel": "Marcador de las rondas",
+    "back": "Volver al historial"
   },
   "record": {
     "saving": "Guardando en el historial…",
     "saved": "Partida guardada en el historial",
     "offline": "Servidor desconectado: la partida no se guardó",
-    "noProfile": "Crea un perfil en el servidor para guardar el historial",
+    "noProfile": "Entra en una cuenta para guardar el historial",
     "error": "No se pudo guardar la partida"
   },
   "online": {
@@ -230,7 +238,7 @@
     "joinTitle": "Entrar en una sala",
     "joinHint": "Escribe el código que te envió tu amigo para jugar o mirar.",
     "friendCode": "Código del amigo",
-    "noRules": "Reglas estándar",
+    "noRules": "Reglas normales",
     "changeDeck": "Cambiar mazo",
     "searchingHint": "La partida empieza en cuanto otro jugador entre en la cola.",
     "yourDeck": "Tu mazo",
@@ -239,11 +247,10 @@
     "waiting": "Esperando a que entre el oponente…",
     "shareCode": "Pásale este código a tu amigo:",
     "copy": "Copiar código",
-    "copied": "¡Copiado!",
     "needDeck": "Arma un mazo válido antes de jugar en línea.",
-    "toDeckBuilder": "Ir al creador de mazos",
+    "toDeckBuilder": "Armar mazo",
     "deckInfo": "Tu mazo: {{faction}}",
-    "offline": "El servidor está desconectado. Para jugar en línea: docker compose up -d y pnpm dev:server.",
+    "offline": "El servidor está desconectado. Inténtalo de nuevo más tarde.",
     "rematch": "Revancha",
     "rematchWaiting": "Esperando a que el oponente acepte la revancha…",
     "rematchOffered": "¡{{name}} quiere revancha!",
@@ -252,7 +259,7 @@
       "opponentLeft": "El oponente abandonó la partida.",
       "opponentTimedOut": "El oponente no volvió a tiempo."
     },
-    "backToLobby": "Volver",
+    "backToLobby": "Salir de la sala",
     "error": {
       "CONNECTION": "No se pudo conectar con el servidor.",
       "ROOM_NOT_FOUND": "Sala no encontrada.",
@@ -264,7 +271,7 @@
       "SESSION_NOT_FOUND": "La sala ya no existe.",
       "NOT_IN_ROOM": "No estás en una sala.",
       "ILLEGAL_ACTION": "Jugada no válida.",
-      "INVALID_MUTATORS": "Mutador desconocido.",
+      "INVALID_MUTATORS": "Regla especial desconocida.",
       "SAME_ACCOUNT": "Esa cuenta ya está al otro lado de la mesa.",
       "ACCOUNT_REQUIRED": "Las salas con cartas de la colección necesitan una cuenta.",
       "CARDS_NOT_OWNED": "Tu mazo tiene cartas que aún no tienes en la colección.",
@@ -288,7 +295,7 @@
     "viewSide": "Ver el lado de {{name}}",
     "waitingStart": "Esperando que empiece la partida…",
     "roomRules": "Reglas de la sala",
-    "roomRulesHint": "Reglas extra de la sala que crees. Quien entre por el código juega con ellas; la partida rápida no usa mutadores.",
+    "roomRulesHint": "Solo valen para la sala que crees: quien entre por el código juega con ellas. La partida rápida usa las reglas normales.",
     "rulesInRoom": "Reglas: {{rules}}",
     "emotes": {
       "menu": "Reacciones",
@@ -351,7 +358,7 @@
     }
   },
   "mutators": {
-    "title": "Mutadores",
+    "title": "Reglas especiales",
     "hint": "Reglas extra para la próxima partida contra la computadora.",
     "active": "Reglas de esta partida",
     "fullHands": {
@@ -374,8 +381,8 @@
   "matchOptions": {
     "open": "Opciones de la partida",
     "title": "Opciones de la partida",
-    "rules_one": "{{count}} mutador",
-    "rules_other": "{{count}} mutadores"
+    "rules_one": "{{count}} regla especial",
+    "rules_other": "{{count}} reglas especiales"
   },
   "daily": {
     "menu": "Desafío diario",
@@ -443,8 +450,8 @@
     "room": "Solo cartas de la colección"
   },
   "collection": {
-    "menu": "Mis cartas",
-    "title": "Mis cartas",
+    "menu": "Colección",
+    "title": "Colección",
     "intro": "Cada victoria contra la computadora da la siguiente carta de la ruta de la facción de tu mazo. La primera victoria del día en el desafío diario también da una carta.",
     "owned": "{{owned}} de {{total}} cartas",
     "next": "Siguiente carta",
@@ -455,7 +462,7 @@
     "lockedHint": "Vienen de los logros (líderes) y de la campaña (héroes).",
     "tabs": {
       "owned": "Mis cartas",
-      "tracks": "Colección completa"
+      "tracks": "Rutas y recompensas"
     },
     "groups": "Grupo de cartas",
     "filters": {
@@ -467,13 +474,13 @@
     "copiesOwned_other": "Tienes {{count}} copias",
     "notOwned": "Todavía no tienes esta carta",
     "empty": "Todavía no hay cartas de este grupo.",
-    "needAccount": "Crea una cuenta o entra para tener una colección."
+    "needAccount": "Entra en una cuenta para tener una colección."
   },
   "rewardCard": "Nueva carta para la colección: {{card}}",
   "achievements": {
     "menu": "Logros",
     "title": "Logros y estadísticas",
-    "needAccount": "Crea una cuenta o entra para tener logros y estadísticas.",
+    "needAccount": "Entra en una cuenta para tener logros y estadísticas.",
     "tabs": {
       "achievements": "Logros",
       "stats": "Estadísticas"
@@ -589,7 +596,7 @@
     "menu": "Torneos",
     "title": "Torneos entre amigos",
     "intro": "Crea un torneo, pasa el código a tus amigos y empieza cuando todos hayan entrado. Cada enfrentamiento es una partida en línea; quien gana avanza en el cuadro.",
-    "needAccount": "Crea una cuenta o entra para participar en torneos.",
+    "needAccount": "Entra en una cuenta para participar en torneos.",
     "create": "Nuevo torneo",
     "createButton": "Crear torneo",
     "createHint": "Elige las plazas y las reglas; el código para pasar a tus amigos sale al instante.",
@@ -616,8 +623,6 @@
     "championLabel": "Campeón",
     "freeSlot": "Plaza libre",
     "you": "Tú",
-    "copyCode": "Copiar código",
-    "copied": "Código copiado",
     "trophyPending": "Por definir",
     "hostBadge": "Anfitrión",
     "eliminated": "Eliminado",
@@ -646,7 +651,8 @@
     "play": "Jugar la partida",
     "waitingOpponent": "Esperando a {{name}} en la sala…",
     "leaveRoom": "Salir de la sala",
-    "claim": "El rival no vino: ganar por incomparecencia"
+    "claim": "El rival no vino: ganar por incomparecencia",
+    "back": "Volver a los torneos"
   },
   "campaign": {
     "menu": "Campaña",
@@ -662,7 +668,7 @@
     "heroReward": "Nuevo héroe para la colección: {{card}}",
     "chapter": "Desafío {{number}}",
     "difficulty": "Dificultad",
-    "rules": "Reglas de la mesa",
+    "rules": "Reglas de la partida",
     "normalRules": "Reglas normales",
     "rewardTitle": "Recompensa",
     "rewardWon": "Héroe conquistado",

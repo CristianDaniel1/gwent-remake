@@ -13,7 +13,7 @@ test.describe('Server profile and history', { tag: SERVER_TAG }, () => {
         await deckBuilder.open();
         await deckBuilder.openServerDecks();
         await account.register(profileName);
-        await expect(page.getByText(`Perfil: ${profileName}`)).toBeVisible();
+        await expect(page.getByText(`Conectado como ${profileName}`)).toBeVisible();
         await deckBuilder.saveCurrentDeckOnServer();
         await expect(page.getByText('Baralho salvo no servidor')).toBeVisible();
         await expect(page.getByRole('button', { name: 'Carregar' })).toHaveCount(1);

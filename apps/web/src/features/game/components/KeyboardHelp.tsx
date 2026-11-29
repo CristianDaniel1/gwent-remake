@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/shared/ui/Button';
 import { Modal } from '@/shared/ui/Modal';
 
 interface KeyboardHelpProps {
@@ -23,13 +22,10 @@ export const KeyboardHelp = ({ onClose }: KeyboardHelpProps) => {
     ['H / ?', 'Start / Select', translate('kbd.toggleHelp')],
   ];
   return (
-    <Modal
-      title={translate('kbd.title')}
-      footer={<Button onClick={onClose}>{translate('kbd.close')}</Button>}
-    >
-      <table className="text-[1.05cqw]">
+    <Modal title={translate('kbd.title')} onClose={onClose}>
+      <table className="text-body">
         <thead>
-          <tr className="text-[0.9cqw] text-gold-light/70">
+          <tr className="text-small text-gold-light/70">
             <th className="pr-[1.5cqw] text-right font-normal">
               {translateCommon('match.keyboard')}
             </th>

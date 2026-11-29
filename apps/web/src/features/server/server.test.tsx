@@ -60,7 +60,7 @@ describe('server decks', () => {
     renderWithProviders(<ServerDecksModal current={deck} onLoad={vi.fn()} onClose={vi.fn()} />);
     await fillAccountForm();
     await userEvent.click(screen.getByRole('button', { name: 'Entrar' }));
-    expect(await screen.findByText('Perfil: Ciri')).toBeInTheDocument();
+    expect(await screen.findByText('Conectado como Ciri')).toBeInTheDocument();
   });
 
   it('saves the current deck and loads a deck from the server', async () => {

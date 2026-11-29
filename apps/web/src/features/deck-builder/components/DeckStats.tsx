@@ -28,8 +28,8 @@ export const DeckStats = ({ deck }: DeckStatsProps) => {
           key={row.label}
           className="flex items-center justify-between gap-[0.6cqw] border-b border-tan/15 py-[0.3cqw] last:border-b-0"
         >
-          <dt className="text-left text-[0.9cqw] leading-tight text-tan">{row.label}</dt>
-          <dd className="flex shrink-0 items-center gap-[0.3cqw] text-[1.1cqw] tabular-nums">
+          <dt className="text-left text-small leading-tight text-tan">{row.label}</dt>
+          <dd className="flex shrink-0 items-center gap-[0.3cqw] text-body-lg tabular-nums">
             <span
               aria-hidden
               className="size-[1.1cqw] bg-contain bg-center bg-no-repeat"

@@ -11,10 +11,20 @@
   --color-parchment-dark: #e8d8b0;
   --color-ink: #1b1b1b;
   --color-ink-soft: #242424;
+  --color-ember: #f0a030;
+  --color-success: #a8d07a;
   --color-danger: #d4553f;
+  --color-danger-light: #ec8a74;
   --color-tan: #d2b48c;
+  --color-edge: rgb(210 180 140 / 0.32);
   --color-frame: rgb(255 255 255 / 0.35);
   --color-frame-bright: rgb(255 255 255 / 0.7);
+
+  --text-caption: 0.8cqw;
+  --text-small: 0.9cqw;
+  --text-body: 1cqw;
+  --text-body-lg: 1.1cqw;
+  --text-lead: 1.3cqw;
 
   --spacing-board-w: 1920px;
   --spacing-board-h: 1080px;
@@ -29,6 +39,14 @@
       opacity: 1;
     }
   }
+}
+
+@utility eyebrow {
+  @apply text-caption tracking-[0.2em] whitespace-nowrap text-tan/80 uppercase;
+}
+
+@utility gold-coin {
+  background: radial-gradient(circle at 35% 30%, #fff1c2, #d9a441 60%, #8a6220);
 }
 
 @layer base {
@@ -105,7 +123,7 @@ textarea {
   }
 
   .pass-button {
-    @apply rounded-[0.3cqw] font-display text-[1.15cqw] font-bold tracking-[0.1em] whitespace-nowrap text-gold-light uppercase;
+    @apply rounded-[0.3cqw] font-display text-body-lg font-bold tracking-[0.1em] whitespace-nowrap text-gold-light uppercase;
     border: 0.08cqw solid #b8924f;
     background: linear-gradient(180deg, #3b2c1c 0%, #241a10 55%, #17100a 100%);
     box-shadow:
@@ -125,7 +143,7 @@ textarea {
   }
   .pass-button:enabled:hover {
     @apply text-gold;
-    border-color: #ffd864;
+    border-color: var(--color-gold);
     box-shadow:
       inset 0 0 0 0.12cqw rgba(0, 0, 0, 0.5),
       inset 0 0 0 0.18cqw rgba(255, 216, 100, 0.55),
@@ -141,7 +159,7 @@ textarea {
   }
 
   .game-button {
-    @apply relative rounded-[0.25cqw] px-[1.8cqw] py-[0.55cqw] font-display text-[1.25cqw] leading-tight font-medium tracking-wide text-parchment-dark;
+    @apply relative rounded-[0.25cqw] px-[1.8cqw] py-[0.55cqw] font-display text-lead leading-tight font-medium tracking-wide text-parchment-dark;
     border: 0.1cqw solid var(--color-frame);
     background: linear-gradient(180deg, #3a2a19 0%, #24190e 52%, #160f08 100%);
     box-shadow:
@@ -187,7 +205,7 @@ textarea {
   .game-button:enabled:hover::before,
   .game-button:enabled:hover::after {
     border-color: var(--color-frame-bright);
-    background-color: #f0a030;
+    background-color: var(--color-ember);
   }
   .game-button:enabled:active {
     filter: brightness(0.88);
@@ -200,6 +218,139 @@ textarea {
     cursor: not-allowed;
     opacity: 0.45;
     filter: grayscale(0.6);
+  }
+
+  .game-button-primary {
+    @apply text-gold-light;
+    border-color: --alpha(var(--color-gold) / 70%);
+    background: linear-gradient(180deg, #5a3d1c 0%, #3a2610 52%, #22160a 100%);
+    box-shadow:
+      inset 0 0 0 0.1cqw rgba(0, 0, 0, 0.55),
+      inset 0 0 0 0.17cqw --alpha(var(--color-gold) / 22%),
+      inset 0 0.12cqw 0 rgba(255, 230, 170, 0.18),
+      0 0 0.8cqw --alpha(var(--color-ember) / 25%),
+      0 0.15cqw 0.5cqw rgba(0, 0, 0, 0.75);
+  }
+  .game-button-primary::before,
+  .game-button-primary::after {
+    border-color: --alpha(var(--color-gold) / 70%);
+    background: #3a2610;
+  }
+  .game-button-primary:enabled:hover {
+    @apply text-gold;
+    border-color: var(--color-gold);
+    box-shadow:
+      inset 0 0 0 0.1cqw rgba(0, 0, 0, 0.5),
+      inset 0 0 0 0.17cqw --alpha(var(--color-gold) / 40%),
+      inset 0 0.12cqw 0 rgba(255, 230, 170, 0.25),
+      0 0 1.2cqw --alpha(var(--color-ember) / 55%);
+  }
+  .game-button-primary:enabled:hover::before,
+  .game-button-primary:enabled:hover::after {
+    border-color: var(--color-gold);
+    background-color: var(--color-ember);
+  }
+
+  .game-button-danger {
+    @apply text-danger-light;
+    border-color: --alpha(var(--color-danger) / 60%);
+    background: linear-gradient(180deg, #3d1f17 0%, #26130d 52%, #170b07 100%);
+  }
+  .game-button-danger::before,
+  .game-button-danger::after {
+    border-color: --alpha(var(--color-danger) / 60%);
+  }
+  .game-button-danger:enabled:hover {
+    color: #ffc2b5;
+    border-color: var(--color-danger);
+    box-shadow:
+      inset 0 0 0 0.1cqw rgba(0, 0, 0, 0.55),
+      inset 0 0 0 0.17cqw --alpha(var(--color-danger) / 30%),
+      0 0 0.9cqw --alpha(var(--color-danger) / 45%);
+  }
+  .game-button-danger:enabled:hover::before,
+  .game-button-danger:enabled:hover::after {
+    border-color: var(--color-danger);
+    background-color: var(--color-danger);
+  }
+
+  .close-button {
+    @apply flex size-[2.2cqw] shrink-0 cursor-pointer items-center justify-center rounded-full text-gold transition-colors;
+    border: 0.1cqw solid --alpha(var(--color-gold) / 70%);
+    background: rgba(10, 10, 10, 0.6);
+  }
+  .close-button:hover {
+    @apply text-gold-light;
+    background: --alpha(var(--color-gold) / 15%);
+  }
+  .close-button:focus-visible {
+    outline: 0.12cqw solid var(--color-gold);
+    outline-offset: 0.15cqw;
+  }
+
+  .modal-backdrop {
+    @apply absolute inset-0 z-50 flex items-center justify-center bg-black/75 px-[4cqw] py-[3cqw] backdrop-blur-[0.25cqw];
+  }
+  .modal-panel {
+    @apply relative flex max-h-full max-w-full min-w-[28cqw] flex-col items-center gap-[1.4cqw] rounded-[0.3cqw] px-[3cqw] py-[2cqw] outline-none;
+    border: 0.08cqw solid var(--color-edge);
+    background: linear-gradient(180deg, rgba(22, 21, 19, 0.97), rgba(6, 6, 6, 0.98));
+    box-shadow:
+      inset 0 0.06cqw 0 rgba(255, 230, 180, 0.08),
+      0 1cqw 3cqw rgba(0, 0, 0, 0.85);
+  }
+  .modal-panel::before {
+    @apply absolute inset-x-[18%] top-0 h-[0.12cqw] content-[''];
+    background: linear-gradient(90deg, transparent, --alpha(var(--color-ember) / 80%), transparent);
+  }
+  .modal-footer {
+    @apply flex gap-[1.4cqw] pt-[0.4cqw];
+  }
+
+  .settings-row {
+    @apply flex w-full items-center justify-between gap-[1.6cqw] text-body-lg text-parchment-dark;
+  }
+
+  .switch {
+    @apply relative m-0 h-[1.3cqw] w-[2.4cqw] shrink-0 cursor-pointer appearance-none rounded-full transition-colors;
+    border: 0.08cqw solid var(--color-edge);
+    background: rgba(0, 0, 0, 0.5);
+  }
+  .switch::before {
+    @apply absolute top-1/2 left-[0.15cqw] size-[0.9cqw] -translate-y-1/2 rounded-full content-[''];
+    background: var(--color-tan);
+    opacity: 0.6;
+    transition:
+      left 0.2s,
+      background-color 0.2s,
+      opacity 0.2s;
+  }
+  .switch:checked {
+    border-color: --alpha(var(--color-gold) / 80%);
+    background: --alpha(var(--color-ember) / 35%);
+  }
+  .switch:checked::before {
+    left: calc(100% - 1.05cqw);
+    background: var(--color-gold);
+    opacity: 1;
+  }
+  .switch:focus-visible {
+    outline: 0.12cqw solid var(--color-gold);
+    outline-offset: 0.15cqw;
+  }
+
+  .field-select {
+    @apply cursor-pointer appearance-none rounded-[0.25cqw] py-[0.3cqw] pr-[2cqw] pl-[0.8cqw] text-body-lg text-parchment outline-none;
+    border: 0.08cqw solid var(--color-edge);
+    background: rgba(0, 0, 0, 0.5);
+    transition: border-color 0.2s;
+  }
+  .field-select:hover,
+  .field-select:focus-visible {
+    border-color: var(--color-gold);
+  }
+  .field-select option {
+    @apply bg-ink text-parchment;
   }
 
   .menu-title {
@@ -244,8 +395,8 @@ textarea {
   .menu-item::after {
     @apply absolute top-1/2 size-[0.55cqw] content-[''];
     margin-top: -0.275cqw;
-    background: #f0a030;
-    box-shadow: 0 0 0.6cqw rgba(240, 160, 48, 0.8);
+    background: var(--color-ember);
+    box-shadow: 0 0 0.6cqw --alpha(var(--color-ember) / 80%);
     opacity: 0;
     transition:
       opacity 0.25s,
@@ -274,7 +425,7 @@ textarea {
   }
 
   .menu-item-back {
-    @apply mt-[0.4cqw] text-[1.3cqw] text-tan/60;
+    @apply mt-[0.4cqw] text-lead text-tan/60;
   }
 
   .campaign-trail-line {
@@ -288,8 +439,8 @@ textarea {
     );
   }
   .campaign-trail-progress {
-    background: linear-gradient(90deg, transparent, #f0a030 6%, #ffd864);
-    box-shadow: 0 0 0.8cqw rgba(240, 160, 48, 0.7);
+    background: linear-gradient(90deg, transparent, var(--color-ember) 6%, var(--color-gold));
+    box-shadow: 0 0 0.8cqw --alpha(var(--color-ember) / 70%);
   }
 
   .campaign-medallion {
@@ -325,7 +476,7 @@ textarea {
     border-color: var(--color-frame-bright);
     box-shadow:
       0 0 0 0.25cqw rgba(0, 0, 0, 0.8),
-      0 0 1.4cqw rgba(240, 160, 48, 0.75);
+      0 0 1.4cqw --alpha(var(--color-ember) / 75%);
   }
   .group:hover .campaign-medallion-locked,
   .group:focus-visible .campaign-medallion-locked {
@@ -340,11 +491,10 @@ textarea {
   }
   .campaign-medallion-beacon {
     @apply absolute size-[6.2cqw] rotate-45;
-    box-shadow: 0 0 1.6cqw 0.3cqw rgba(240, 160, 48, 0.75);
+    box-shadow: 0 0 1.6cqw 0.3cqw --alpha(var(--color-ember) / 75%);
   }
   .campaign-medallion-badge {
-    @apply absolute bottom-[0.2cqw] flex size-[1.6cqw] items-center justify-center rounded-full text-ink;
-    background: radial-gradient(circle at 35% 30%, #fff1c2, #d9a441 60%, #8a6220);
+    @apply absolute bottom-[0.2cqw] flex size-[1.6cqw] items-center justify-center rounded-full text-ink gold-coin;
     box-shadow: 0 0 0.5cqw rgba(0, 0, 0, 0.9);
   }
 
@@ -378,11 +528,11 @@ textarea {
 
   .reward-glow {
     @apply absolute -inset-[1.5cqw];
-    background: radial-gradient(closest-side, rgba(240, 160, 48, 0.5), transparent);
+    background: radial-gradient(closest-side, --alpha(var(--color-ember) / 50%), transparent);
   }
 
   .info-tip {
-    @apply pointer-events-none absolute bottom-[calc(100%+0.6cqw)] left-1/2 z-20 w-[22cqw] -translate-x-1/2 px-[0.9cqw] py-[0.6cqw] text-center text-[0.9cqw] leading-snug tracking-normal whitespace-normal text-parchment-dark normal-case opacity-0;
+    @apply pointer-events-none absolute bottom-[calc(100%+0.6cqw)] left-1/2 z-20 w-[22cqw] -translate-x-1/2 px-[0.9cqw] py-[0.6cqw] text-center text-small leading-snug tracking-normal whitespace-normal text-parchment-dark normal-case opacity-0;
     background: rgba(12, 10, 8, 0.96);
     border: 0.08cqw solid var(--color-frame);
     box-shadow: 0 0.3cqw 1cqw rgba(0, 0, 0, 0.8);
@@ -399,15 +549,12 @@ textarea {
   }
   .daily-rank-row-you {
     @apply text-gold-light;
-    background: linear-gradient(90deg, transparent, rgba(240, 160, 48, 0.16), transparent);
+    background: linear-gradient(90deg, transparent, --alpha(var(--color-ember) / 16%), transparent);
   }
 
   .daily-versus {
-    @apply font-serif text-[4cqw] leading-none font-bold tracking-[0.1em];
-    background: linear-gradient(180deg, #fff1c2 0%, #f0c060 45%, #b07a2a 100%);
-    background-clip: text;
-    color: transparent;
-    filter: drop-shadow(0 0.2cqw 0.5cqw rgba(0, 0, 0, 0.9));
+    @apply font-serif text-[4cqw] leading-none font-bold tracking-[0.1em] text-gold;
+    text-shadow: 0 0.2cqw 0.5cqw rgba(0, 0, 0, 0.9);
   }
 
   .account-panel {
@@ -449,28 +596,28 @@ textarea {
     bottom: 0;
   }
 
-  .account-field {
-    @apply flex items-center gap-[0.7cqw] px-[0.3cqw] py-[0.45cqw] text-[1.15cqw];
+  .text-field {
+    @apply flex items-center gap-[0.7cqw] px-[0.3cqw] py-[0.45cqw] text-body-lg;
     border-bottom: 0.08cqw solid var(--color-frame);
     transition:
       border-color 0.2s,
       background-color 0.2s;
   }
-  .account-field input:-webkit-autofill {
+  .text-field input:-webkit-autofill {
     -webkit-text-fill-color: var(--color-parchment);
     box-shadow: inset 0 0 0 10cqw #0a0a0a;
     caret-color: var(--color-parchment);
   }
-  .account-field:focus-within {
+  .text-field:focus-within {
     border-color: var(--color-gold);
-    background: linear-gradient(0deg, rgba(240, 160, 48, 0.12), transparent);
+    background: linear-gradient(0deg, --alpha(var(--color-ember) / 12%), transparent);
   }
 
   .account-benefit-icon {
     @apply flex size-[2.2cqw] shrink-0 items-center justify-center text-gold-light;
     border: 0.08cqw solid var(--color-frame);
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(240, 160, 48, 0.18), rgba(0, 0, 0, 0.6));
+    background: radial-gradient(circle, --alpha(var(--color-ember) / 18%), rgba(0, 0, 0, 0.6));
   }
 
   .account-crest {
@@ -479,17 +626,14 @@ textarea {
     background: radial-gradient(circle, #1c1c1c, #070707 75%);
     box-shadow:
       0 0 0 0.25cqw rgba(0, 0, 0, 0.8),
-      0 0 1.8cqw rgba(240, 160, 48, 0.55);
+      0 0 1.8cqw --alpha(var(--color-ember) / 55%);
   }
   .account-crest-letter {
-    @apply -rotate-45 font-display text-[3.2cqw] leading-none font-bold uppercase;
-    background: linear-gradient(180deg, #fff1c2 0%, #f0c060 45%, #b07a2a 100%);
-    background-clip: text;
-    color: transparent;
+    @apply -rotate-45 font-display text-[3.2cqw] leading-none font-bold text-gold uppercase;
   }
 
   .account-shortcut {
-    @apply flex w-[17cqw] items-center gap-[0.9cqw] px-[1.2cqw] py-[1cqw] font-display text-[1.25cqw] text-parchment-dark outline-none;
+    @apply flex w-[17cqw] items-center gap-[0.9cqw] px-[1.2cqw] py-[1cqw] font-display text-lead text-parchment-dark outline-none;
     border: 0.08cqw solid var(--color-frame);
     background: linear-gradient(180deg, rgba(17, 17, 17, 0.85), rgba(5, 5, 5, 0.9));
     transition:
@@ -501,7 +645,7 @@ textarea {
   .account-shortcut:focus-visible {
     @apply text-parchment;
     border-color: var(--color-gold);
-    box-shadow: 0 0 1cqw rgba(240, 160, 48, 0.4);
+    box-shadow: 0 0 1cqw --alpha(var(--color-ember) / 40%);
   }
 
   .achievement-card {
@@ -510,9 +654,13 @@ textarea {
     border: 0.06cqw solid rgba(255, 255, 255, 0.1);
   }
   .achievement-card-unlocked {
-    background: linear-gradient(90deg, rgba(240, 160, 48, 0.16), rgba(240, 160, 48, 0.03));
-    border-color: rgba(240, 160, 48, 0.45);
-    box-shadow: inset 0.2cqw 0 0 #f0a030;
+    background: linear-gradient(
+      90deg,
+      --alpha(var(--color-ember) / 16%),
+      --alpha(var(--color-ember) / 3%)
+    );
+    border-color: --alpha(var(--color-ember) / 45%);
+    box-shadow: inset 0.2cqw 0 0 var(--color-ember);
   }
 
   .achievement-medal {
@@ -524,7 +672,7 @@ textarea {
     @apply text-gold;
     border-color: var(--color-gold);
     background: radial-gradient(circle, #4a3418, #140d06 75%);
-    box-shadow: 0 0 0.9cqw rgba(240, 160, 48, 0.55);
+    box-shadow: 0 0 0.9cqw --alpha(var(--color-ember) / 55%);
   }
 
   .stats-faction-row {
@@ -534,16 +682,15 @@ textarea {
     @apply block h-[0.45cqw] w-[9cqw] overflow-hidden rounded-full bg-white/10;
   }
   .stats-card-rank {
-    @apply absolute -top-[0.4cqw] -left-[0.4cqw] flex size-[1.6cqw] items-center justify-center rounded-full font-display text-[0.95cqw] text-ink;
-    background: radial-gradient(circle at 35% 30%, #fff1c2, #d9a441 60%, #8a6220);
+    @apply absolute -top-[0.4cqw] -left-[0.4cqw] flex size-[1.6cqw] items-center justify-center rounded-full font-display text-body text-ink gold-coin;
     box-shadow: 0 0 0.5cqw rgba(0, 0, 0, 0.9);
   }
 
   .history-table {
-    @apply w-full border-separate border-spacing-y-[0.5cqw] text-[1.05cqw] text-parchment-dark;
+    @apply w-full border-separate border-spacing-y-[0.5cqw] text-body text-parchment-dark;
   }
   .history-table th {
-    @apply px-[1cqw] pb-[0.1cqw] text-[0.8cqw] font-normal tracking-[0.12em] text-tan/80 uppercase;
+    @apply px-[1cqw] pb-[0.1cqw] eyebrow font-normal;
   }
   .history-row > td {
     @apply px-[1cqw] py-[0.65cqw] align-middle;
@@ -557,42 +704,31 @@ textarea {
     border-right: 0.06cqw solid rgba(255, 255, 255, 0.08);
   }
   .history-row:hover > td {
-    background: rgba(240, 160, 48, 0.08);
+    background: --alpha(var(--color-ember) / 8%);
   }
   .history-row-win {
-    --history-accent: #f0a030;
+    --history-accent: var(--color-ember);
   }
   .history-row-loss {
-    --history-accent: #c0533f;
+    --history-accent: var(--color-danger);
   }
   .history-row-draw {
     --history-accent: var(--color-frame-bright);
   }
 
-  .history-replay {
-    @apply inline-flex size-[2.2cqw] cursor-pointer items-center justify-center rounded-full text-gold transition-shadow;
-    border: 0.08cqw solid rgba(240, 160, 48, 0.7);
-    background: radial-gradient(circle, rgba(240, 160, 48, 0.18), rgba(0, 0, 0, 0.5));
-  }
-  .history-replay:hover,
-  .history-replay:focus-visible {
-    @apply outline-none;
-    box-shadow: 0 0 0.8cqw rgba(240, 160, 48, 0.6);
-  }
-
   .round-chip {
-    @apply rounded-[0.2cqw] px-[0.5cqw] py-[0.1cqw] text-[0.9cqw] tabular-nums;
+    @apply rounded-[0.2cqw] px-[0.5cqw] py-[0.1cqw] text-small tabular-nums;
     border: 0.06cqw solid var(--color-frame);
   }
   .round-chip-win {
     @apply text-gold-light;
-    border-color: rgba(240, 160, 48, 0.6);
-    background: rgba(240, 160, 48, 0.14);
+    border-color: --alpha(var(--color-ember) / 60%);
+    background: --alpha(var(--color-ember) / 14%);
   }
   .round-chip-loss {
     @apply text-red-300/90;
-    border-color: rgba(192, 83, 63, 0.5);
-    background: rgba(192, 83, 63, 0.12);
+    border-color: --alpha(var(--color-danger) / 50%);
+    background: --alpha(var(--color-danger) / 12%);
   }
   .round-chip-draw {
     @apply text-parchment-dark;
@@ -600,7 +736,7 @@ textarea {
 
   .lobby-card {
     @apply relative flex flex-col items-center gap-[0.8cqw] rounded-[0.3cqw] px-[1.8cqw] pt-[1.8cqw] pb-[1.6cqw] text-center;
-    border: 0.08cqw solid rgba(210, 180, 140, 0.28);
+    border: 0.08cqw solid var(--color-edge);
     background: linear-gradient(180deg, rgba(17, 17, 17, 0.88), rgba(5, 5, 5, 0.92));
     box-shadow:
       inset 0 0.06cqw 0 rgba(255, 230, 180, 0.08),
@@ -608,43 +744,47 @@ textarea {
   }
   .lobby-card::before {
     @apply absolute inset-x-[18%] top-0 h-[0.12cqw] content-[''];
-    background: linear-gradient(90deg, transparent, rgba(240, 160, 48, 0.8), transparent);
+    background: linear-gradient(90deg, transparent, --alpha(var(--color-ember) / 80%), transparent);
   }
   .lobby-card-icon {
     @apply flex size-[3.2cqw] shrink-0 items-center justify-center rounded-full text-gold;
-    border: 0.08cqw solid rgba(240, 160, 48, 0.55);
-    background: radial-gradient(circle, rgba(240, 160, 48, 0.2), rgba(0, 0, 0, 0.6));
-    box-shadow: 0 0 1cqw rgba(240, 160, 48, 0.25);
+    border: 0.08cqw solid --alpha(var(--color-ember) / 55%);
+    background: radial-gradient(circle, --alpha(var(--color-ember) / 20%), rgba(0, 0, 0, 0.6));
+    box-shadow: 0 0 1cqw --alpha(var(--color-ember) / 25%);
   }
   .lobby-card-title {
     @apply font-display text-[1.5cqw] leading-tight text-gold;
   }
   .lobby-card-hint {
-    @apply text-[0.9cqw] leading-snug text-tan/90;
+    @apply text-small leading-snug text-tan/90;
   }
 
-  .lobby-code-input {
+  .code-input {
     @apply w-full rounded-[0.25cqw] px-[0.8cqw] py-[0.4cqw] text-center font-mono text-[1.8cqw] tracking-[0.5em] text-gold-light uppercase outline-none placeholder:text-tan/30;
-    border: 0.08cqw solid rgba(210, 180, 140, 0.35);
+    border: 0.08cqw solid var(--color-edge);
     background: rgba(0, 0, 0, 0.5);
     transition:
       border-color 0.2s,
       box-shadow 0.2s;
   }
-  .lobby-code-input:focus {
+  .code-input:focus {
     border-color: var(--color-gold);
-    box-shadow: 0 0 0.8cqw rgba(240, 160, 48, 0.35);
+    box-shadow: 0 0 0.8cqw --alpha(var(--color-ember) / 35%);
   }
 
   .lobby-code-letter {
     @apply flex h-[5.6cqw] w-[4.4cqw] items-center justify-center rounded-[0.3cqw] font-mono text-[3.4cqw] text-gold;
-    border: 0.1cqw solid rgba(240, 160, 48, 0.6);
-    background: radial-gradient(circle at 50% 30%, rgba(240, 160, 48, 0.16), rgba(0, 0, 0, 0.7));
+    border: 0.1cqw solid --alpha(var(--color-ember) / 60%);
+    background: radial-gradient(
+      circle at 50% 30%,
+      --alpha(var(--color-ember) / 16%),
+      rgba(0, 0, 0, 0.7)
+    );
     box-shadow: inset 0 0 0.8cqw rgba(0, 0, 0, 0.8);
-    text-shadow: 0 0 0.8cqw rgba(240, 160, 48, 0.6);
+    text-shadow: 0 0 0.8cqw --alpha(var(--color-ember) / 60%);
   }
 
-  .lobby-link {
+  .text-link {
     @apply inline-flex cursor-pointer items-center gap-[0.3cqw] text-gold-light underline-offset-2 transition-colors hover:text-gold hover:underline disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:no-underline;
   }
 
@@ -652,26 +792,19 @@ textarea {
     @apply flex items-center gap-[1cqw] rounded-[0.2cqw] px-[1cqw] py-[0.6cqw] transition-colors;
     background: rgba(255, 255, 255, 0.04);
     border: 0.06cqw solid rgba(255, 255, 255, 0.08);
-    border-left: 0.2cqw solid #c0533f;
+    border-left: 0.2cqw solid var(--color-danger);
   }
   .live-row:hover {
-    background: rgba(240, 160, 48, 0.08);
+    background: --alpha(var(--color-ember) / 8%);
   }
   .live-dot {
     @apply size-[0.6cqw] shrink-0 animate-pulse rounded-full;
-    background: #e0533f;
-    box-shadow: 0 0 0.6cqw rgba(224, 83, 63, 0.9);
+    background: var(--color-danger);
+    box-shadow: 0 0 0.6cqw --alpha(var(--color-danger) / 90%);
   }
 
-  .tournament-title {
-    @apply font-display text-[3cqw] leading-none font-bold tracking-[0.06em];
-    background: linear-gradient(180deg, #fff1c2 0%, #f0c060 45%, #b07a2a 100%);
-    background-clip: text;
-    color: transparent;
-    filter: drop-shadow(0 0.2cqw 0.4cqw rgba(0, 0, 0, 0.9));
-  }
   .tournament-status {
-    @apply inline-flex items-center gap-[0.4cqw] rounded-full px-[0.8cqw] py-[0.15cqw] text-[0.8cqw] tracking-[0.18em] uppercase;
+    @apply inline-flex items-center gap-[0.4cqw] rounded-full px-[0.8cqw] py-[0.15cqw] text-caption tracking-[0.18em] uppercase;
     border: 0.08cqw solid currentColor;
     background: rgba(0, 0, 0, 0.45);
   }
@@ -679,10 +812,10 @@ textarea {
     @apply size-[0.45cqw] rounded-full bg-current content-[''];
   }
   .tournament-status-open {
-    color: #a8d07a;
+    color: var(--color-success);
   }
   .tournament-status-running {
-    color: #f0a030;
+    color: var(--color-ember);
   }
   .tournament-status-running::before {
     @apply animate-pulse;
@@ -691,15 +824,15 @@ textarea {
     color: var(--color-gold);
   }
   .tournament-chip {
-    @apply inline-flex items-center gap-[0.4cqw] rounded-full px-[0.8cqw] py-[0.25cqw] text-[0.95cqw] text-parchment-dark;
-    border: 0.06cqw solid rgba(210, 180, 140, 0.3);
+    @apply inline-flex items-center gap-[0.4cqw] rounded-full px-[0.8cqw] py-[0.25cqw] text-body text-parchment-dark;
+    border: 0.06cqw solid var(--color-edge);
     background: rgba(0, 0, 0, 0.45);
   }
 
   .champion-banner {
     @apply relative flex items-center gap-[1.6cqw] px-[3.5cqw] py-[1cqw];
     background:
-      radial-gradient(ellipse at center, rgba(240, 160, 48, 0.16), transparent 70%),
+      radial-gradient(ellipse at center, --alpha(var(--color-ember) / 16%), transparent 70%),
       linear-gradient(
         90deg,
         transparent,
@@ -725,22 +858,20 @@ textarea {
     background: radial-gradient(circle, #242424, #070707 75%);
     box-shadow:
       0 0 0 0.25cqw rgba(0, 0, 0, 0.8),
-      0 0 2cqw rgba(240, 160, 48, 0.65);
+      0 0 2cqw --alpha(var(--color-ember) / 65%);
   }
   .champion-name {
-    @apply font-display text-[2.6cqw] leading-none font-bold;
-    background: linear-gradient(180deg, #fff1c2 0%, #f0c060 45%, #b07a2a 100%);
-    background-clip: text;
-    color: transparent;
+    @apply font-display text-[2.6cqw] leading-none font-bold text-gold;
+    text-shadow: 0 0.15cqw 0.4cqw rgba(0, 0, 0, 0.9);
   }
 
   .player-crest {
-    @apply flex size-[1.7cqw] shrink-0 items-center justify-center rounded-full font-display text-[0.9cqw] text-gold-light uppercase;
-    border: 0.06cqw solid rgba(210, 180, 140, 0.45);
+    @apply flex size-[1.7cqw] shrink-0 items-center justify-center rounded-full font-display text-small text-gold-light uppercase;
+    border: 0.06cqw solid --alpha(var(--color-tan) / 45%);
     background: radial-gradient(circle, #1c1c1c, #070707 80%);
   }
   .player-chip {
-    @apply flex items-center gap-[0.6cqw] rounded-[0.25cqw] px-[0.7cqw] py-[0.45cqw] text-[1.05cqw] text-parchment;
+    @apply flex items-center gap-[0.6cqw] rounded-[0.25cqw] px-[0.7cqw] py-[0.45cqw] text-body text-parchment;
     border: 0.06cqw solid rgba(255, 255, 255, 0.08);
     background: rgba(255, 255, 255, 0.04);
   }
@@ -749,19 +880,19 @@ textarea {
   }
   .player-chip-champion {
     @apply text-gold-light;
-    border-color: rgba(240, 160, 48, 0.6);
-    background: rgba(240, 160, 48, 0.12);
+    border-color: --alpha(var(--color-ember) / 60%);
+    background: --alpha(var(--color-ember) / 12%);
   }
   .player-chip-free {
     @apply text-tan/50 italic;
     border-style: dashed;
-    border-color: rgba(210, 180, 140, 0.25);
+    border-color: --alpha(var(--color-tan) / 25%);
     background: transparent;
   }
 
   .bracket {
     --bracket-gap: 3cqw;
-    --bracket-line: rgba(210, 180, 140, 0.35);
+    --bracket-line: var(--color-edge);
     @apply flex items-stretch;
     column-gap: var(--bracket-gap);
   }
@@ -769,7 +900,7 @@ textarea {
     @apply flex w-[14cqw] flex-col gap-[0.8cqw];
   }
   .bracket-round-title {
-    @apply text-center text-[0.85cqw] tracking-[0.2em] whitespace-nowrap text-tan uppercase;
+    @apply text-center eyebrow;
   }
   .bracket-slots {
     @apply flex flex-1 flex-col;
@@ -783,7 +914,7 @@ textarea {
     border-top: 0.08cqw solid var(--bracket-line);
   }
   .bracket-slot-out.bracket-slot-decided::after {
-    border-color: rgba(240, 160, 48, 0.8);
+    border-color: --alpha(var(--color-ember) / 80%);
   }
   .bracket-slot-out:nth-child(odd):not(:last-child)::before {
     @apply absolute top-1/2 h-full content-[''];
@@ -797,18 +928,18 @@ textarea {
   }
 
   .bracket-card {
-    @apply relative flex w-full flex-col rounded-[0.3cqw] text-[0.95cqw];
-    border: 0.08cqw solid rgba(210, 180, 140, 0.3);
+    @apply relative flex w-full flex-col rounded-[0.3cqw] text-body;
+    border: 0.08cqw solid var(--color-edge);
     background: linear-gradient(180deg, rgba(17, 17, 17, 0.92), rgba(5, 5, 5, 0.95));
     box-shadow: 0 0.4cqw 1cqw rgba(0, 0, 0, 0.55);
   }
   .bracket-card-ready {
-    border-color: rgba(240, 160, 48, 0.55);
+    border-color: --alpha(var(--color-ember) / 55%);
   }
   .bracket-card-mine {
     border-color: var(--color-gold);
     box-shadow:
-      0 0 1cqw rgba(240, 160, 48, 0.4),
+      0 0 1cqw --alpha(var(--color-ember) / 40%),
       0 0.4cqw 1cqw rgba(0, 0, 0, 0.55);
   }
   .bracket-player {
@@ -820,8 +951,8 @@ textarea {
   }
   .bracket-player-winner {
     @apply text-gold-light;
-    border-left-color: #f0a030;
-    background: linear-gradient(90deg, rgba(240, 160, 48, 0.18), transparent);
+    border-left-color: var(--color-ember);
+    background: linear-gradient(90deg, --alpha(var(--color-ember) / 18%), transparent);
   }
   .bracket-player-loser {
     @apply text-parchment/40;
@@ -832,7 +963,7 @@ textarea {
 
   .bracket-trophy {
     @apply relative flex w-full flex-col items-center gap-[0.5cqw] rounded-[0.3cqw] px-[0.6cqw] py-[1cqw] text-center;
-    border: 0.08cqw dashed rgba(210, 180, 140, 0.35);
+    border: 0.08cqw dashed var(--color-edge);
     background: rgba(0, 0, 0, 0.4);
   }
   .bracket-trophy-won {
@@ -840,17 +971,17 @@ textarea {
     border-color: var(--color-gold);
     background: radial-gradient(
       circle at 50% 30%,
-      rgba(240, 160, 48, 0.25),
+      --alpha(var(--color-ember) / 25%),
       rgba(5, 5, 5, 0.92) 70%
     );
-    box-shadow: 0 0 1.6cqw rgba(240, 160, 48, 0.45);
+    box-shadow: 0 0 1.6cqw --alpha(var(--color-ember) / 45%);
   }
 
   .option-group {
     @apply flex w-full max-w-[38cqw] flex-col items-center gap-[0.6cqw];
   }
   .option-title {
-    @apply flex w-full items-center gap-[0.8cqw] text-[0.85cqw] tracking-[0.2em] whitespace-nowrap text-tan uppercase;
+    @apply flex w-full items-center gap-[0.8cqw] eyebrow;
   }
   .option-title::before,
   .option-title::after {
@@ -868,13 +999,13 @@ textarea {
   .option-choice,
   .option-toggle {
     @apply rounded-[0.3cqw] transition-[color,border-color,background,box-shadow];
-    --option-edge: rgba(210, 180, 140, 0.32);
+    --option-edge: var(--color-edge);
     border: 0.08cqw solid var(--option-edge);
     background: linear-gradient(180deg, rgba(18, 18, 18, 0.7), rgba(5, 5, 5, 0.7));
     box-shadow: inset 0 0.06cqw 0 rgba(255, 230, 180, 0.07);
   }
   .option-choice {
-    @apply flex cursor-pointer items-center gap-[0.5cqw] px-[1.2cqw] py-[0.5cqw] text-[1.05cqw] text-parchment-dark;
+    @apply flex cursor-pointer items-center gap-[0.5cqw] px-[1.2cqw] py-[0.5cqw] text-body text-parchment-dark;
   }
   .option-choice:hover,
   .option-toggle:hover {
@@ -891,23 +1022,27 @@ textarea {
   .option-choice-active:hover,
   .option-toggle-active:hover {
     --option-edge: rgba(255, 216, 100, 0.85);
-    background: linear-gradient(180deg, rgba(240, 160, 48, 0.16), rgba(240, 160, 48, 0.06));
+    background: linear-gradient(
+      180deg,
+      --alpha(var(--color-ember) / 16%),
+      --alpha(var(--color-ember) / 6%)
+    );
     box-shadow:
-      inset 0 0 0.9cqw rgba(240, 160, 48, 0.18),
-      0 0 0.7cqw rgba(240, 160, 48, 0.22);
+      inset 0 0 0.9cqw --alpha(var(--color-ember) / 18%),
+      0 0 0.7cqw --alpha(var(--color-ember) / 22%);
   }
   .option-choice-active {
     @apply text-gold-light;
   }
   .option-hint {
-    @apply max-w-[30cqw] text-center text-[0.85cqw] leading-snug text-tan/90;
+    @apply max-w-[30cqw] text-center text-small leading-snug text-tan/90;
   }
   .option-toggle {
     @apply flex cursor-pointer items-start gap-[0.7cqw] px-[0.9cqw] py-[0.6cqw];
   }
   .option-check {
     @apply m-0 size-[1.1cqw] cursor-pointer appearance-none rounded-[0.15cqw];
-    border: 0.08cqw solid rgba(210, 180, 140, 0.6);
+    border: 0.08cqw solid --alpha(var(--color-tan) / 60%);
     background: rgba(0, 0, 0, 0.4);
   }
   .option-check:checked {
@@ -917,26 +1052,57 @@ textarea {
 
   .match-options-button {
     @apply flex w-full cursor-pointer items-center gap-[0.8cqw] rounded-[0.3cqw] px-[0.9cqw] py-[0.45cqw] transition-colors;
-    border: 0.08cqw solid rgba(210, 180, 140, 0.32);
+    border: 0.08cqw solid var(--color-edge);
     background: linear-gradient(180deg, rgba(17, 17, 17, 0.85), rgba(5, 5, 5, 0.9));
   }
   .match-options-button:hover,
   .match-options-button:focus-visible {
     @apply outline-none;
     border-color: var(--color-gold);
-    box-shadow: 0 0 1cqw rgba(240, 160, 48, 0.35);
+    box-shadow: 0 0 1cqw --alpha(var(--color-ember) / 35%);
   }
 
-  .deck-action {
-    @apply flex size-[2cqw] cursor-pointer items-center justify-center rounded-full text-gold-light transition-colors;
+  .page-toolbar {
+    @apply pointer-events-none absolute inset-x-[1cqw] top-[1cqw] z-10 flex items-start justify-between;
+  }
+  .page-toolbar > * {
+    @apply pointer-events-auto;
+  }
+  .page-title {
+    @apply text-[2.4cqw] leading-tight text-gold;
+  }
+  .header-action {
+    @apply flex cursor-pointer items-center gap-[0.4cqw] text-body text-parchment transition-colors hover:text-gold focus-visible:text-gold focus-visible:outline-none;
+  }
+
+  .empty-state {
+    @apply flex flex-1 flex-col items-center justify-center gap-[0.6cqw] text-center;
+  }
+  .empty-state-compact {
+    @apply flex flex-none flex-row gap-[0.5cqw] py-[0.6cqw];
+  }
+
+  .icon-button {
+    @apply flex size-[2cqw] shrink-0 cursor-pointer items-center justify-center rounded-full text-gold-light transition-[color,border-color,box-shadow,background-color];
     border: 0.08cqw solid var(--color-frame);
     background: rgba(0, 0, 0, 0.45);
   }
-  .deck-action:hover,
-  .deck-action:focus-visible {
+  .icon-button:enabled:hover,
+  .icon-button:focus-visible {
     @apply text-gold outline-none;
     border-color: var(--color-gold);
-    box-shadow: 0 0 0.7cqw rgba(240, 160, 48, 0.45);
+    box-shadow: 0 0 0.7cqw --alpha(var(--color-ember) / 45%);
+  }
+  .icon-button:disabled {
+    @apply cursor-not-allowed opacity-35;
+  }
+  .icon-button-md {
+    @apply size-[2.4cqw];
+  }
+  .icon-button-primary {
+    @apply text-gold;
+    border-color: --alpha(var(--color-ember) / 70%);
+    background: radial-gradient(circle, --alpha(var(--color-ember) / 18%), rgba(0, 0, 0, 0.5));
   }
 
   .progress-meter {
@@ -945,8 +1111,8 @@ textarea {
   }
   .progress-meter-fill {
     @apply h-full rounded-full;
-    background: linear-gradient(90deg, #b07a2a, #f0a030 60%, #ffd864);
-    box-shadow: 0 0 0.6cqw rgba(240, 160, 48, 0.7);
+    background: linear-gradient(90deg, #b07a2a, var(--color-ember) 60%, var(--color-gold));
+    box-shadow: 0 0 0.6cqw --alpha(var(--color-ember) / 70%);
   }
 
   .page-tab {
@@ -955,7 +1121,7 @@ textarea {
   }
   .page-tab::after {
     @apply absolute inset-x-0 bottom-0 h-[0.12cqw] scale-x-0 content-[''];
-    background: linear-gradient(90deg, transparent, #f0a030, transparent);
+    background: linear-gradient(90deg, transparent, var(--color-ember), transparent);
     transition: scale 0.25s;
   }
   .page-tab:hover {
@@ -969,7 +1135,7 @@ textarea {
   }
 
   .page-filter {
-    @apply flex cursor-pointer items-center gap-[0.4cqw] rounded-full px-[0.9cqw] py-[0.3cqw] text-[1cqw] text-tan transition-colors;
+    @apply flex cursor-pointer items-center gap-[0.4cqw] rounded-full px-[0.9cqw] py-[0.3cqw] text-body text-tan transition-colors;
     border: 0.08cqw solid transparent;
   }
   .page-filter:hover {
@@ -978,9 +1144,9 @@ textarea {
   }
   .page-filter-active {
     @apply text-gold-light;
-    border-color: rgba(240, 160, 48, 0.7);
-    background: rgba(240, 160, 48, 0.12);
-    box-shadow: 0 0 0.6cqw rgba(240, 160, 48, 0.25);
+    border-color: --alpha(var(--color-ember) / 70%);
+    background: --alpha(var(--color-ember) / 12%);
+    box-shadow: 0 0 0.6cqw --alpha(var(--color-ember) / 25%);
   }
 
   .page-shelves {
@@ -996,7 +1162,7 @@ textarea {
     border-image: linear-gradient(90deg, transparent, var(--color-frame), transparent) 1;
   }
   .page-shelf-title {
-    @apply flex items-center gap-[0.6cqw] pb-[0.4cqw] font-display text-[1.3cqw] text-gold-light;
+    @apply flex items-center gap-[0.6cqw] pb-[0.4cqw] font-display text-lead text-gold-light;
     border-bottom: 0.06cqw solid;
     border-image: linear-gradient(90deg, var(--color-frame), transparent 70%) 1;
   }
@@ -1019,10 +1185,10 @@ textarea {
   }
 
   .carousel-arrow {
-    @apply absolute top-[44%] z-10 flex size-[4cqw] -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-[0.12cqw] border-[goldenrod] bg-[rgba(10,10,10,0.55)] text-[goldenrod] shadow-[0_0_1cqw_rgba(0,0,0,0.6)] transition;
+    @apply absolute top-[44%] z-10 flex size-[4cqw] -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-[0.12cqw] border-gold/70 bg-[rgba(10,10,10,0.55)] text-gold shadow-[0_0_1cqw_rgba(0,0,0,0.6)] transition;
   }
   .carousel-arrow:hover:enabled {
-    @apply bg-[rgba(35,30,15,0.9)] text-[#ffd700] shadow-[0_0_1.4cqw_goldenrod];
+    @apply bg-[rgba(35,30,15,0.9)] text-gold-light shadow-[0_0_1.4cqw_var(--color-ember)];
   }
   .carousel-arrow:active:enabled {
     @apply scale-90;

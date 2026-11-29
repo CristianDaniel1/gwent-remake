@@ -3,6 +3,7 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useFactionText } from '@/shared/i18n/useFactionText';
 import { Button } from '@/shared/ui/Button';
+import { TextField } from '@/shared/ui/TextField';
 import { useSaveDeck, useServerDecks } from '../api/queries';
 
 interface SaveDeckFormProps {
@@ -21,7 +22,7 @@ export const SaveDeckForm = ({ deck, onResult }: SaveDeckFormProps) => {
 
   return (
     <form
-      className="flex items-center gap-[0.5cqw]"
+      className="flex items-end gap-[1.4cqw]"
       onSubmit={(event) => {
         event.preventDefault();
         const existing = decks.data?.find((record) => record.name === trimmedName);
@@ -34,17 +35,15 @@ export const SaveDeckForm = ({ deck, onResult }: SaveDeckFormProps) => {
         );
       }}
     >
-      <label htmlFor={nameId} className="sr-only">
-        {translate('server.saveAs')}
-      </label>
-      <input
+      <TextField
         id={nameId}
+        label={translate('server.saveAs')}
         value={name}
         maxLength={60}
         onChange={(event) => setName(event.target.value)}
-        className="flex-1 rounded border border-gold/40 bg-ink-soft px-[0.5cqw] py-[0.2cqw]"
+        className="flex-1"
       />
-      <Button type="submit" disabled={!trimmedName || save.isPending}>
+      <Button variant="primary" type="submit" disabled={!trimmedName || save.isPending}>
         {translate('server.save')}
       </Button>
     </form>

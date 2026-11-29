@@ -36,7 +36,7 @@ describe('CollectionPage', () => {
   it('shows the next card and the wins left in each faction track', async () => {
     online(true);
     renderWithProviders(<CollectionPage />);
-    await userEvent.click(await screen.findByRole('tab', { name: 'Coleção completa' }));
+    await userEvent.click(await screen.findByRole('tab', { name: 'Trilhas e recompensas' }));
     const realms = await screen.findByRole('region', { name: 'Reinos do Norte' });
     const firstCard = findCardDef(rewardTrack('realms')[0] ?? -1);
     if (!firstCard) throw new Error('empty realms track');
@@ -97,7 +97,7 @@ describe('CollectionPage', () => {
   it('opens a missing hero over the whole page, outside the scrolling panel', async () => {
     online(true);
     renderWithProviders(<CollectionPage />);
-    await userEvent.click(await screen.findByRole('tab', { name: 'Coleção completa' }));
+    await userEvent.click(await screen.findByRole('tab', { name: 'Trilhas e recompensas' }));
     const missing = screen.getByRole('region', { name: 'Heróis e líderes especiais' });
     const [first] = within(missing).getAllByRole('button');
     if (!first) throw new Error('no missing hero');
@@ -110,9 +110,7 @@ describe('CollectionPage', () => {
   it('asks to sign in without an account', async () => {
     online(false);
     renderWithProviders(<CollectionPage />);
-    expect(
-      await screen.findByText('Crie uma conta ou entre para ter uma coleção.'),
-    ).toBeInTheDocument();
+    expect(await screen.findByText('Entre numa conta para ter uma coleção.')).toBeInTheDocument();
     expect(screen.getByLabelText('Nome de usuário')).toBeInTheDocument();
   });
 });

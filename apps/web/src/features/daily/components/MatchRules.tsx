@@ -18,24 +18,20 @@ export const MatchRules = ({ mutators, difficulty }: MatchRulesProps) => {
         {translate('daily.versus')}
       </span>
       <div className="flex flex-col items-center gap-[0.3cqw]">
-        <p className="text-[0.9cqw] tracking-[0.3em] text-tan/80 uppercase">
-          {translate('daily.rulesTitle')}
-        </p>
+        <p className="eyebrow">{translate('daily.rulesTitle')}</p>
         {!rules.length && (
-          <p className="text-[1.1cqw] text-parchment">{translate('daily.normalRules')}</p>
+          <p className="text-body-lg text-parchment">{translate('daily.normalRules')}</p>
         )}
         {rules.map((rule) => (
           <div key={rule.name} className="flex flex-col items-center gap-[0.2cqw]">
-            <p className="text-[1.2cqw] text-gold-light">{rule.name}</p>
-            <p className="text-[0.9cqw] leading-snug text-parchment-dark">{rule.description}</p>
+            <p className="text-lead text-gold-light">{rule.name}</p>
+            <p className="text-small leading-snug text-parchment-dark">{rule.description}</p>
           </div>
         ))}
       </div>
       <div className="flex flex-col items-center gap-[0.3cqw]">
-        <p className="text-[0.9cqw] tracking-[0.3em] text-tan/80 uppercase">
-          {translate('daily.computer')}
-        </p>
-        <p className="flex items-center gap-[0.5cqw] text-[1.1cqw] text-parchment">
+        <p className="eyebrow">{translate('daily.computer')}</p>
+        <p className="flex items-center gap-[0.5cqw] text-body-lg text-parchment">
           <DifficultySkulls difficulty={difficulty} />
           {translate(`difficulty.${difficulty}`)}
         </p>

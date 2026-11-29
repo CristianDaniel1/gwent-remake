@@ -67,7 +67,7 @@ export const OpponentMedallion = ({
         </span>
         <span
           className={cn(
-            'font-serif text-[1.15cqw] tracking-[0.15em] transition-colors',
+            'font-serif text-body-lg tracking-[0.15em] transition-colors',
             selected ? 'text-gold' : 'text-tan/80 group-hover:text-gold-light',
           )}
         >
@@ -75,7 +75,7 @@ export const OpponentMedallion = ({
         </span>
       </button>
       {status === 'open' && (
-        <span className="mt-[0.2cqw] text-[0.8cqw] tracking-[0.2em] whitespace-nowrap text-gold/90 uppercase">
+        <span className="mt-[0.2cqw] text-caption tracking-[0.2em] whitespace-nowrap text-gold/90 uppercase">
           {translate('campaign.next')}
         </span>
       )}

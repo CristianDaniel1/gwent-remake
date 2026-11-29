@@ -7,15 +7,12 @@ export const AccountBenefits = () => {
   const titleId = useId();
   return (
     <section aria-labelledby={titleId} className="flex w-[26cqw] flex-col gap-[1.2cqw]">
-      <h2 id={titleId} className="text-[0.95cqw] tracking-[0.2em] text-tan uppercase">
+      <h2 id={titleId} className="eyebrow">
         {translate('account.benefitsTitle')}
       </h2>
       <ul className="flex flex-col gap-[0.9cqw]">
         {ACCOUNT_BENEFITS.map(({ key, icon: Icon }) => (
-          <li
-            key={key}
-            className="flex items-center gap-[0.9cqw] text-[1.1cqw] text-parchment-dark"
-          >
+          <li key={key} className="flex items-center gap-[0.9cqw] text-body-lg text-parchment-dark">
             <span className="account-benefit-icon">
               <Icon aria-hidden className="size-[1.1cqw]" />
             </span>
@@ -23,7 +20,7 @@ export const AccountBenefits = () => {
           </li>
         ))}
       </ul>
-      <p className="text-[0.95cqw] text-tan/80 italic">{translate('account.optional')}</p>
+      <p className="text-body text-tan/80 italic">{translate('account.optional')}</p>
     </section>
   );
 };

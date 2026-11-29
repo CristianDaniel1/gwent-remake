@@ -1,6 +1,7 @@
 import type { PlayerStats } from '@gwent/shared';
 import { ChartColumnBig } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { EmptyState } from '@/shared/ui/EmptyState';
 import { FactionRecords } from './FactionRecords';
 import { StatsOverview } from './StatsOverview';
 import { TopCards } from './TopCards';
@@ -14,11 +15,11 @@ export const StatsPanel = ({ stats }: StatsPanelProps) => {
 
   if (!stats.matches) {
     return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-[0.6cqw] text-center">
-        <ChartColumnBig aria-hidden className="size-[3cqw] text-tan/50" />
-        <p className="text-[1.3cqw] text-parchment-dark">{translate('stats.empty')}</p>
-        <p className="max-w-[40cqw] text-[1cqw] text-tan">{translate('stats.emptyHint')}</p>
-      </div>
+      <EmptyState
+        icon={ChartColumnBig}
+        title={translate('stats.empty')}
+        hint={translate('stats.emptyHint')}
+      />
     );
   }
   return (

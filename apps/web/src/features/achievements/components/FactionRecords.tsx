@@ -20,8 +20,8 @@ export const FactionRecords = ({ factions }: FactionRecordsProps) => {
       <h2 id={titleId} className="page-shelf-title">
         {translate('stats.factions')}
       </h2>
-      <table className="text-[1cqw]">
-        <thead className="text-[0.8cqw] tracking-[0.12em] text-tan/80 uppercase">
+      <table className="text-body">
+        <thead className="eyebrow">
           <tr>
             <th className="pb-[0.4cqw] text-left font-normal">{translate('stats.faction')}</th>
             <th className="pb-[0.4cqw] text-right font-normal">{translate('stats.played')}</th>

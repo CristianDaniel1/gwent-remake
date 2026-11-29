@@ -17,7 +17,7 @@ export const CardFilters = ({ label, value, onChange }: CardFiltersProps) => {
     <div
       role="group"
       aria-label={label}
-      className="flex justify-between border-b border-[#5a4a33]/60 pb-[0.3cqw]"
+      className="flex justify-between border-b border-edge pb-[0.3cqw]"
     >
       {CARD_FILTERS.map((filter) => {
         const name = translate(FILTER_LABELS[filter] as never) as unknown as string;
@@ -31,16 +31,16 @@ export const CardFilters = ({ label, value, onChange }: CardFiltersProps) => {
             title={name}
             onClick={() => onChange(filter)}
             className={cn(
-              'relative flex cursor-pointer items-center justify-center px-[0.4cqw] py-[0.2cqw] text-[#6b573b] transition-colors hover:text-[#a8916a]',
+              'relative flex cursor-pointer items-center justify-center px-[0.4cqw] py-[0.2cqw] text-tan/45 transition-colors hover:text-tan/80',
               isActive &&
-                'text-parchment-dark drop-shadow-[0_0_0.3cqw_rgba(255,216,100,0.35)] hover:text-parchment-dark',
+                'text-parchment-dark drop-shadow-[0_0_0.3cqw_--alpha(var(--color-gold)/35%)] hover:text-parchment-dark',
             )}
           >
             <FilterIcon filter={filter} className="size-[1.9cqw]" />
             {isActive && (
               <span
                 aria-hidden
-                className="absolute inset-x-[10%] -bottom-[0.35cqw] h-[0.2cqw] rounded-full bg-[#c98a2e]"
+                className="absolute inset-x-[10%] -bottom-[0.35cqw] h-[0.2cqw] rounded-full bg-ember"
               />
             )}
           </button>

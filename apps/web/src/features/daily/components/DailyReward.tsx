@@ -23,11 +23,11 @@ export const DailyReward = ({ faction, wonToday }: DailyRewardProps) => {
   const content = () => {
     if (checking) return null;
     if (!profile) {
-      return <p className="text-[0.95cqw] text-tan">{translate('daily.rewardNoAccount')}</p>;
+      return <p className="text-body text-tan">{translate('daily.rewardNoAccount')}</p>;
     }
     if (wonToday) {
       return (
-        <p className="flex items-center gap-[0.4cqw] text-[1cqw] text-lime-300">
+        <p className="flex items-center gap-[0.4cqw] text-body text-success">
           <Check aria-hidden className="size-[1.1cqw]" />
           {translate('daily.rewardDone')}
         </p>
@@ -36,7 +36,7 @@ export const DailyReward = ({ faction, wonToday }: DailyRewardProps) => {
     if (!track) return null;
     if (!next) {
       return (
-        <p className="text-[0.95cqw] text-tan">
+        <p className="text-body text-tan">
           {translate('daily.rewardComplete', { faction: factionText(faction) })}
         </p>
       );
@@ -48,8 +48,8 @@ export const DailyReward = ({ faction, wonToday }: DailyRewardProps) => {
           <GameCard def={next} size="fill" lift={false} label={cardText(next).name} />
         </div>
         <div className="flex flex-col gap-[0.2cqw]">
-          <p className="text-[0.9cqw] text-tan">{translate('daily.rewardNext')}</p>
-          <p className="text-[1.1cqw] text-gold-light">{cardText(next).name}</p>
+          <p className="text-small text-tan">{translate('daily.rewardNext')}</p>
+          <p className="text-body-lg text-gold-light">{cardText(next).name}</p>
         </div>
       </div>
     );
@@ -57,9 +57,7 @@ export const DailyReward = ({ faction, wonToday }: DailyRewardProps) => {
 
   return (
     <div className="flex w-[16cqw] flex-col gap-[0.4cqw]">
-      <p className="text-[0.85cqw] tracking-[0.25em] text-tan/80 uppercase">
-        {translate('daily.rewardTitle')}
-      </p>
+      <p className="eyebrow">{translate('daily.rewardTitle')}</p>
       {content()}
     </div>
   );

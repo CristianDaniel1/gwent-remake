@@ -3,7 +3,7 @@ import { nextInDirection, PadTracker, pressedControls } from './gamepad';
 import type { PadControl, PadEventType } from '../interfaces/gamepad';
 import { PAD_KEYS } from '../data/gamepad';
 import { FOCUSABLE_SELECTOR } from '../constants/gamepad';
-import { isInHiddenTree } from '../lib/dialog';
+import { frontDialog, isInHiddenTree } from '../lib/dialog';
 
 let keyModeScreens = 0;
 /** Makes the gamepad send keyboard keys while the calling screen is mounted. */
@@ -14,15 +14,6 @@ export const useGamepadKeyMode = () => {
       keyModeScreens -= 1;
     };
   }, []);
-};
-
-const topDialog = (): HTMLElement | null => {
-  const dialogs = document.querySelectorAll<HTMLElement>('[role="dialog"]');
-  for (let index = dialogs.length - 1; index >= 0; index--) {
-    const dialog = dialogs[index]!;
-    if (!isInHiddenTree(dialog)) return dialog;
-  }
-  return null;
 };
 
 const focusables = (scope: ParentNode): HTMLElement[] =>
@@ -118,7 +109,7 @@ export const useGamepad = () => {
         ? pressedControls({ buttons: pad.buttons.map((button) => button.pressed), axes: pad.axes })
         : new Set<PadControl>();
       for (const event of tracker.update(pressed, performance.now())) {
-        const dialog = topDialog();
+        const dialog = frontDialog();
         const keyMode = dialog ? dialog.hasAttribute('data-carousel') : keyModeScreens > 0;
         (keyMode ? typeKey : navigate)(event.control, event.type, dialog);
       }

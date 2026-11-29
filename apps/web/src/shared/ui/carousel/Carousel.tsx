@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { AnimatePresence, m, useIsPresent } from 'motion/react';
 import { useId, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -7,6 +7,7 @@ import { CARD_ASPECT } from '../../constants/carousel';
 import { VISIBLE_DISTANCE } from '../../data/carousel';
 import { useCarouselKeys } from '../../hooks/useCarouselKeys';
 import { useWheelStep } from '../../hooks/useWheelStep';
+import { CloseButton } from '../CloseButton';
 import type { CarouselItem } from '../../interfaces/carousel';
 import { CarouselProgress } from './CarouselProgress';
 import { CarouselSlide } from './CarouselSlide';
@@ -138,19 +139,14 @@ export const Carousel = ({
         </button>
 
         {onClose && (
-          <button
-            type="button"
-            aria-label={translate('match.close')}
-            title={translate('match.close')}
+          <CloseButton
             onClick={onClose}
-            className="absolute top-[13%] right-[2%] z-10 flex size-[3cqw] cursor-pointer items-center justify-center rounded-full border-[0.12cqw] border-gold bg-ink/60 text-gold hover:bg-gold/20"
-          >
-            <X aria-hidden className="size-[70%]" />
-          </button>
+            className="absolute top-[13%] right-[2%] z-10 size-[3cqw]"
+          />
         )}
 
         {footer && (
-          <footer className="absolute top-[92%] left-1/2 flex -translate-x-1/2 gap-[0.8cqw]">
+          <footer className="absolute top-[92%] left-1/2 flex -translate-x-1/2 gap-[1.4cqw]">
             {footer}
           </footer>
         )}

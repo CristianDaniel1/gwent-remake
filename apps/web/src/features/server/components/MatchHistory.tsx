@@ -1,7 +1,8 @@
 import type { MatchSummary } from '@gwent/shared';
-import { ScrollText } from 'lucide-react';
+import { ScrollText, SearchX } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { EmptyState } from '@/shared/ui/EmptyState';
 import type { HistoryFilter } from '../interfaces/history';
 import { historyCounts } from '../lib/history';
 import { HistoryFilterBar } from './HistoryFilterBar';
@@ -18,11 +19,11 @@ export const MatchHistory = ({ matches }: MatchHistoryProps) => {
 
   if (!matches.length) {
     return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-[0.6cqw] text-center">
-        <ScrollText aria-hidden className="size-[3cqw] text-tan/50" />
-        <p className="text-[1.3cqw] text-parchment-dark">{translate('history.empty')}</p>
-        <p className="max-w-[40cqw] text-[1cqw] text-tan">{translate('history.emptyHint')}</p>
-      </div>
+      <EmptyState
+        icon={ScrollText}
+        title={translate('history.empty')}
+        hint={translate('history.emptyHint')}
+      />
     );
   }
   return (
@@ -32,7 +33,7 @@ export const MatchHistory = ({ matches }: MatchHistoryProps) => {
         {visible.length ? (
           <MatchHistoryTable matches={visible} />
         ) : (
-          <p className="text-center text-[1.1cqw] text-tan">{translate('history.emptyFilter')}</p>
+          <EmptyState compact icon={SearchX} title={translate('history.emptyFilter')} />
         )}
       </div>
     </>

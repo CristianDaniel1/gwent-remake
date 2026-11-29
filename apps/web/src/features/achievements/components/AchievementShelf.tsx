@@ -26,7 +26,7 @@ export const AchievementShelf = ({ shelf }: AchievementShelfProps) => {
           <FactionShield faction={group} className="size-[1.6cqw]" />
         )}
         {title}
-        <span className="text-[0.95cqw] text-tan/70">
+        <span className="text-body text-tan/70">
           {unlocked}/{total}
         </span>
       </h2>

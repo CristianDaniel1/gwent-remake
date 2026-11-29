@@ -3,10 +3,10 @@ import { User } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/shared/ui/Button';
+import { TextField } from '@/shared/ui/TextField';
 import { useLogin, useRegister } from '../api/queries';
 import type { AccountMode } from '../interfaces/account';
 import { accountErrorKey } from '../lib/account-error';
-import { AccountField } from './AccountField';
 import { AccountRules } from './AccountRules';
 import { PasswordField } from './PasswordField';
 
@@ -49,11 +49,11 @@ export const AccountForm = ({ hideIntro }: AccountFormProps) => {
         {translate(`account.heading.${mode}`)}
       </h2>
       {!hideIntro && (
-        <p className="text-center text-[0.9cqw] leading-snug text-parchment-dark">
+        <p className="text-center text-small leading-snug text-parchment-dark">
           {translate('account.intro')}
         </p>
       )}
-      <AccountField
+      <TextField
         id={usernameId}
         label={translate('account.username')}
         icon={User}
@@ -76,11 +76,12 @@ export const AccountForm = ({ hideIntro }: AccountFormProps) => {
       />
       {isRegister && <AccountRules id={rulesId} username={username} password={password} />}
       {action.isError && (
-        <p role="alert" className="text-center text-[0.9cqw] text-red-300">
+        <p role="alert" className="text-center text-small text-danger-light">
           {translate(accountErrorKey(action.error) as 'server.error')}
         </p>
       )}
       <Button
+        variant="primary"
         type="submit"
         className="mt-[0.4cqw] w-full"
         disabled={!canSubmit || action.isPending}
@@ -90,7 +91,7 @@ export const AccountForm = ({ hideIntro }: AccountFormProps) => {
       <button
         type="button"
         onClick={() => changeMode(isRegister ? 'login' : 'register')}
-        className="cursor-pointer text-center text-[0.9cqw] text-gold-light underline-offset-2 hover:text-gold hover:underline"
+        className="text-link self-center text-small"
       >
         {translate(isRegister ? 'account.toLogin' : 'account.toRegister')}
       </button>

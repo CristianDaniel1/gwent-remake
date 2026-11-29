@@ -6,7 +6,9 @@ interface IconButtonProps {
   label: string;
   onClick: () => void;
   disabled?: boolean;
+  size?: 'sm' | 'md';
   primary?: boolean;
+  className?: string;
 }
 
 export const IconButton = ({
@@ -14,7 +16,9 @@ export const IconButton = ({
   label,
   onClick,
   disabled = false,
+  size = 'sm',
   primary = false,
+  className,
 }: IconButtonProps) => (
   <button
     type="button"
@@ -23,8 +27,10 @@ export const IconButton = ({
     disabled={disabled}
     onClick={onClick}
     className={cn(
-      'flex shrink-0 cursor-pointer items-center justify-center rounded-full border-[0.1cqw] border-gold/60 text-gold transition-colors hover:bg-gold/20 disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent',
-      primary ? 'size-[2.4cqw] bg-gold/15' : 'size-[1.9cqw]',
+      'icon-button',
+      size === 'md' && 'icon-button-md',
+      primary && 'icon-button-primary',
+      className,
     )}
   >
     <Icon aria-hidden className="size-[55%]" />

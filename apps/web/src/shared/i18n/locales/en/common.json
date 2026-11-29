@@ -6,9 +6,16 @@
     "back": "Back",
     "settings": "Settings",
     "subtitle": "Remake",
-    "label": "Main menu"
+    "label": "Main menu",
+    "backToMenu": "Back to menu"
   },
   "language": "Language",
+  "loading": "Loading…",
+  "clipboard": {
+    "copy": "Copy",
+    "copied": "Copied!",
+    "failed": "Couldn't copy."
+  },
   "error": {
     "title": "Something went wrong"
   },
@@ -70,6 +77,8 @@
   },
   "settings": {
     "title": "Settings",
+    "general": "General",
+    "audio": "Audio",
     "notifications": "Show in-game notifications",
     "open": "Settings",
     "sound": "Sound effects",
@@ -78,7 +87,6 @@
     "musicHint": "The soundtrack streams from YouTube (needs internet)."
   },
   "deckBuilder": {
-    "back": "Back to menu",
     "chooseLeader": "Choose your leader",
     "chooseFaction": "Choose a faction",
     "previousLeader": "Previous leader",
@@ -89,7 +97,7 @@
     "ready": "Deck ready to play",
     "opponentCustom": "Custom",
     "removeOpponent": "Use random",
-    "uploadOpponent": "Upload opponent's deck",
+    "uploadOpponent": "Import opponent's deck",
     "imported": "Deck imported",
     "addCard": "Add {{card}}",
     "removeCard": "Remove {{card}}",
@@ -109,8 +117,6 @@
     "codeTitle": "Deck code",
     "codeCurrent": "Code of this deck",
     "codeCopy": "Copy code",
-    "codeCopied": "Code copied!",
-    "codeCopyFailed": "Could not copy: select the code and copy it manually.",
     "codePaste": "Paste the code of another deck",
     "codeLoad": "Load",
     "codeInvalid": "Invalid deck code."
@@ -119,16 +125,17 @@
   "server": {
     "button": "Server decks",
     "title": "Decks on the server",
-    "offline": "Server offline: your decks are saved only in this browser. To use the server: docker compose up -d and pnpm dev:server.",
+    "offline": "Server offline: your decks are saved only in this browser.",
     "saveAs": "Deck name",
     "save": "Save current deck",
     "load": "Load",
     "remove": "Delete",
+    "removeConfirm": "Delete \"{{name}}\"?",
     "empty": "No decks saved on the server yet.",
     "saved": "Deck saved on the server",
     "loaded": "Deck loaded",
     "error": "Couldn't reach the server.",
-    "playingAs": "Profile: {{name}}"
+    "playingAs": "Signed in as {{name}}"
   },
   "account": {
     "menu": "Account",
@@ -206,13 +213,14 @@
     "emptyHint": "Play while signed in and your matches show up here.",
     "emptyFilter": "No matches with this result.",
     "roundLabel": "Round {{round}}: {{you}} to {{opponent}}",
-    "roundsLabel": "Round scores"
+    "roundsLabel": "Round scores",
+    "back": "Back to history"
   },
   "record": {
     "saving": "Saving to history…",
     "saved": "Match saved to history",
     "offline": "Server offline: the match was not saved",
-    "noProfile": "Create a server profile to keep your history",
+    "noProfile": "Sign in to keep your history",
     "error": "Couldn't save the match"
   },
   "online": {
@@ -239,11 +247,10 @@
     "waiting": "Waiting for your opponent to join…",
     "shareCode": "Send this code to your friend:",
     "copy": "Copy code",
-    "copied": "Copied!",
     "needDeck": "Build a valid deck before playing online.",
-    "toDeckBuilder": "Go to deck builder",
+    "toDeckBuilder": "Build a deck",
     "deckInfo": "Your deck: {{faction}}",
-    "offline": "The server is offline. To play online: docker compose up -d and pnpm dev:server.",
+    "offline": "The server is offline. Try again later.",
     "rematch": "Rematch",
     "rematchWaiting": "Waiting for your opponent to accept the rematch…",
     "rematchOffered": "{{name}} wants a rematch!",
@@ -252,7 +259,7 @@
       "opponentLeft": "Your opponent left the match.",
       "opponentTimedOut": "Your opponent didn't come back in time."
     },
-    "backToLobby": "Back",
+    "backToLobby": "Leave room",
     "error": {
       "CONNECTION": "Couldn't connect to the server.",
       "ROOM_NOT_FOUND": "Room not found.",
@@ -264,7 +271,7 @@
       "SESSION_NOT_FOUND": "That room no longer exists.",
       "NOT_IN_ROOM": "You're not in a room.",
       "ILLEGAL_ACTION": "Invalid move.",
-      "INVALID_MUTATORS": "Unknown mutator.",
+      "INVALID_MUTATORS": "Unknown special rule.",
       "SAME_ACCOUNT": "This account is already on the other side of the table.",
       "ACCOUNT_REQUIRED": "Collection rooms need an account.",
       "CARDS_NOT_OWNED": "Your deck has cards your collection does not have yet.",
@@ -288,7 +295,7 @@
     "viewSide": "View {{name}}'s side",
     "waitingStart": "Waiting for the match to start…",
     "roomRules": "Room rules",
-    "roomRulesHint": "Extra rules for the room you create. Whoever joins by code plays with them; quick match uses no mutators.",
+    "roomRulesHint": "They apply only to the room you create: whoever joins by code plays with them. Quick match uses the standard rules.",
     "rulesInRoom": "Rules: {{rules}}",
     "emotes": {
       "menu": "Reactions",
@@ -351,7 +358,7 @@
     }
   },
   "mutators": {
-    "title": "Mutators",
+    "title": "Special rules",
     "hint": "Extra rules for the next match against the computer.",
     "active": "Rules of this match",
     "fullHands": {
@@ -374,8 +381,8 @@
   "matchOptions": {
     "open": "Match options",
     "title": "Match options",
-    "rules_one": "{{count}} mutator",
-    "rules_other": "{{count}} mutators"
+    "rules_one": "{{count}} special rule",
+    "rules_other": "{{count}} special rules"
   },
   "daily": {
     "menu": "Daily challenge",
@@ -443,8 +450,8 @@
     "room": "Collection cards only"
   },
   "collection": {
-    "menu": "My cards",
-    "title": "My cards",
+    "menu": "Collection",
+    "title": "Collection",
     "intro": "Every win against the computer gives the next card of the track of your deck's faction. The first win of the day in the daily challenge gives a card too.",
     "owned": "{{owned}} of {{total}} cards",
     "next": "Next card",
@@ -455,7 +462,7 @@
     "lockedHint": "They come from achievements (leaders) and the campaign (heroes).",
     "tabs": {
       "owned": "My cards",
-      "tracks": "Full collection"
+      "tracks": "Tracks and rewards"
     },
     "groups": "Card group",
     "filters": {
@@ -467,13 +474,13 @@
     "copiesOwned_other": "You own {{count}} copies",
     "notOwned": "You do not own this card yet",
     "empty": "No cards of this group yet.",
-    "needAccount": "Create an account or sign in to have a collection."
+    "needAccount": "Sign in to have a collection."
   },
   "rewardCard": "New card for the collection: {{card}}",
   "achievements": {
     "menu": "Achievements",
     "title": "Achievements and statistics",
-    "needAccount": "Create an account or sign in to have achievements and statistics.",
+    "needAccount": "Sign in to have achievements and statistics.",
     "tabs": {
       "achievements": "Achievements",
       "stats": "Statistics"
@@ -589,7 +596,7 @@
     "menu": "Tournaments",
     "title": "Tournaments between friends",
     "intro": "Create a tournament, share the code with your friends and start it once everyone is in. Each match is an online match; the winner moves on in the bracket.",
-    "needAccount": "Create an account or sign in to take part in tournaments.",
+    "needAccount": "Sign in to take part in tournaments.",
     "create": "New tournament",
     "createButton": "Create tournament",
     "createHint": "Pick the slots and the rules; the code to share with friends is ready right away.",
@@ -616,8 +623,6 @@
     "championLabel": "Champion",
     "freeSlot": "Open slot",
     "you": "You",
-    "copyCode": "Copy code",
-    "copied": "Code copied",
     "trophyPending": "To be decided",
     "hostBadge": "Host",
     "eliminated": "Eliminated",
@@ -646,7 +651,8 @@
     "play": "Play the match",
     "waitingOpponent": "Waiting for {{name}} in the room…",
     "leaveRoom": "Leave the room",
-    "claim": "The opponent did not come: win by walkover"
+    "claim": "The opponent did not come: win by walkover",
+    "back": "Back to tournaments"
   },
   "campaign": {
     "menu": "Campaign",
@@ -662,7 +668,7 @@
     "heroReward": "New hero for the collection: {{card}}",
     "chapter": "Challenge {{number}}",
     "difficulty": "Difficulty",
-    "rules": "Table rules",
+    "rules": "Match rules",
     "normalRules": "Standard rules",
     "rewardTitle": "Reward",
     "rewardWon": "Hero won",

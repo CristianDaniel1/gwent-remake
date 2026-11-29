@@ -51,9 +51,9 @@ export const CardPreview = ({ state, primaryAction, showHovered }: CardPreviewPr
       <div style={boxFrom(PREVIEW.info)} className="z-30 flex flex-col items-stretch">
         {def && <AbilityList key={shown} def={def} />}
         {selected && (
-          <div className="pointer-events-auto mt-[0.5cqw] flex justify-center gap-[0.9cqw]">
+          <div className="pointer-events-auto mt-[0.5cqw] flex justify-center gap-[1.4cqw]">
             {primaryAction && (
-              <Button onClick={primaryAction.run}>
+              <Button variant="primary" onClick={primaryAction.run}>
                 {translate(PRIMARY_ACTION_LABELS[primaryAction.kind])}
               </Button>
             )}

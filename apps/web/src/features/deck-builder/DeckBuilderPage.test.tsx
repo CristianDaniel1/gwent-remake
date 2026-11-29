@@ -98,11 +98,11 @@ describe('DeckBuilderPage', () => {
   it('adds a copy when clicking the collection and removes it when clicking the deck', async () => {
     renderWithProviders(<DeckBuilderPage />);
     const before = deckStats(currentDeck()).total;
-    const collection = screen.getByRole('region', { name: 'Coleção de Cartas' });
+    const collection = screen.getByRole('region', { name: 'Coleção de cartas' });
     await userEvent.click(within(collection).getAllByRole('button', { name: /^Adicionar / })[0]!);
     expect(deckStats(currentDeck()).total).toBe(before + 1);
 
-    const deck = screen.getByRole('region', { name: 'Cartas no Baralho' });
+    const deck = screen.getByRole('region', { name: 'Cartas no baralho' });
     await userEvent.click(within(deck).getAllByRole('button', { name: /^Remover / })[0]!);
     expect(deckStats(currentDeck()).total).toBe(before);
   });
@@ -121,7 +121,7 @@ describe('DeckBuilderPage', () => {
   it('shows an error when importing an invalid file', async () => {
     renderWithProviders(<DeckBuilderPage />);
     const file = new File(['this is not json'], 'deck.json', { type: 'application/json' });
-    await userEvent.upload(screen.getByLabelText('Enviar Baralho'), file);
+    await userEvent.upload(screen.getByLabelText('Importar baralho'), file);
     expect(await screen.findByRole('status')).toHaveTextContent(
       'O baralho enviado não pôde ser lido!',
     );
@@ -131,7 +131,7 @@ describe('DeckBuilderPage', () => {
     renderWithProviders(<DeckBuilderPage />);
     const deck = { faction: 'monsters', leader: 93, cards: [[98, 1]] };
     const file = new File([JSON.stringify(deck)], 'deck.json', { type: 'application/json' });
-    await userEvent.upload(screen.getByLabelText('Enviar Baralho'), file);
+    await userEvent.upload(screen.getByLabelText('Importar baralho'), file);
     expect(await screen.findByRole('heading', { name: 'Monstros' })).toBeInTheDocument();
     expect(currentDeck()).toEqual(deck);
   });
@@ -171,7 +171,7 @@ describe('DeckBuilderPage', () => {
 
   it('switches faction with the faction carousel', async () => {
     renderWithProviders(<DeckBuilderPage />);
-    await userEvent.click(screen.getByRole('button', { name: 'Trocar Facção' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Trocar facção' }));
     const dialog = screen.getByRole('dialog', { name: 'Escolha a facção' });
     expect(
       within(dialog).getByRole('button', { name: 'Escolher: Reinos do Norte' }),
@@ -184,7 +184,7 @@ describe('DeckBuilderPage', () => {
 
   it('closes the faction carousel without changing faction', async () => {
     renderWithProviders(<DeckBuilderPage />);
-    await userEvent.click(screen.getByRole('button', { name: 'Trocar Facção' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Trocar facção' }));
     await userEvent.click(screen.getByRole('button', { name: 'Próxima facção' }));
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
@@ -228,13 +228,13 @@ describe('DeckBuilderPage', () => {
   it('saves the chosen match rules for the next match', async () => {
     renderWithProviders(<DeckBuilderPage />);
     await userEvent.click(screen.getByRole('button', { name: 'Opções da partida' }));
-    const rules = screen.getByRole('group', { name: 'Mutadores' });
+    const rules = screen.getByRole('group', { name: 'Regras especiais' });
     await userEvent.click(within(rules).getByRole('checkbox', { name: 'Sem líderes' }));
     await userEvent.click(within(rules).getByRole('checkbox', { name: 'Inspiração' }));
     expect(useSettingsStore.getState().mutators).toEqual(['noLeaders', 'inspiration']);
     await userEvent.click(within(rules).getByRole('checkbox', { name: 'Sem líderes' }));
     expect(useSettingsStore.getState().mutators).toEqual(['inspiration']);
-    expect(screen.getByText('Normal · 1 mutador')).toBeInTheDocument();
+    expect(screen.getByText('Normal · 1 regra especial')).toBeInTheDocument();
     useSettingsStore.getState().update({ mutators: [] });
   });
 });

@@ -1,7 +1,8 @@
 import { findCampaignOpponent } from '@gwent/engine';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { BackButton } from '@/shared/ui/BackButton';
+import { LoadingState } from '@/shared/ui/LoadingState';
+import { PageHeader } from '@/shared/ui/PageHeader';
 import { Stage } from '@/shared/ui/Stage';
 import { CampaignHeader } from './components/CampaignHeader';
 import { CampaignTrail } from './components/CampaignTrail';
@@ -30,9 +31,11 @@ export const CampaignPage = () => {
         className="absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-black via-black/85 to-transparent"
       />
       <div className="absolute inset-0 flex flex-col items-center px-[4cqw] pt-[2cqw] pb-[2.2cqw]">
-        <BackButton onClick={() => void navigate('/')} />
+        <PageHeader onBack={() => void navigate('/')} />
         <CampaignHeader beaten={beaten.size} />
-        {!loading && (
+        {loading ? (
+          <LoadingState />
+        ) : (
           <>
             <CampaignTrail beaten={beaten} selectedId={selected?.id ?? ''} onSelect={setPickedId} />
             {selected && (

@@ -5,9 +5,10 @@ import { useTranslation } from 'react-i18next';
 import { Trophy } from 'lucide-react';
 import { useNavigate } from 'react-router';
 import { useDailyLeaderboard } from '@/features/server';
-import { BackButton } from '@/shared/ui/BackButton';
+import { HeaderAction } from '@/shared/ui/HeaderAction';
 import { Button } from '@/shared/ui/Button';
 import { Modal } from '@/shared/ui/Modal';
+import { PageHeader } from '@/shared/ui/PageHeader';
 import { Stage } from '@/shared/ui/Stage';
 import { ChallengeSide } from './components/ChallengeSide';
 import { DailyHeader } from './components/DailyHeader';
@@ -37,15 +38,16 @@ export const DailyPage = () => {
         className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_35%,rgba(0,0,0,0.45),rgba(0,0,0,0.92)_80%)]"
       />
       <div className="absolute inset-0 flex flex-col items-center px-[4cqw] pt-[2cqw] pb-[2.2cqw]">
-        <BackButton onClick={() => void navigate('/')} />
-        <button
-          type="button"
-          onClick={() => setRankingOpen(true)}
-          className="absolute top-[1cqw] right-[1cqw] flex cursor-pointer items-center gap-[0.4cqw] text-[1cqw] hover:text-gold"
-        >
-          <Trophy aria-hidden className="size-[1.2cqw]" />
-          {translate('daily.leaderboard')}
-        </button>
+        <PageHeader
+          onBack={() => void navigate('/')}
+          action={
+            <HeaderAction
+              icon={Trophy}
+              label={translate('daily.leaderboard')}
+              onClick={() => setRankingOpen(true)}
+            />
+          }
+        />
         <DailyHeader date={challenge.date} />
 
         <div className="flex flex-1 items-center gap-[2cqw]">
@@ -66,6 +68,7 @@ export const DailyPage = () => {
           />
           <DailyReward faction={challenge.decks.p1.faction} wonToday={bestScore !== null} />
           <Button
+            variant="primary"
             className="px-[2.4cqw] text-[1.4cqw] whitespace-nowrap"
             onClick={() => void navigate('/daily/play')}
           >
@@ -75,12 +78,7 @@ export const DailyPage = () => {
       </div>
       <AnimatePresence>
         {rankingOpen && (
-          <Modal
-            title={translate('daily.leaderboard')}
-            footer={
-              <Button onClick={() => setRankingOpen(false)}>{translate('match.close')}</Button>
-            }
-          >
+          <Modal title={translate('daily.leaderboard')} onClose={() => setRankingOpen(false)}>
             <DailyLeaderboard board={board.data} failed={board.isError} />
           </Modal>
         )}

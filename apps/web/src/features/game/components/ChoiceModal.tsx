@@ -23,7 +23,7 @@ export const ChoiceModal = ({ state, choice, human }: ChoiceModalProps) => {
   const kind = KNOWN_CHOICE_KINDS.has(choice.kind) ? choice.kind : 'generic';
   const title = translate(`match.choice.${kind}` as 'match.choice.generic', { count: choice.min });
   const confirmButton = !single && (
-    <Button disabled={!canConfirm} onClick={confirm}>
+    <Button variant="primary" disabled={!canConfirm} onClick={confirm}>
       {translate('match.confirm')} ({picked.length}/{choice.max})
     </Button>
   );

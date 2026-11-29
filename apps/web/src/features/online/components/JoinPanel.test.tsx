@@ -61,7 +61,7 @@ describe('JoinPanel', () => {
     await userEvent.click(within(dialog).getByRole('checkbox', { name: 'Sem líderes' }));
     await userEvent.click(within(dialog).getByRole('button', { name: 'Fechar' }));
     expect(screen.getByRole('button', { name: 'Regras da sala' })).toHaveAccessibleDescription(
-      '1 mutador',
+      '1 regra especial',
     );
 
     await userEvent.click(screen.getByRole('button', { name: 'Criar sala' }));

@@ -4,7 +4,6 @@ import { FactionShield } from '@/shared/ui/FactionShield';
 import { FileButton } from '@/shared/ui/FileButton';
 import type { OpponentDeck } from '../interfaces/decks-store';
 import { MatchOptions } from './MatchOptions';
-import { UNDERLINED_LINK } from '../constants/styles';
 
 interface OpponentPickerProps {
   opponent: OpponentDeck;
@@ -19,11 +18,11 @@ export const OpponentPicker = ({ opponent, onUpload, onRandom }: OpponentPickerP
 
   return (
     <section className="flex w-full flex-col items-center gap-[0.3cqw] border-t border-tan/15 pt-[1cqw] text-center">
-      <h2 className="text-[1.1cqw] text-gold">{translateGame('deck.opponentsDeck')}</h2>
+      <h2 className="text-body-lg text-gold">{translateGame('deck.opponentsDeck')}</h2>
       {opponent.kind === 'random' ? (
-        <p className="text-[1cqw]">{translateGame('deck.random')}</p>
+        <p className="text-body">{translateGame('deck.random')}</p>
       ) : (
-        <p className="flex items-center gap-[0.3cqw] text-[1cqw]">
+        <p className="flex items-center gap-[0.3cqw] text-body">
           <FactionShield faction={opponent.deck.faction} className="size-[1.2cqw]" />
           {translate('deckBuilder.opponentCustom')}: {factionText(opponent.deck.faction)}
         </p>
@@ -32,10 +31,10 @@ export const OpponentPicker = ({ opponent, onUpload, onRandom }: OpponentPickerP
         <FileButton
           label={translate('deckBuilder.uploadOpponent')}
           onText={onUpload}
-          className={UNDERLINED_LINK}
+          className="text-link text-body"
         />
         {opponent.kind === 'custom' && (
-          <button type="button" className={UNDERLINED_LINK} onClick={onRandom}>
+          <button type="button" className="text-link text-body" onClick={onRandom}>
             {translate('deckBuilder.removeOpponent')}
           </button>
         )}

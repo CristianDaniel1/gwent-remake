@@ -1,9 +1,8 @@
 import type { CardMode } from '@gwent/shared';
-import { Check, Copy, DoorOpen } from 'lucide-react';
-import { useState } from 'react';
+import { DoorOpen } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { reportError } from '@/shared/lib/report-error';
 import { Button } from '@/shared/ui/Button';
+import { CopyButton } from '@/shared/ui/CopyButton';
 import { LobbyCard } from '@/shared/ui/LobbyCard';
 import { WaitingStatus } from '@/shared/ui/WaitingStatus';
 import { RoomRules } from './RoomRules';
@@ -17,16 +16,6 @@ interface RoomCodePanelProps {
 
 export const RoomCodePanel = ({ code, mutators, cardMode, onCancel }: RoomCodePanelProps) => {
   const { t: translate } = useTranslation();
-  const [copied, setCopied] = useState(false);
-
-  const copyCode = async () => {
-    try {
-      await navigator.clipboard.writeText(code);
-      setCopied(true);
-    } catch (error) {
-      reportError('room code: copy', error);
-    }
-  };
 
   return (
     <div className="w-[40cqw]">
@@ -46,15 +35,8 @@ export const RoomCodePanel = ({ code, mutators, cardMode, onCancel }: RoomCodePa
             </span>
           ))}
         </p>
-        <button type="button" onClick={() => void copyCode()} className="lobby-link text-[1.05cqw]">
-          {copied ? (
-            <Check aria-hidden className="size-[1.1cqw]" />
-          ) : (
-            <Copy aria-hidden className="size-[1.1cqw]" />
-          )}
-          {copied ? translate('online.copied') : translate('online.copy')}
-        </button>
-        <RoomRules mutators={mutators} cardMode={cardMode} className="text-[0.95cqw]" />
+        <CopyButton text={code} label={translate('online.copy')} className="text-body" />
+        <RoomRules mutators={mutators} cardMode={cardMode} className="text-body" />
         <WaitingStatus text={translate('online.waiting')} />
         <Button onClick={onCancel}>{translate('online.cancel')}</Button>
       </LobbyCard>

@@ -49,8 +49,8 @@ export const MutatorPicker = ({ value, hint, onChange }: MutatorPickerProps) => 
                 )}
               </span>
               <span className="flex flex-col gap-[0.15cqw] text-left">
-                <span className="text-[1cqw] text-parchment">{text.name}</span>
-                <span id={`${titleId}-${id}`} className="text-[0.8cqw] leading-snug text-tan">
+                <span className="text-body text-parchment">{text.name}</span>
+                <span id={`${titleId}-${id}`} className="text-caption leading-snug text-tan">
                   {text.description}
                 </span>
               </span>

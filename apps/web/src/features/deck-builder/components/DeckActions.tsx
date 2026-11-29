@@ -4,6 +4,7 @@ import { AnimatePresence } from 'motion/react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FileButton } from '@/shared/ui/FileButton';
+import { IconButton } from '@/shared/ui/IconButton';
 import { downloadDeck } from '../lib/deck-file';
 import { DeckCodeModal } from './DeckCodeModal';
 
@@ -22,27 +23,11 @@ export const DeckActions = ({ deck, onImport, onLoadCode }: DeckActionsProps) =>
 
   return (
     <div className="flex gap-[0.5cqw]">
-      <FileButton label={translate('deck.uploadDeck')} onText={onImport} className="deck-action">
-        <Upload aria-hidden className="size-[1.1cqw]" />
+      <FileButton label={translate('deck.uploadDeck')} onText={onImport} className="icon-button">
+        <Upload aria-hidden className="size-[55%]" />
       </FileButton>
-      <button
-        type="button"
-        aria-label={downloadLabel}
-        title={downloadLabel}
-        className="deck-action"
-        onClick={() => downloadDeck(deck)}
-      >
-        <Download aria-hidden className="size-[1.1cqw]" />
-      </button>
-      <button
-        type="button"
-        aria-label={codeLabel}
-        title={codeLabel}
-        className="deck-action"
-        onClick={() => setSharing(true)}
-      >
-        <Share2 aria-hidden className="size-[1.1cqw]" />
-      </button>
+      <IconButton icon={Download} label={downloadLabel} onClick={() => downloadDeck(deck)} />
+      <IconButton icon={Share2} label={codeLabel} onClick={() => setSharing(true)} />
       <AnimatePresence>
         {sharing && (
           <DeckCodeModal

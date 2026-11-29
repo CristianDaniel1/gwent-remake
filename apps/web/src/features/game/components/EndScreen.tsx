@@ -71,36 +71,35 @@ export const EndScreen = ({
       {recording.status !== 'idle' && (
         <p
           role="status"
-          className={cn(
-            'text-[1cqw]',
-            recording.status === 'saved' ? 'text-lime-300' : 'text-[tan]',
-          )}
+          className={cn('text-body', recording.status === 'saved' ? 'text-success' : 'text-tan')}
         >
           {translate(`record.${recording.status}`)}
         </p>
       )}
       {rewardDef && (
-        <p role="status" className="text-[1.2cqw] text-gold-light">
+        <p role="status" className="text-lead text-gold-light">
           {translate('rewardCard', { card: cardText(rewardDef).name })}
         </p>
       )}
       {heroDef && (
-        <p role="status" className="text-[1.2cqw] text-gold-light">
+        <p role="status" className="text-lead text-gold-light">
           {translate('campaign.heroReward', { card: cardText(heroDef).name })}
         </p>
       )}
       {unlockNotes(recording.achievements).map((unlock) => (
-        <p key={unlock} role="status" className="text-[1.2cqw] text-gold-light">
+        <p key={unlock} role="status" className="text-lead text-gold-light">
           {unlock}
         </p>
       ))}
       {note && (
-        <p role="status" className="text-[1cqw] text-[tan]">
+        <p role="status" className="text-body text-tan">
           {note}
         </p>
       )}
-      <div className="flex gap-[1cqw]">
-        <Button onClick={onPlayAgain}>{playAgainLabel}</Button>
+      <div className="flex gap-[1.4cqw]">
+        <Button variant="primary" onClick={onPlayAgain}>
+          {playAgainLabel}
+        </Button>
         {onWatchReplay && <Button onClick={onWatchReplay}>{translate('replay.watch')}</Button>}
         <Button onClick={onMenu}>{menuLabel}</Button>
       </div>

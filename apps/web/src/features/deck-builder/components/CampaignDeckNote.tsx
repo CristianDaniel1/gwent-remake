@@ -10,11 +10,11 @@ export const CampaignDeckNote = ({ opponentId, hasAccount }: CampaignDeckNotePro
   const name = translate(`campaign.opponents.${opponentId}.name` as never) as unknown as string;
   return (
     <section className="flex max-w-[20cqw] flex-col items-center gap-[0.3cqw] text-center">
-      <h2 className="text-[1.1cqw] text-gold">{translate('campaign.deckBuilderTitle')}</h2>
-      <p className="text-[1.05cqw] text-gold-light">
+      <h2 className="text-body-lg text-gold">{translate('campaign.deckBuilderTitle')}</h2>
+      <p className="text-body text-gold-light">
         {translate('campaign.deckBuilderOpponent', { name })}
       </p>
-      <p className="text-[0.95cqw] text-tan">
+      <p className="text-body text-tan">
         {translate(hasAccount ? 'campaign.deckBuilderHint' : 'campaign.deckBuilderFree')}
       </p>
     </section>

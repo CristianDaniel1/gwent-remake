@@ -13,7 +13,7 @@ export const RoomRules = ({ mutators, cardMode, className }: RoomRulesProps) => 
   const { t: translate } = useTranslation();
   if (!mutators.length && cardMode !== 'collection') return null;
   return (
-    <div className={cn('flex flex-col items-center text-[tan]', className)}>
+    <div className={cn('flex flex-col items-center text-tan', className)}>
       {cardMode === 'collection' && <p>{translate('cardMode.room')}</p>}
       {!!mutators.length && (
         <p>{translate('online.rulesInRoom', { rules: mutatorNames(translate, mutators) })}</p>

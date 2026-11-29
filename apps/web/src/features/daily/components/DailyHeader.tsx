@@ -22,13 +22,13 @@ export const DailyHeader = ({ date }: DailyHeaderProps) => {
       className="flex flex-col items-center gap-[0.4cqw] text-center [text-shadow:0_0.1cqw_0.3cqw_#000]"
     >
       <h1 className="text-[2.4cqw] text-gold">{translate('daily.title')}</h1>
-      <p className="flex items-center gap-[1cqw] text-[1.1cqw] tracking-[0.3em] text-gold-light uppercase">
+      <p className="flex items-center gap-[1cqw] text-body-lg tracking-[0.3em] text-gold-light uppercase">
         <span aria-hidden className="h-px w-[5cqw] bg-gradient-to-r from-transparent to-frame" />
         {day}
         <span aria-hidden className="h-px w-[5cqw] bg-gradient-to-l from-transparent to-frame" />
       </p>
-      <p className="max-w-[62cqw] text-[1.05cqw] text-tan">{translate('daily.intro')}</p>
-      <p className="text-[0.95cqw] text-tan/80">
+      <p className="max-w-[62cqw] text-body text-tan">{translate('daily.intro')}</p>
+      <p className="text-body text-tan/80">
         {translate('daily.nextChallenge', { time: countdown })}
       </p>
     </m.header>

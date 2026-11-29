@@ -21,9 +21,13 @@ export const TournamentActions = ({ tournament, profileId }: TournamentActionsPr
   if (tournament.status !== 'open') return null;
   return (
     <div className="flex flex-col items-center gap-[0.5cqw]">
-      <div className="flex gap-[0.8cqw]">
+      <div className="flex gap-[1.4cqw]">
         {!isPlayer && (
-          <Button disabled={isFull || join.isPending} onClick={() => join.mutate()}>
+          <Button
+            variant="primary"
+            disabled={isFull || join.isPending}
+            onClick={() => join.mutate()}
+          >
             {translate('tournaments.enter')}
           </Button>
         )}
@@ -34,6 +38,7 @@ export const TournamentActions = ({ tournament, profileId }: TournamentActionsPr
         )}
         {isHost && (
           <Button
+            variant="primary"
             disabled={tournament.players.length < TOURNAMENT_MIN_PLAYERS || start.isPending}
             onClick={() => start.mutate()}
           >
@@ -41,9 +46,13 @@ export const TournamentActions = ({ tournament, profileId }: TournamentActionsPr
           </Button>
         )}
       </div>
-      {isHost && <p className="text-[0.95cqw] text-[tan]">{translate('tournaments.startHint')}</p>}
+      {isHost && <p className="text-body text-tan">{translate('tournaments.startHint')}</p>}
       {!isPlayer && isFull && <p>{translate('tournaments.full')}</p>}
-      {failed && <p role="alert">{translate('server.error')}</p>}
+      {failed && (
+        <p role="alert" className="text-danger-light">
+          {translate('server.error')}
+        </p>
+      )}
     </div>
   );
 };

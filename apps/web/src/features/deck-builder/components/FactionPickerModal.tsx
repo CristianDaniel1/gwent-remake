@@ -46,8 +46,8 @@ export const FactionPickerModal = ({ current, onPick, onClose }: FactionPickerMo
         return (
           faction && (
             <div aria-live="polite" className={cn(DETAILS_BOX, CAROUSEL_DETAILS, 'px-[1cqw]')}>
-              <strong className="block text-[1cqw] text-gold-light">{factionText(faction)}</strong>
-              <p className="text-[0.88cqw] leading-snug">{factionText(faction, 'description')}</p>
+              <strong className="block text-body text-gold-light">{factionText(faction)}</strong>
+              <p className="text-small leading-snug">{factionText(faction, 'description')}</p>
             </div>
           )
         );

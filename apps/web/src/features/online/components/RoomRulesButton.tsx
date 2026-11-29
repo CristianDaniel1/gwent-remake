@@ -2,7 +2,6 @@ import { ChevronRight, SlidersHorizontal } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/shared/ui/Button';
 import { Modal } from '@/shared/ui/Modal';
 import { CardModeChoice } from '@/shared/ui/CardModeChoice';
 import { MutatorPicker } from '@/shared/ui/MutatorPicker';
@@ -48,10 +47,8 @@ export const RoomRulesButton = ({
       >
         <SlidersHorizontal aria-hidden className="size-[1.3cqw] shrink-0 text-gold" />
         <span className="flex flex-1 flex-col gap-[0.15cqw]">
-          <span className="text-[0.75cqw] tracking-[0.15em] text-tan uppercase">
-            {translate('online.roomRules')}
-          </span>
-          <span id={summaryId} className="text-[1cqw] text-gold-light">
+          <span className="eyebrow">{translate('online.roomRules')}</span>
+          <span id={summaryId} className="text-body text-gold-light">
             {summary}
           </span>
         </span>
@@ -65,7 +62,7 @@ export const RoomRulesButton = ({
           <Modal
             key="room-rules"
             title={translate('online.roomRules')}
-            footer={<Button onClick={() => setOpen(false)}>{translate('match.close')}</Button>}
+            onClose={() => setOpen(false)}
           >
             <div className="flex w-[38cqw] flex-col items-center gap-[2.4cqw]">
               <CardModeChoice value={cardMode} hasAccount={hasAccount} onChange={onCardMode} />

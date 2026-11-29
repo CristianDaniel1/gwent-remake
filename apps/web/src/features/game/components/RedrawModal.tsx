@@ -26,7 +26,7 @@ export const RedrawModal = ({ state, human }: RedrawModalProps) => {
         canRedraw ? (id) => dispatch({ type: 'REDRAW', player: human, cardId: id }) : undefined
       }
       footer={
-        <Button onClick={() => dispatch({ type: 'END_REDRAW', player: human })}>
+        <Button variant="primary" onClick={() => dispatch({ type: 'END_REDRAW', player: human })}>
           {translate('match.redrawDone')}
         </Button>
       }

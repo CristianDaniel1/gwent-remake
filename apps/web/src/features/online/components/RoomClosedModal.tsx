@@ -12,7 +12,11 @@ export const RoomClosedModal = ({ title, onBack }: RoomClosedModalProps) => {
   return (
     <Modal
       title={title}
-      footer={<Button onClick={onBack}>{translate('online.backToLobby')}</Button>}
+      footer={
+        <Button variant="primary" onClick={onBack}>
+          {translate('online.backToLobby')}
+        </Button>
+      }
     >
       {null}
     </Modal>

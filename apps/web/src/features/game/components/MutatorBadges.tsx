@@ -16,7 +16,7 @@ export const MutatorBadges = ({ mutators }: { mutators: readonly string[] }) => 
           <li
             key={id}
             title={text.description}
-            className="flex items-center gap-[0.25cqw] rounded border border-gold/50 bg-ink/85 px-[0.5cqw] py-[0.15cqw] text-[0.85cqw] text-gold-light"
+            className="flex items-center gap-[0.25cqw] rounded border border-gold/50 bg-ink/85 px-[0.5cqw] py-[0.15cqw] text-small text-gold-light"
           >
             <Sparkles aria-hidden className="size-[0.9cqw] text-gold" />
             {text.name}

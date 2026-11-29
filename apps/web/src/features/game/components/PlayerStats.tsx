@@ -58,13 +58,13 @@ export const PlayerStats = ({
       <div
         style={boxIn(frame, parts.name)}
         className={cn(
-          'truncate text-[1.1cqw] font-bold transition-colors duration-500',
+          'truncate text-body-lg font-bold transition-colors duration-500',
           active ? 'text-gold' : 'text-gold-light',
         )}
       >
         {name}
       </div>
-      <div style={boxIn(frame, parts.faction)} className="truncate text-[0.95cqw] text-[tan]">
+      <div style={boxIn(frame, parts.faction)} className="truncate text-body text-tan">
         {factionName}
       </div>
       <div

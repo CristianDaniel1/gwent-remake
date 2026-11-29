@@ -3,7 +3,6 @@ import { AnimatePresence } from 'motion/react';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSettingsStore } from '@/features/settings';
-import { Button } from '@/shared/ui/Button';
 import { DifficultySkulls } from '@/shared/ui/DifficultySkulls';
 import { Modal } from '@/shared/ui/Modal';
 import { MutatorPicker } from '@/shared/ui/MutatorPicker';
@@ -37,12 +36,10 @@ export const MatchOptions = () => {
       >
         <SlidersHorizontal aria-hidden className="size-[1.3cqw] shrink-0 text-gold" />
         <span className="flex flex-1 flex-col items-start gap-[0.2cqw]">
-          <span className="text-[0.75cqw] tracking-[0.15em] text-tan uppercase">
-            {translate('matchOptions.open')}
-          </span>
+          <span className="eyebrow">{translate('matchOptions.open')}</span>
           <span className="flex items-center gap-[0.5cqw]">
             <DifficultySkulls difficulty={difficulty} />
-            <span id={summaryId} className="text-[1cqw] text-gold-light">
+            <span id={summaryId} className="text-body text-gold-light">
               {summary}
             </span>
           </span>
@@ -57,7 +54,7 @@ export const MatchOptions = () => {
           <Modal
             key="match-options"
             title={translate('matchOptions.title')}
-            footer={<Button onClick={() => setOpen(false)}>{translate('match.close')}</Button>}
+            onClose={() => setOpen(false)}
           >
             <div className="flex w-[38cqw] flex-col items-center gap-[2.4cqw]">
               <DifficultyPicker />

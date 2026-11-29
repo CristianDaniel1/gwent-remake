@@ -17,3 +17,13 @@ export const isInHiddenTree = (element: Element): boolean =>
  */
 export const isDialogOpen = (): boolean =>
   [...document.querySelectorAll('[role="dialog"]')].some((dialog) => !isInHiddenTree(dialog));
+
+/**
+ * Finds the dialog in front of the others, skipping the ones leaving the screen.
+ *
+ * @returns The front visible dialog, or null when none is open.
+ */
+export const frontDialog = (): HTMLElement | null =>
+  [...document.querySelectorAll<HTMLElement>('[role="dialog"]')].findLast(
+    (dialog) => !isInHiddenTree(dialog),
+  ) ?? null;

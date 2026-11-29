@@ -31,7 +31,7 @@ export const CardPanel = ({ title, cards, actionLabel, onCardClick, actions }: C
           <h2 className="text-[1.6cqw] text-gold-light">{title}</h2>
           {actions}
         </div>
-        <p className="text-[0.95cqw] text-[tan] uppercase">
+        <p className="text-body text-tan uppercase">
           {translate(FILTER_LABELS[filter] as never) as unknown as string}
         </p>
       </header>

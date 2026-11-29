@@ -23,7 +23,7 @@ export const CardShelf = ({ group, cards, showTitle, onOpen }: CardShelfProps) =
         <h2 className="page-shelf-title">
           <CardGroupIcon filter={group} className="size-[1.6cqw]" />
           {title}
-          <span className="text-[0.95cqw] text-tan/70">{cards.length}</span>
+          <span className="text-body text-tan/70">{cards.length}</span>
         </h2>
       )}
       <ul aria-label={title} className="grid grid-cols-[repeat(auto-fill,6.6cqw)] gap-[1cqw]">

@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { parseReplayFile } from '@/shared/lib/replay-file';
 import { ONLINE_MENU_PATH } from '@/shared/constants/routes';
-import { BackButton } from '@/shared/ui/BackButton';
+import { LoadingState } from '@/shared/ui/LoadingState';
+import { PageHeader } from '@/shared/ui/PageHeader';
 import { FileButton } from '@/shared/ui/FileButton';
 import { Stage } from '@/shared/ui/Stage';
 import { useAccount, useMatchHistory } from './api/queries';
@@ -25,12 +26,22 @@ export const HistoryPage = () => {
   };
 
   const content = () => {
-    if (checking) return null;
+    if (checking) return <LoadingState />;
     if (!online) return <p className="max-w-[40cqw] text-center">{translate('server.offline')}</p>;
-    if (failed) return <p role="alert">{translate('server.error')}</p>;
+    if (failed)
+      return (
+        <p role="alert" className="text-danger-light">
+          {translate('server.error')}
+        </p>
+      );
     if (!profile) return <AccountForm />;
-    if (history.isError) return <p role="alert">{translate('server.error')}</p>;
-    if (!history.data) return null;
+    if (history.isError)
+      return (
+        <p role="alert" className="text-danger-light">
+          {translate('server.error')}
+        </p>
+      );
+    if (!history.data) return <LoadingState />;
     return <MatchHistory matches={history.data} />;
   };
 
@@ -41,24 +52,28 @@ export const HistoryPage = () => {
         className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_20%,rgba(0,0,0,0.55),rgba(0,0,0,0.92)_75%)]"
       />
       <div className="absolute inset-0 flex flex-col items-center gap-[1cqw] px-[4cqw] pt-[2cqw] pb-[1.6cqw]">
-        <BackButton onClick={() => void navigate(ONLINE_MENU_PATH)} />
-        <div className="absolute top-[1cqw] right-[1cqw] flex flex-col items-end gap-[0.3cqw] text-[1cqw]">
-          <span className="flex items-center gap-[0.4cqw]">
-            <FolderOpen aria-hidden className="size-[1.2cqw] text-gold" />
-            <FileButton
-              label={translate('history.openFile')}
-              onText={openFile}
-              onError={() => setFileError(true)}
-              className="cursor-pointer hover:text-gold"
-            />
-          </span>
-          {fileError && (
-            <p role="alert" className="text-red-300">
-              {translate('history.invalidFile')}
-            </p>
-          )}
-        </div>
-        <h1 className="text-[2.4cqw] text-gold">{translate('history.title')}</h1>
+        <PageHeader
+          onBack={() => void navigate(ONLINE_MENU_PATH)}
+          title={translate('history.title')}
+          action={
+            <div className="flex flex-col items-end gap-[0.3cqw]">
+              <FileButton
+                label={translate('history.openFile')}
+                onText={openFile}
+                onError={() => setFileError(true)}
+                className="header-action"
+              >
+                <FolderOpen aria-hidden className="size-[1.2cqw] shrink-0" />
+                {translate('history.openFile')}
+              </FileButton>
+              {fileError && (
+                <p role="alert" className="text-body text-danger-light">
+                  {translate('history.invalidFile')}
+                </p>
+              )}
+            </div>
+          }
+        />
         {content()}
       </div>
     </Stage>

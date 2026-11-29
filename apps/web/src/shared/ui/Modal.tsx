@@ -1,18 +1,29 @@
 import { m, useIsPresent } from 'motion/react';
-import { useId, type ReactNode } from 'react';
+import { useId, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { MODAL_PANEL_ENTER } from '../constants/motion';
+import { useDialogEscape } from '../hooks/useDialogEscape';
+import { useDialogFocus } from '../hooks/useDialogFocus';
 import { useStageElement } from '../hooks/useStageElement';
+import { CloseButton } from './CloseButton';
 
 interface ModalProps {
   title: string;
-  children: ReactNode;
+  children?: ReactNode;
   footer?: ReactNode;
+  /** Closes the dialog from the X, Escape or a click outside; without it the dialog stays until an action. */
+  onClose?: () => void;
 }
 
-export const Modal = ({ title, children, footer }: ModalProps) => {
+export const Modal = ({ title, children, footer, onClose }: ModalProps) => {
   const titleId = useId();
   const isPresent = useIsPresent();
   const stage = useStageElement();
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const pressedBackdrop = useRef(false);
+  useDialogFocus(dialogRef);
+  useDialogEscape(dialogRef, isPresent, onClose);
+
   const overlay = (
     <m.div
       initial={{ opacity: 0 }}
@@ -21,22 +32,36 @@ export const Modal = ({ title, children, footer }: ModalProps) => {
       transition={{ duration: 0.2 }}
       inert={!isPresent}
       aria-hidden={!isPresent}
-      className="absolute inset-0 z-50 flex items-center justify-center bg-black/90"
+      onPointerDown={(event) => {
+        pressedBackdrop.current = event.target === event.currentTarget;
+      }}
+      onClick={(event) => {
+        if (onClose && pressedBackdrop.current && event.target === event.currentTarget) onClose();
+      }}
+      className="modal-backdrop"
     >
-      <div
+      <m.div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="flex max-h-[90%] w-full flex-col items-center gap-[1.6cqw] px-[4cqw]"
+        tabIndex={-1}
+        {...MODAL_PANEL_ENTER}
+        className="modal-panel"
       >
-        <h2 id={titleId} className="overlay-title">
+        {onClose && (
+          <CloseButton onClick={onClose} className="absolute top-[0.8cqw] right-[0.8cqw]" />
+        )}
+        <h2 id={titleId} className="overlay-title px-[2cqw] text-center">
           {title}
         </h2>
-        <div className="flex max-w-full flex-wrap justify-center gap-[1.2cqw] overflow-y-auto">
-          {children}
-        </div>
-        {footer && <div className="flex gap-[0.8cqw]">{footer}</div>}
-      </div>
+        {children && (
+          <div className="flex min-h-0 max-w-full flex-wrap justify-center gap-[1.2cqw] overflow-x-hidden overflow-y-auto px-[0.6cqw] py-[0.2cqw]">
+            {children}
+          </div>
+        )}
+        {footer && <div className="modal-footer">{footer}</div>}
+      </m.div>
     </m.div>
   );
   return stage ? createPortal(overlay, stage) : overlay;

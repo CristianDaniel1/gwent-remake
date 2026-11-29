@@ -56,7 +56,7 @@ export const MyMatchPanel = ({ tournament, match, profile, checkedAt }: MyMatchP
       return (
         <>
           <p>{translate('online.needDeck')}</p>
-          <Button onClick={() => void navigate('/deck-builder')}>
+          <Button variant="primary" onClick={() => void navigate('/deck-builder')}>
             {translate('online.toDeckBuilder')}
           </Button>
         </>
@@ -64,11 +64,12 @@ export const MyMatchPanel = ({ tournament, match, profile, checkedAt }: MyMatchP
     }
     return (
       <>
-        <p className="flex items-center gap-[0.4cqw] text-[1cqw] text-[tan]">
+        <p className="flex items-center gap-[0.4cqw] text-body text-tan">
           <FactionShield faction={deck.faction} className="size-[1.4cqw]" />
           {translate('online.deckInfo', { faction: factionText(deck.faction) })}
         </p>
         <Button
+          variant="primary"
           disabled={phase === 'connecting'}
           onClick={() => void playTournament(match.id, profile.name, deck)}
         >
@@ -80,13 +81,10 @@ export const MyMatchPanel = ({ tournament, match, profile, checkedAt }: MyMatchP
 
   return (
     <section aria-labelledby="my-match" className="lobby-card w-full gap-[0.7cqw]">
-      <h2 id="my-match" className="lobby-card-title text-[1.3cqw]">
+      <h2 id="my-match" className="lobby-card-title text-lead">
         {translate('tournaments.yourMatch', { name: opponent?.name ?? '' })}
       </h2>
-      <p
-        aria-hidden
-        className="flex w-full items-center justify-center gap-[0.8cqw] text-[1.05cqw]"
-      >
+      <p aria-hidden className="flex w-full items-center justify-center gap-[0.8cqw] text-body">
         <span className="flex min-w-0 items-center gap-[0.4cqw] text-gold-light">
           <PlayerCrest name={profile.name} />
           <span className="truncate">{profile.name}</span>
@@ -99,7 +97,7 @@ export const MyMatchPanel = ({ tournament, match, profile, checkedAt }: MyMatchP
       </p>
       {action()}
       {error && (
-        <p role="alert" className="text-red-300">
+        <p role="alert" className="text-danger-light">
           {translate(`online.error.${error}`)}
         </p>
       )}

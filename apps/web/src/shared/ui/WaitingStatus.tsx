@@ -5,7 +5,7 @@ interface WaitingStatusProps {
 }
 
 export const WaitingStatus = ({ text }: WaitingStatusProps) => (
-  <p role="status" className="flex items-center gap-[0.5cqw] text-[1.05cqw] text-tan">
+  <p role="status" className="flex items-center gap-[0.5cqw] text-body text-tan">
     <LoaderCircle
       aria-hidden
       className="size-[1.2cqw] animate-spin text-gold motion-reduce:animate-none"

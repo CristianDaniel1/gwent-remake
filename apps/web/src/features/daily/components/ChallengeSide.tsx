@@ -40,7 +40,7 @@ export const ChallengeSide = ({ title, deck, isOpponent }: ChallengeSideProps) =
           isOpponent ? 'items-end text-right' : 'items-start',
         )}
       >
-        <p className="text-[0.95cqw] tracking-[0.35em] text-tan uppercase">{title}</p>
+        <p className="eyebrow">{title}</p>
         <h2
           className={cn(
             'flex items-center gap-[0.6cqw] text-[1.8cqw] leading-none text-gold-light',
@@ -51,11 +51,11 @@ export const ChallengeSide = ({ title, deck, isOpponent }: ChallengeSideProps) =
           {factionText(deck.faction)}
         </h2>
         {leader && (
-          <p className="text-[1cqw] text-parchment-dark">
+          <p className="text-body text-parchment-dark">
             {translate('daily.leader', { leader: cardText(leader).name })}
           </p>
         )}
-        <ul className="mt-[0.3cqw] grid grid-cols-2 gap-x-[1.2cqw] gap-y-[0.3cqw] text-[0.95cqw] text-parchment">
+        <ul className="mt-[0.3cqw] grid grid-cols-2 gap-x-[1.2cqw] gap-y-[0.3cqw] text-body text-parchment">
           {CHALLENGE_DECK_STATS.map(({ key, icon }) => (
             <li
               key={key}

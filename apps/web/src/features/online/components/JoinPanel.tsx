@@ -57,7 +57,11 @@ export const JoinPanel = ({ deck }: JoinPanelProps) => {
           title={translate('online.quickMatch')}
           hint={translate('online.quickMatchHint')}
         >
-          <Button disabled={connecting} onClick={() => void quickMatch(playerName, deck)}>
+          <Button
+            variant="primary"
+            disabled={connecting}
+            onClick={() => void quickMatch(playerName, deck)}
+          >
             {translate('online.findMatch')}
           </Button>
         </LobbyCard>
@@ -75,6 +79,7 @@ export const JoinPanel = ({ deck }: JoinPanelProps) => {
             onCardMode={setCardMode}
           />
           <Button
+            variant="primary"
             disabled={connecting}
             onClick={() => void createRoom(playerName, deck, mutators, cardMode)}
           >
@@ -88,7 +93,7 @@ export const JoinPanel = ({ deck }: JoinPanelProps) => {
         />
       </div>
       {error && (
-        <p role="alert" className="text-[1.05cqw] text-red-300">
+        <p role="alert" className="text-body text-danger-light">
           {translate(`online.error.${error}`)}
         </p>
       )}

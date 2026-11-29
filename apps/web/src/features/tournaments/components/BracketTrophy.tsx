@@ -22,7 +22,7 @@ export const BracketTrophy = ({ tournament }: BracketTrophyProps) => {
             <span
               className={cn(
                 'max-w-full truncate font-display',
-                champion ? 'text-[1.2cqw] text-gold-light' : 'text-[0.9cqw] text-tan/60 italic',
+                champion ? 'text-lead text-gold-light' : 'text-small text-tan/60 italic',
               )}
             >
               {champion ?? translate('tournaments.trophyPending')}

@@ -33,7 +33,7 @@ export const CardViewer = ({ title, cards, start, onClose }: CardViewerProps) =>
     if (!card) return null;
     return (
       <div className={CAROUSEL_DETAILS}>
-        <p className="mb-[0.4cqw] text-center text-[1.05cqw] text-gold-light [text-shadow:0_0.1cqw_0.2cqw_#000]">
+        <p className="mb-[0.4cqw] text-center text-body text-gold-light [text-shadow:0_0.1cqw_0.2cqw_#000]">
           {card.copies
             ? translate('collection.copiesOwned', { count: card.copies })
             : translate('collection.notOwned')}

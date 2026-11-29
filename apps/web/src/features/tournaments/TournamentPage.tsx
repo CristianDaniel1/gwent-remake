@@ -5,7 +5,8 @@ import { useNavigate, useParams } from 'react-router';
 import { useShallow } from 'zustand/react/shallow';
 import { useOnlineStore } from '@/features/online';
 import { AccountForm, useAccount } from '@/features/server';
-import { BackButton } from '@/shared/ui/BackButton';
+import { LoadingState } from '@/shared/ui/LoadingState';
+import { PageHeader } from '@/shared/ui/PageHeader';
 import { Stage } from '@/shared/ui/Stage';
 import { useTournament } from './api/queries';
 import { Bracket } from './components/Bracket';
@@ -33,17 +34,22 @@ export const TournamentPage = () => {
   }, [phase, room, code, navigate]);
 
   const content = () => {
-    if (checking) return null;
+    if (checking) return <LoadingState />;
     if (!online) return <p className="max-w-[40cqw] text-center">{translate('server.offline')}</p>;
-    if (tournament.isError) return <p role="alert">{translate('tournaments.notFound')}</p>;
-    if (!tournament.data) return null;
+    if (tournament.isError)
+      return (
+        <p role="alert" className="text-danger-light">
+          {translate('tournaments.notFound')}
+        </p>
+      );
+    if (!tournament.data) return <LoadingState />;
     const data = tournament.data;
     const myMatch = profile && readyMatchOf(data, profile.id);
     const champion = playerName(data, data.winnerId);
     const actions = profile ? (
       <TournamentActions tournament={data} profileId={profile.id} />
     ) : (
-      <p className="text-center text-[1cqw] text-tan">{translate('tournaments.needAccount')}</p>
+      <p className="text-center text-body text-tan">{translate('tournaments.needAccount')}</p>
     );
     return (
       <>
@@ -82,7 +88,10 @@ export const TournamentPage = () => {
         className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_25%,rgba(0,0,0,0.5),rgba(0,0,0,0.9)_80%)]"
       />
       <div className="absolute inset-0 flex flex-col items-center gap-[1.4cqw] overflow-y-auto px-[4cqw] py-[2.4cqw]">
-        <BackButton onClick={() => void navigate('/tournaments')} />
+        <PageHeader
+          onBack={() => void navigate('/tournaments')}
+          backLabel={translate('tournaments.back')}
+        />
         {content()}
       </div>
     </Stage>

@@ -54,31 +54,27 @@ export const OpponentDetails = ({ opponent, status }: OpponentDetailsProps) => {
           )}
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-[0.9cqw]">
-          <p className="text-[1cqw] tracking-[0.4em] text-tan uppercase">
+          <p className="eyebrow">
             {translate('campaign.chapter', { number: CHALLENGE_NUMERALS[index] ?? index + 1 })}
           </p>
           <h2 className="flex items-center gap-[0.8cqw] text-[3cqw] leading-none font-medium text-gold-light [text-shadow:0_0.15cqw_0.4cqw_#000]">
             <FactionShield faction={opponent.deck.faction} className="size-[3cqw]" />
             {name}
           </h2>
-          <p className="border-l-[0.15cqw] border-frame pl-[1cqw] text-[1.35cqw] text-parchment-dark italic">
+          <p className="border-l-[0.15cqw] border-frame pl-[1cqw] text-lead text-parchment-dark italic">
             {opponentText(opponent.id, 'intro')}
           </p>
-          <dl className="flex gap-[3cqw] text-[1cqw]">
+          <dl className="flex gap-[3cqw] text-body">
             <div className="flex flex-col gap-[0.3cqw]">
-              <dt className="tracking-[0.25em] text-tan/80 uppercase">
-                {translate('campaign.difficulty')}
-              </dt>
-              <dd className="flex items-center gap-[0.6cqw] text-[1.1cqw] text-parchment">
+              <dt className="eyebrow">{translate('campaign.difficulty')}</dt>
+              <dd className="flex items-center gap-[0.6cqw] text-body-lg text-parchment">
                 <DifficultySkulls difficulty={opponent.difficulty} />
                 {translate(`difficulty.${opponent.difficulty}`)}
               </dd>
             </div>
             <div className="flex flex-col gap-[0.3cqw]">
-              <dt className="tracking-[0.25em] text-tan/80 uppercase">
-                {translate('campaign.rules')}
-              </dt>
-              <dd className="flex flex-wrap gap-[0.5cqw] text-[1.1cqw] text-parchment">
+              <dt className="eyebrow">{translate('campaign.rules')}</dt>
+              <dd className="flex flex-wrap gap-[0.5cqw] text-body-lg text-parchment">
                 {!rules.length && translate('campaign.normalRules')}
                 {rules.map((rule) => (
                   <span key={rule.name} title={rule.description} className="campaign-rule">
@@ -90,12 +86,13 @@ export const OpponentDetails = ({ opponent, status }: OpponentDetailsProps) => {
           </dl>
           <div className="mt-[0.4cqw] flex items-center gap-[1.4cqw]">
             {status === 'locked' ? (
-              <p className="flex items-center gap-[0.5cqw] text-[1.1cqw] text-tan/80">
+              <p className="flex items-center gap-[0.5cqw] text-body-lg text-tan/80">
                 <Lock aria-hidden className="size-[1.2cqw]" />
                 {translate('campaign.locked')}
               </p>
             ) : (
               <Button
+                variant="primary"
                 className="px-[3cqw] text-[1.5cqw]"
                 onClick={() => void navigate(campaignDeckPath(opponent.id))}
               >
@@ -103,7 +100,7 @@ export const OpponentDetails = ({ opponent, status }: OpponentDetailsProps) => {
               </Button>
             )}
             {status === 'beaten' && (
-              <span className="flex items-center gap-[0.3cqw] text-[1.1cqw] text-lime-300">
+              <span className="flex items-center gap-[0.3cqw] text-body-lg text-success">
                 <Check aria-hidden className="size-[1.2cqw]" />
                 {translate('campaign.beaten')}
               </span>

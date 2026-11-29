@@ -38,7 +38,7 @@ export const BracketMatchCard = ({ match, profileId, onWalkover, busy }: Bracket
           {player && <PlayerCrest name={player.name} />}
           <span className="min-w-0 flex-1 truncate">{player?.name ?? emptyName}</span>
           {player?.id === profileId && (
-            <span className="text-[0.75cqw] tracking-[0.1em] text-gold uppercase">
+            <span className="text-caption tracking-[0.1em] text-gold uppercase">
               {translate('tournaments.you')}
             </span>
           )}
@@ -51,9 +51,9 @@ export const BracketMatchCard = ({ match, profileId, onWalkover, busy }: Bracket
         </div>
       ))}
       {(match.status !== 'finished' || match.decidedBy) && (
-        <p className="flex items-center gap-[0.3cqw] border-t border-white/8 px-[0.6cqw] py-[0.3cqw] text-[0.75cqw] tracking-[0.1em] text-tan uppercase">
+        <p className="flex items-center gap-[0.3cqw] border-t border-white/8 px-[0.6cqw] py-[0.3cqw] text-caption tracking-[0.1em] text-tan uppercase">
           {match.status === 'ready' && (
-            <span aria-hidden className="size-[0.45cqw] animate-pulse rounded-full bg-[#f0a030]" />
+            <span aria-hidden className="size-[0.45cqw] animate-pulse rounded-full bg-ember" />
           )}
           {translate(`tournaments.matchStatus.${match.decidedBy ?? match.status}`)}
         </p>
@@ -68,7 +68,7 @@ export const BracketMatchCard = ({ match, profileId, onWalkover, busy }: Bracket
                   type="button"
                   disabled={busy}
                   onClick={() => onWalkover(player.id)}
-                  className="cursor-pointer rounded-[0.2cqw] border border-tan/30 px-[0.4cqw] py-[0.05cqw] text-[0.72cqw] text-tan transition-colors hover:border-gold hover:text-gold disabled:cursor-not-allowed disabled:opacity-40"
+                  className="cursor-pointer rounded-[0.2cqw] border border-tan/30 px-[0.4cqw] py-[0.05cqw] text-caption text-tan transition-colors hover:border-gold hover:text-gold disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {translate('tournaments.walkoverTo', { name: player.name })}
                 </button>
