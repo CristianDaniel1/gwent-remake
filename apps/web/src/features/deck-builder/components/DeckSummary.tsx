@@ -36,16 +36,18 @@ export const DeckSummary = ({ deck, onLeader, onStart, owned, startLabel }: Deck
   const leader = findCardDef(deck.leader);
 
   return (
-    <section className="flex flex-col items-center gap-[0.5cqw] text-center">
+    <section className="flex min-h-0 w-full flex-1 flex-col items-center gap-[0.5cqw] text-center">
       <h2 className="text-[1.2cqw] text-gold">{translateGame('deck.leader')}</h2>
       {leader && (
-        <div className="h-[11cqw] w-[5.8cqw]">
-          <GameCard
-            def={leader}
-            size="fill"
-            label={`${translateGame('deck.leader')}: ${cardText(leader).name}`}
-            onClick={() => setChoosingLeader(true)}
-          />
+        <div className="flex max-h-[17cqw] min-h-[11cqw] w-full flex-1 justify-center">
+          <div className="aspect-[58/110] h-full">
+            <GameCard
+              def={leader}
+              size="fill"
+              label={`${translateGame('deck.leader')}: ${cardText(leader).name}`}
+              onClick={() => setChoosingLeader(true)}
+            />
+          </div>
         </div>
       )}
 

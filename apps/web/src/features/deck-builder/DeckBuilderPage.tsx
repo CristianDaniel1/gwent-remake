@@ -101,7 +101,7 @@ export const DeckBuilderPage = () => {
           }}
         />
 
-        <div className="flex flex-col items-center justify-between gap-[1cqw] overflow-y-auto">
+        <div className="flex min-h-0 flex-col items-center justify-center gap-[1.2cqw] overflow-y-auto">
           {campaignOpponent && (
             <CampaignDeckNote opponentId={campaignOpponent} hasAccount={hasAccount} />
           )}

@@ -8,6 +8,5 @@ export const assets = {
   cardLg: (filename: string) => `${ASSETS_BASE}/img/lg/${filename}.jpg`,
   icon: (name: string, extension: 'png' | 'jpg' = 'png') =>
     `${ASSETS_BASE}/img/icons/${name}.${extension}`,
-  svg: (name: string) => `${ASSETS_BASE}/svg/${name}.svg`,
   sfx: (name: string) => `${ASSETS_BASE}/sfx/${name}.mp3`,
 } as const;

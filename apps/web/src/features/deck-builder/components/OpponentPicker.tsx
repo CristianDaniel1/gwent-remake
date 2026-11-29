@@ -18,7 +18,7 @@ export const OpponentPicker = ({ opponent, onUpload, onRandom }: OpponentPickerP
   const factionText = useFactionText();
 
   return (
-    <section className="flex flex-col items-center gap-[0.3cqw] text-center">
+    <section className="flex w-full flex-col items-center gap-[0.3cqw] border-t border-tan/15 pt-[1cqw] text-center">
       <h2 className="text-[1.1cqw] text-gold">{translateGame('deck.opponentsDeck')}</h2>
       {opponent.kind === 'random' ? (
         <p className="text-[1cqw]">{translateGame('deck.random')}</p>

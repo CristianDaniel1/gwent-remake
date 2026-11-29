@@ -22,11 +22,14 @@ export const DeckStats = ({ deck }: DeckStatsProps) => {
   ];
 
   return (
-    <dl className="flex flex-col items-center gap-[0.15cqw]">
+    <dl className="flex w-full flex-col">
       {rows.map((row) => (
-        <div key={row.label} className="flex flex-col items-center">
-          <dt className="text-[0.95cqw] text-[tan]">{row.label}</dt>
-          <dd className="flex items-center gap-[0.3cqw] text-[1.2cqw]">
+        <div
+          key={row.label}
+          className="flex items-center justify-between gap-[0.6cqw] border-b border-tan/15 py-[0.3cqw] last:border-b-0"
+        >
+          <dt className="text-left text-[0.9cqw] leading-tight text-tan">{row.label}</dt>
+          <dd className="flex shrink-0 items-center gap-[0.3cqw] text-[1.1cqw] tabular-nums">
             <span
               aria-hidden
               className="size-[1.1cqw] bg-contain bg-center bg-no-repeat"

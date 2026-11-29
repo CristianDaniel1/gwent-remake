@@ -1,10 +1,9 @@
-import { Keyboard, Settings } from 'lucide-react';
+import { Keyboard, LogOut, Settings } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SettingsModal } from '@/features/settings';
 import { sfx } from '@/shared/audio/audio-manager';
-import { assets } from '@/shared/lib/assets';
 import { cn } from '@/shared/lib/cn';
 import { box } from '../lib/layout';
 import { LAYOUT } from '../data/layout';
@@ -41,9 +40,11 @@ export const BoardMenu = ({ mode, onExit }: BoardMenuProps) => {
         aria-label={exitLabel}
         title={exitLabel}
         onClick={requestExit}
-        style={{ ...box(LAYOUT.exit), backgroundImage: `url(${assets.svg('exit')})` }}
-        className="touch-target z-30 cursor-pointer bg-contain bg-no-repeat opacity-55 hover:opacity-100"
-      />
+        style={box(LAYOUT.exit)}
+        className={cn(MENU_ICON_BUTTON, 'touch-target')}
+      >
+        <LogOut aria-hidden className="size-full -scale-x-100" />
+      </button>
       <button
         type="button"
         aria-label={translate('settings.open')}
