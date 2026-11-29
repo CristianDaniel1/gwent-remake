@@ -6,10 +6,10 @@ import { useTranslation } from 'react-i18next';
 import { useShallow } from 'zustand/react/shallow';
 import { useSession } from '@/features/server';
 import { Button } from '@/shared/ui/Button';
+import { LobbyCard } from '@/shared/ui/LobbyCard';
 import { useOnlineStore } from '../store/online.store';
 import { ANONYMOUS_ACCOUNT } from '../constants/online';
 import { JoinRoomCard } from './JoinRoomCard';
-import { LobbyCard } from './LobbyCard';
 import { PlayerStrip } from './PlayerStrip';
 import { RoomRulesButton } from './RoomRulesButton';
 

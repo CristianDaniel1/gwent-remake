@@ -1,4 +1,5 @@
 import { TOURNAMENT_SLOTS, type CardMode, type CreateTournament } from '@gwent/shared';
+import { Trophy, Users } from 'lucide-react';
 import { useId, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
@@ -8,7 +9,7 @@ import { Button } from '@/shared/ui/Button';
 import { CardModeChoice } from '@/shared/ui/CardModeChoice';
 import { MutatorPicker } from '@/shared/ui/MutatorPicker';
 import { useCreateTournament } from '../api/queries';
-import { TOURNAMENT_INPUT } from '../constants/tournaments';
+import { TOURNAMENT_NAME_MAX_LENGTH } from '../constants/tournaments';
 
 export const CreateTournamentForm = () => {
   const { t: translate } = useTranslation();
@@ -35,23 +36,31 @@ export const CreateTournamentForm = () => {
     <form
       aria-label={translate('tournaments.create')}
       onSubmit={(event) => void submit(event)}
-      className="flex flex-col items-center gap-[0.8cqw] rounded border border-gold/30 bg-ink/70 p-[1.2cqw]"
+      className="lobby-card gap-[1.4cqw]"
     >
-      <h2 className="text-[1.3cqw] text-gold">{translate('tournaments.create')}</h2>
-      <label htmlFor={nameId} className="flex items-center gap-[0.6cqw] text-[1.1cqw]">
-        {translate('tournaments.name')}
+      <span aria-hidden className="lobby-card-icon">
+        <Trophy className="size-[1.6cqw]" />
+      </span>
+      <div className="flex flex-col items-center gap-[0.4cqw]">
+        <h2 className="lobby-card-title">{translate('tournaments.create')}</h2>
+        <p className="lobby-card-hint max-w-[30cqw]">{translate('tournaments.createHint')}</p>
+      </div>
+      <label htmlFor={nameId} className="account-field w-[24cqw]">
+        <span className="text-tan">{translate('tournaments.name')}</span>
         <input
           id={nameId}
           value={name}
           required
-          maxLength={40}
+          maxLength={TOURNAMENT_NAME_MAX_LENGTH}
           onChange={(event) => setName(event.target.value)}
-          className={TOURNAMENT_INPUT}
+          className="min-w-0 flex-1 bg-transparent text-parchment outline-none"
         />
       </label>
-      <div className="flex items-center gap-[0.6cqw] text-[1.1cqw]">
-        <span id={slotsId}>{translate('tournaments.slots')}</span>
-        <div role="radiogroup" aria-labelledby={slotsId} className="flex gap-[0.4cqw]">
+      <div className="option-group">
+        <h3 id={slotsId} className="option-title">
+          {translate('tournaments.slots')}
+        </h3>
+        <div role="radiogroup" aria-labelledby={slotsId} className="option-choices">
           {TOURNAMENT_SLOTS.map((option) => (
             <button
               key={option}
@@ -59,11 +68,9 @@ export const CreateTournamentForm = () => {
               role="radio"
               aria-checked={slots === option}
               onClick={() => setSlots(option)}
-              className={cn(
-                'cursor-pointer rounded border px-[0.8cqw] py-[0.15cqw]',
-                slots === option ? 'border-gold bg-gold/20 text-gold-light' : 'border-gold/30',
-              )}
+              className={cn('option-choice', slots === option && 'option-choice-active')}
             >
+              <Users aria-hidden className="size-[1cqw]" />
               {option}
             </button>
           ))}
@@ -75,7 +82,11 @@ export const CreateTournamentForm = () => {
         hint={translate('tournaments.rulesHint')}
         onChange={setMutators}
       />
-      {create.isError && <p role="alert">{translate('server.error')}</p>}
+      {create.isError && (
+        <p role="alert" className="text-red-300">
+          {translate('server.error')}
+        </p>
+      )}
       <Button type="submit" disabled={create.isPending || !name.trim()}>
         {translate('tournaments.createButton')}
       </Button>

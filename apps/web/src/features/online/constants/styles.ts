@@ -1,7 +1,3 @@
-/** Classes of the lobby text fields. */
-export const TEXT_INPUT =
-  'bg-ink-soft border-gold/40 rounded border px-[0.6cqw] py-[0.3cqw] text-[1.1cqw]';
-
 /** Position of the reactions button on the stage, below the board menu icons. */
 export const EMOTE_BUTTON_POSITION = {
   left: '0.99%',

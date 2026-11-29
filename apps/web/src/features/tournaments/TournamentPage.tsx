@@ -9,11 +9,12 @@ import { BackButton } from '@/shared/ui/BackButton';
 import { Stage } from '@/shared/ui/Stage';
 import { useTournament } from './api/queries';
 import { Bracket } from './components/Bracket';
+import { ChampionBanner } from './components/ChampionBanner';
 import { MyMatchPanel } from './components/MyMatchPanel';
 import { PlayerList } from './components/PlayerList';
 import { TournamentActions } from './components/TournamentActions';
 import { TournamentHeader } from './components/TournamentHeader';
-import { readyMatchOf } from './lib/bracket-view';
+import { playerName, readyMatchOf } from './lib/bracket-view';
 
 export const TournamentPage = () => {
   const { t: translate } = useTranslation();
@@ -38,36 +39,49 @@ export const TournamentPage = () => {
     if (!tournament.data) return null;
     const data = tournament.data;
     const myMatch = profile && readyMatchOf(data, profile.id);
+    const champion = playerName(data, data.winnerId);
+    const actions = profile ? (
+      <TournamentActions tournament={data} profileId={profile.id} />
+    ) : (
+      <p className="text-center text-[1cqw] text-tan">{translate('tournaments.needAccount')}</p>
+    );
     return (
       <>
         <TournamentHeader tournament={data} />
-        <PlayerList tournament={data} />
-        {profile ? (
-          <TournamentActions tournament={data} profileId={profile.id} />
+        {champion && <ChampionBanner name={champion} />}
+        {data.matches.length ? (
+          <div className="flex w-full items-start justify-center gap-[2.4cqw]">
+            <aside className="flex w-[21cqw] shrink-0 flex-col gap-[1.2cqw]">
+              {myMatch && profile && (
+                <MyMatchPanel
+                  tournament={data}
+                  match={myMatch}
+                  profile={profile}
+                  checkedAt={tournament.dataUpdatedAt}
+                />
+              )}
+              <PlayerList tournament={data} />
+            </aside>
+            <Bracket tournament={data} profileId={profile?.id} />
+          </div>
         ) : (
-          <>
-            <p>{translate('tournaments.needAccount')}</p>
-            <AccountForm />
-          </>
+          <div className="lobby-card w-[36cqw] gap-[1.2cqw]">
+            <PlayerList tournament={data} />
+            {actions}
+          </div>
         )}
-        {myMatch && profile && (
-          <MyMatchPanel
-            tournament={data}
-            match={myMatch}
-            profile={profile}
-            checkedAt={tournament.dataUpdatedAt}
-          />
-        )}
-        {!!data.matches.length && (
-          <Bracket tournament={data} isHost={profile?.id === data.hostId} />
-        )}
+        {!profile && <AccountForm />}
       </>
     );
   };
 
   return (
     <Stage scene="online">
-      <div className="absolute inset-0 flex flex-col items-center gap-[1.2cqw] overflow-y-auto bg-black/80 px-[4cqw] py-[3cqw]">
+      <div
+        aria-hidden
+        className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_25%,rgba(0,0,0,0.5),rgba(0,0,0,0.9)_80%)]"
+      />
+      <div className="absolute inset-0 flex flex-col items-center gap-[1.4cqw] overflow-y-auto px-[4cqw] py-[2.4cqw]">
         <BackButton onClick={() => void navigate('/tournaments')} />
         {content()}
       </div>

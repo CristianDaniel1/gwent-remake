@@ -1,6 +1,6 @@
 import { TOURNAMENT_NO_SHOW_MS, type TournamentMatch } from '@gwent/shared';
 import { describe, expect, it } from 'vitest';
-import { canClaimWalkover, roundNameKey, roundsOf } from './bracket-view';
+import { canClaimWalkover, eliminatedIds, roundNameKey, roundsOf } from './bracket-view';
 
 const READY_AT = '2026-11-22T12:00:00.000Z';
 const A = { id: '11111111-1111-4111-8111-111111111111', name: 'Vesemir' };
@@ -50,5 +50,15 @@ describe('canClaimWalkover', () => {
   it('refuses the claim to a player who did not come or whose opponent came', () => {
     expect(canClaimWalkover(match(), B.id, deadline)).toBe(false);
     expect(canClaimWalkover(match({ arrived: { a: true, b: true } }), A.id, deadline)).toBe(false);
+  });
+});
+
+describe('eliminatedIds', () => {
+  it('lists the losers of decided matches only', () => {
+    const eliminated = eliminatedIds([
+      match({ status: 'finished', winnerId: A.id }),
+      match({ round: 2, status: 'pending' }),
+    ]);
+    expect([...eliminated]).toEqual([B.id]);
   });
 });

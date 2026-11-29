@@ -7,6 +7,8 @@ export const TOURNAMENT_QUERY_KEYS = {
   mine: (profileId: string) => ['tournaments', 'mine', profileId] as const,
 };
 
-/** Classes of the tournament text fields. */
-export const TOURNAMENT_INPUT =
-  'bg-ink-soft border-gold/40 rounded border px-[0.6cqw] py-[0.3cqw] text-[1.1cqw]';
+/** Longest tournament name, in characters. */
+export const TOURNAMENT_NAME_MAX_LENGTH = 40;
+
+/** Entrance of the champion banner. */
+export const CHAMPION_REVEAL_TRANSITION = { duration: 0.5, ease: 'easeOut' } as const;

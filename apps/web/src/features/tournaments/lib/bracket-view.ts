@@ -70,3 +70,20 @@ export const canClaimWalkover = (match: TournamentMatch, profileId: string, now:
  */
 export const playerName = (tournament: Tournament, id?: string) =>
   tournament.players.find((player) => player.id === id)?.name;
+
+/**
+ * Lists the players who already lost a match of the bracket.
+ *
+ * @param matches - Every match of the tournament.
+ * @returns The ids of the eliminated players.
+ */
+export const eliminatedIds = (matches: readonly TournamentMatch[]): Set<string> => {
+  const eliminated = new Set<string>();
+  for (const match of matches) {
+    if (!match.winnerId) continue;
+    for (const player of [match.playerA, match.playerB]) {
+      if (player && player.id !== match.winnerId) eliminated.add(player.id);
+    }
+  }
+  return eliminated;
+};

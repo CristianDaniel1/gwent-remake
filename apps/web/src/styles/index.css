@@ -215,8 +215,8 @@ textarea {
     background: linear-gradient(
       90deg,
       transparent,
-      rgba(8, 6, 4, 0.72) 18%,
-      rgba(8, 6, 4, 0.72) 82%,
+      rgba(5, 5, 5, 0.72) 18%,
+      rgba(5, 5, 5, 0.72) 82%,
       transparent
     );
   }
@@ -353,8 +353,8 @@ textarea {
     background: linear-gradient(
       90deg,
       transparent,
-      rgba(8, 6, 4, 0.82) 10%,
-      rgba(8, 6, 4, 0.82) 90%,
+      rgba(5, 5, 5, 0.82) 10%,
+      rgba(5, 5, 5, 0.82) 90%,
       transparent
     );
   }
@@ -429,7 +429,7 @@ textarea {
           transparent
         )
         right / 0.08cqw 100% no-repeat,
-      rgba(8, 6, 4, 0.85);
+      rgba(5, 5, 5, 0.85);
   }
   .account-panel::before,
   .account-panel::after {
@@ -458,7 +458,7 @@ textarea {
   }
   .account-field input:-webkit-autofill {
     -webkit-text-fill-color: var(--color-parchment);
-    box-shadow: inset 0 0 0 10cqw #0a0805;
+    box-shadow: inset 0 0 0 10cqw #0a0a0a;
     caret-color: var(--color-parchment);
   }
   .account-field:focus-within {
@@ -476,7 +476,7 @@ textarea {
   .account-crest {
     @apply relative flex size-[6cqw] rotate-45 items-center justify-center bg-ink;
     border: 0.15cqw solid var(--color-gold);
-    background: radial-gradient(circle, #3a2a19, #120c06 75%);
+    background: radial-gradient(circle, #1c1c1c, #070707 75%);
     box-shadow:
       0 0 0 0.25cqw rgba(0, 0, 0, 0.8),
       0 0 1.8cqw rgba(240, 160, 48, 0.55);
@@ -491,7 +491,7 @@ textarea {
   .account-shortcut {
     @apply flex w-[17cqw] items-center gap-[0.9cqw] px-[1.2cqw] py-[1cqw] font-display text-[1.25cqw] text-parchment-dark outline-none;
     border: 0.08cqw solid var(--color-frame);
-    background: linear-gradient(180deg, rgba(40, 28, 16, 0.85), rgba(10, 7, 4, 0.9));
+    background: linear-gradient(180deg, rgba(17, 17, 17, 0.85), rgba(5, 5, 5, 0.9));
     transition:
       border-color 0.2s,
       box-shadow 0.2s,
@@ -601,7 +601,7 @@ textarea {
   .lobby-card {
     @apply relative flex flex-col items-center gap-[0.8cqw] rounded-[0.3cqw] px-[1.8cqw] pt-[1.8cqw] pb-[1.6cqw] text-center;
     border: 0.08cqw solid rgba(210, 180, 140, 0.28);
-    background: linear-gradient(180deg, rgba(40, 28, 16, 0.88), rgba(8, 6, 4, 0.92));
+    background: linear-gradient(180deg, rgba(17, 17, 17, 0.88), rgba(5, 5, 5, 0.92));
     box-shadow:
       inset 0 0.06cqw 0 rgba(255, 230, 180, 0.08),
       0 0.6cqw 1.6cqw rgba(0, 0, 0, 0.6);
@@ -663,6 +663,189 @@ textarea {
     box-shadow: 0 0 0.6cqw rgba(224, 83, 63, 0.9);
   }
 
+  .tournament-title {
+    @apply font-display text-[3cqw] leading-none font-bold tracking-[0.06em];
+    background: linear-gradient(180deg, #fff1c2 0%, #f0c060 45%, #b07a2a 100%);
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0.2cqw 0.4cqw rgba(0, 0, 0, 0.9));
+  }
+  .tournament-status {
+    @apply inline-flex items-center gap-[0.4cqw] rounded-full px-[0.8cqw] py-[0.15cqw] text-[0.8cqw] tracking-[0.18em] uppercase;
+    border: 0.08cqw solid currentColor;
+    background: rgba(0, 0, 0, 0.45);
+  }
+  .tournament-status::before {
+    @apply size-[0.45cqw] rounded-full bg-current content-[''];
+  }
+  .tournament-status-open {
+    color: #a8d07a;
+  }
+  .tournament-status-running {
+    color: #f0a030;
+  }
+  .tournament-status-running::before {
+    @apply animate-pulse;
+  }
+  .tournament-status-finished {
+    color: var(--color-gold);
+  }
+  .tournament-chip {
+    @apply inline-flex items-center gap-[0.4cqw] rounded-full px-[0.8cqw] py-[0.25cqw] text-[0.95cqw] text-parchment-dark;
+    border: 0.06cqw solid rgba(210, 180, 140, 0.3);
+    background: rgba(0, 0, 0, 0.45);
+  }
+
+  .champion-banner {
+    @apply relative flex items-center gap-[1.6cqw] px-[3.5cqw] py-[1cqw];
+    background:
+      radial-gradient(ellipse at center, rgba(240, 160, 48, 0.16), transparent 70%),
+      linear-gradient(
+        90deg,
+        transparent,
+        rgba(5, 5, 5, 0.85) 20%,
+        rgba(5, 5, 5, 0.85) 80%,
+        transparent
+      );
+  }
+  .champion-banner::before,
+  .champion-banner::after {
+    @apply absolute inset-x-0 h-[0.1cqw] content-[''];
+    background: linear-gradient(90deg, transparent, #f0c060, transparent);
+  }
+  .champion-banner::before {
+    top: 0;
+  }
+  .champion-banner::after {
+    bottom: 0;
+  }
+  .champion-medal {
+    @apply flex size-[4.4cqw] shrink-0 items-center justify-center rounded-full text-gold;
+    border: 0.15cqw solid var(--color-gold);
+    background: radial-gradient(circle, #242424, #070707 75%);
+    box-shadow:
+      0 0 0 0.25cqw rgba(0, 0, 0, 0.8),
+      0 0 2cqw rgba(240, 160, 48, 0.65);
+  }
+  .champion-name {
+    @apply font-display text-[2.6cqw] leading-none font-bold;
+    background: linear-gradient(180deg, #fff1c2 0%, #f0c060 45%, #b07a2a 100%);
+    background-clip: text;
+    color: transparent;
+  }
+
+  .player-crest {
+    @apply flex size-[1.7cqw] shrink-0 items-center justify-center rounded-full font-display text-[0.9cqw] text-gold-light uppercase;
+    border: 0.06cqw solid rgba(210, 180, 140, 0.45);
+    background: radial-gradient(circle, #1c1c1c, #070707 80%);
+  }
+  .player-chip {
+    @apply flex items-center gap-[0.6cqw] rounded-[0.25cqw] px-[0.7cqw] py-[0.45cqw] text-[1.05cqw] text-parchment;
+    border: 0.06cqw solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.04);
+  }
+  .player-chip-out {
+    @apply text-parchment/45;
+  }
+  .player-chip-champion {
+    @apply text-gold-light;
+    border-color: rgba(240, 160, 48, 0.6);
+    background: rgba(240, 160, 48, 0.12);
+  }
+  .player-chip-free {
+    @apply text-tan/50 italic;
+    border-style: dashed;
+    border-color: rgba(210, 180, 140, 0.25);
+    background: transparent;
+  }
+
+  .bracket {
+    --bracket-gap: 3cqw;
+    --bracket-line: rgba(210, 180, 140, 0.35);
+    @apply flex items-stretch;
+    column-gap: var(--bracket-gap);
+  }
+  .bracket-round {
+    @apply flex w-[14cqw] flex-col gap-[0.8cqw];
+  }
+  .bracket-round-title {
+    @apply text-center text-[0.85cqw] tracking-[0.2em] whitespace-nowrap text-tan uppercase;
+  }
+  .bracket-slots {
+    @apply flex flex-1 flex-col;
+  }
+  .bracket-slot {
+    @apply relative flex flex-1 items-center py-[0.4cqw];
+  }
+  .bracket-slot-out::after {
+    @apply absolute top-1/2 left-full content-[''];
+    width: calc(var(--bracket-gap) / 2);
+    border-top: 0.08cqw solid var(--bracket-line);
+  }
+  .bracket-slot-out.bracket-slot-decided::after {
+    border-color: rgba(240, 160, 48, 0.8);
+  }
+  .bracket-slot-out:nth-child(odd):not(:last-child)::before {
+    @apply absolute top-1/2 h-full content-[''];
+    left: calc(100% + var(--bracket-gap) / 2);
+    border-left: 0.08cqw solid var(--bracket-line);
+  }
+  .bracket-slot-in > :first-child::before {
+    @apply absolute top-1/2 right-full content-[''];
+    width: calc(var(--bracket-gap) / 2);
+    border-top: 0.08cqw solid var(--bracket-line);
+  }
+
+  .bracket-card {
+    @apply relative flex w-full flex-col rounded-[0.3cqw] text-[0.95cqw];
+    border: 0.08cqw solid rgba(210, 180, 140, 0.3);
+    background: linear-gradient(180deg, rgba(17, 17, 17, 0.92), rgba(5, 5, 5, 0.95));
+    box-shadow: 0 0.4cqw 1cqw rgba(0, 0, 0, 0.55);
+  }
+  .bracket-card-ready {
+    border-color: rgba(240, 160, 48, 0.55);
+  }
+  .bracket-card-mine {
+    border-color: var(--color-gold);
+    box-shadow:
+      0 0 1cqw rgba(240, 160, 48, 0.4),
+      0 0.4cqw 1cqw rgba(0, 0, 0, 0.55);
+  }
+  .bracket-player {
+    @apply flex items-center gap-[0.5cqw] px-[0.6cqw] py-[0.4cqw] text-parchment-dark;
+    border-left: 0.2cqw solid transparent;
+  }
+  .bracket-player + .bracket-player {
+    border-top: 0.06cqw solid rgba(255, 255, 255, 0.08);
+  }
+  .bracket-player-winner {
+    @apply text-gold-light;
+    border-left-color: #f0a030;
+    background: linear-gradient(90deg, rgba(240, 160, 48, 0.18), transparent);
+  }
+  .bracket-player-loser {
+    @apply text-parchment/40;
+  }
+  .bracket-player-empty {
+    @apply text-tan/45 italic;
+  }
+
+  .bracket-trophy {
+    @apply relative flex w-full flex-col items-center gap-[0.5cqw] rounded-[0.3cqw] px-[0.6cqw] py-[1cqw] text-center;
+    border: 0.08cqw dashed rgba(210, 180, 140, 0.35);
+    background: rgba(0, 0, 0, 0.4);
+  }
+  .bracket-trophy-won {
+    border-style: solid;
+    border-color: var(--color-gold);
+    background: radial-gradient(
+      circle at 50% 30%,
+      rgba(240, 160, 48, 0.25),
+      rgba(5, 5, 5, 0.92) 70%
+    );
+    box-shadow: 0 0 1.6cqw rgba(240, 160, 48, 0.45);
+  }
+
   .option-group {
     @apply flex w-full max-w-[38cqw] flex-col items-center gap-[0.6cqw];
   }
@@ -687,7 +870,7 @@ textarea {
     @apply rounded-[0.3cqw] transition-[color,border-color,background,box-shadow];
     --option-edge: rgba(210, 180, 140, 0.32);
     border: 0.08cqw solid var(--option-edge);
-    background: linear-gradient(180deg, rgba(48, 34, 20, 0.55), rgba(8, 6, 4, 0.7));
+    background: linear-gradient(180deg, rgba(18, 18, 18, 0.7), rgba(5, 5, 5, 0.7));
     box-shadow: inset 0 0.06cqw 0 rgba(255, 230, 180, 0.07);
   }
   .option-choice {
@@ -708,7 +891,7 @@ textarea {
   .option-choice-active:hover,
   .option-toggle-active:hover {
     --option-edge: rgba(255, 216, 100, 0.85);
-    background: linear-gradient(180deg, rgba(240, 160, 48, 0.22), rgba(120, 70, 15, 0.18));
+    background: linear-gradient(180deg, rgba(240, 160, 48, 0.16), rgba(240, 160, 48, 0.06));
     box-shadow:
       inset 0 0 0.9cqw rgba(240, 160, 48, 0.18),
       0 0 0.7cqw rgba(240, 160, 48, 0.22);
@@ -735,7 +918,7 @@ textarea {
   .match-options-button {
     @apply flex w-full cursor-pointer items-center gap-[0.8cqw] rounded-[0.3cqw] px-[0.9cqw] py-[0.45cqw] transition-colors;
     border: 0.08cqw solid rgba(210, 180, 140, 0.32);
-    background: linear-gradient(180deg, rgba(40, 28, 16, 0.85), rgba(10, 7, 4, 0.9));
+    background: linear-gradient(180deg, rgba(17, 17, 17, 0.85), rgba(5, 5, 5, 0.9));
   }
   .match-options-button:hover,
   .match-options-button:focus-visible {
@@ -805,8 +988,8 @@ textarea {
     background: linear-gradient(
       90deg,
       transparent,
-      rgba(8, 6, 4, 0.7) 6%,
-      rgba(8, 6, 4, 0.7) 94%,
+      rgba(5, 5, 5, 0.7) 6%,
+      rgba(5, 5, 5, 0.7) 94%,
       transparent
     );
     border-block: 0.08cqw solid;

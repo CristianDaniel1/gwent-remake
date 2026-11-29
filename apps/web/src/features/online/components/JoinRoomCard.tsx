@@ -3,7 +3,7 @@ import { Eye, KeyRound } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/shared/ui/Button';
-import { LobbyCard } from './LobbyCard';
+import { LobbyCard } from '@/shared/ui/LobbyCard';
 
 interface JoinRoomCardProps {
   disabled: boolean;

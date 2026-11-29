@@ -26,22 +26,28 @@ export const TournamentsPage = () => {
       );
     }
     return (
-      <>
-        <JoinTournamentForm />
-        <div className="flex items-start gap-[3cqw]">
+      <div className="flex items-start gap-[2cqw]">
+        <div className="w-[44cqw]">
           <CreateTournamentForm />
+        </div>
+        <div className="flex w-[30cqw] flex-col gap-[2cqw]">
+          <JoinTournamentForm />
           <MyTournamentList />
         </div>
-      </>
+      </div>
     );
   };
 
   return (
     <Stage scene="online">
-      <div className="absolute inset-0 flex flex-col items-center gap-[1.2cqw] overflow-y-auto bg-black/80 px-[4cqw] py-[3cqw]">
+      <div
+        aria-hidden
+        className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_25%,rgba(0,0,0,0.5),rgba(0,0,0,0.9)_80%)]"
+      />
+      <div className="absolute inset-0 flex flex-col items-center gap-[1.4cqw] overflow-y-auto px-[4cqw] py-[2.4cqw]">
         <BackButton onClick={() => void navigate(ONLINE_MENU_PATH)} />
         <h1 className="text-[2.4cqw] text-gold">{translate('tournaments.title')}</h1>
-        <p className="max-w-[55cqw] text-center text-[1cqw] text-[tan]">
+        <p className="-mt-[0.6cqw] max-w-[55cqw] text-center text-[1cqw] text-tan">
           {translate('tournaments.intro')}
         </p>
         {content()}

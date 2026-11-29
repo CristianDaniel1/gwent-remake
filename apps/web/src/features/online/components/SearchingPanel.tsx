@@ -1,8 +1,8 @@
 import { Swords } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/shared/ui/Button';
-import { LobbyCard } from './LobbyCard';
-import { WaitingStatus } from './WaitingStatus';
+import { LobbyCard } from '@/shared/ui/LobbyCard';
+import { WaitingStatus } from '@/shared/ui/WaitingStatus';
 
 interface SearchingPanelProps {
   onCancel: () => void;

@@ -4,9 +4,9 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { reportError } from '@/shared/lib/report-error';
 import { Button } from '@/shared/ui/Button';
-import { LobbyCard } from './LobbyCard';
+import { LobbyCard } from '@/shared/ui/LobbyCard';
+import { WaitingStatus } from '@/shared/ui/WaitingStatus';
 import { RoomRules } from './RoomRules';
-import { WaitingStatus } from './WaitingStatus';
 
 interface RoomCodePanelProps {
   code: string;

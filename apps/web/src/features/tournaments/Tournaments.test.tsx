@@ -92,7 +92,7 @@ describe('TournamentPage', () => {
     online(FRIEND, { ...RUNNING, status: 'open', players: [HOST], matches: [] });
     renderPage();
     expect(await screen.findByRole('button', { name: 'Participar' })).toBeEnabled();
-    expect(screen.getByText('Vesemir (anfitrião)')).toBeInTheDocument();
+    expect(screen.getByRole('listitem', { name: 'Vesemir (anfitrião)' })).toBeInTheDocument();
   });
 
   it('tells when the tournament does not exist', async () => {

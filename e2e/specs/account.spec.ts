@@ -50,7 +50,7 @@ test.describe('Account', { tag: SERVER_TAG }, () => {
     await expect(page.getByText(`Conectado como ${username}`)).toBeVisible();
     await expect(page.getByLabel('Seu nome')).toHaveCount(0);
     await page.getByRole('button', { name: 'Criar sala' }).click();
-    const code = (await page.getByLabel('Código da sala').innerText()).trim();
+    const code = ((await page.getByLabel('Código da sala').textContent()) ?? '').trim();
 
     const guest = await openPlayer('Ciri');
     await guest.lobby.joinRoom(code);
@@ -79,8 +79,8 @@ test.describe('Account', { tag: SERVER_TAG }, () => {
       if (!host || !guest) throw new Error('missing players');
 
       await host.page.getByRole('button', { name: 'Criar sala' }).click();
-      const code = (await host.page.getByLabel('Código da sala').innerText()).trim();
-      await guest.page.getByLabel('ou entre na sala de um amigo:').fill(code);
+      const code = ((await host.page.getByLabel('Código da sala').textContent()) ?? '').trim();
+      await guest.page.getByLabel('Código do amigo').fill(code);
       await guest.page.getByRole('button', { name: 'Entrar' }).click();
       await Promise.all([host.match.playWholeMatch(), guest.match.playWholeMatch()]);
 

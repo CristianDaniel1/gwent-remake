@@ -1,5 +1,6 @@
 import { validateDeck } from '@gwent/engine';
 import type { Profile, Tournament, TournamentMatch } from '@gwent/shared';
+import { Swords } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useShallow } from 'zustand/react/shallow';
@@ -7,9 +8,11 @@ import { selectCurrentDeck, useDecksStore } from '@/features/deck-builder';
 import { useOnlineStore } from '@/features/online';
 import { useFactionText } from '@/shared/i18n/useFactionText';
 import { Button } from '@/shared/ui/Button';
+import { WaitingStatus } from '@/shared/ui/WaitingStatus';
 import { FactionShield } from '@/shared/ui/FactionShield';
 import { useClaimWalkover } from '../api/queries';
 import { canClaimWalkover } from '../lib/bracket-view';
+import { PlayerCrest } from './PlayerCrest';
 
 interface MyMatchPanelProps {
   tournament: Tournament;
@@ -42,9 +45,9 @@ export const MyMatchPanel = ({ tournament, match, profile, checkedAt }: MyMatchP
     if (waiting) {
       return (
         <>
-          <p role="status" className="animate-pulse">
-            {translate('tournaments.waitingOpponent', { name: opponent?.name ?? '' })}
-          </p>
+          <WaitingStatus
+            text={translate('tournaments.waitingOpponent', { name: opponent?.name ?? '' })}
+          />
           <Button onClick={leave}>{translate('tournaments.leaveRoom')}</Button>
         </>
       );
@@ -76,15 +79,30 @@ export const MyMatchPanel = ({ tournament, match, profile, checkedAt }: MyMatchP
   };
 
   return (
-    <section
-      aria-labelledby="my-match"
-      className="flex flex-col items-center gap-[0.5cqw] rounded border border-gold/60 bg-ink/80 px-[1.5cqw] py-[0.8cqw]"
-    >
-      <h2 id="my-match" className="text-[1.3cqw] text-gold">
+    <section aria-labelledby="my-match" className="lobby-card w-full gap-[0.7cqw]">
+      <h2 id="my-match" className="lobby-card-title text-[1.3cqw]">
         {translate('tournaments.yourMatch', { name: opponent?.name ?? '' })}
       </h2>
+      <p
+        aria-hidden
+        className="flex w-full items-center justify-center gap-[0.8cqw] text-[1.05cqw]"
+      >
+        <span className="flex min-w-0 items-center gap-[0.4cqw] text-gold-light">
+          <PlayerCrest name={profile.name} />
+          <span className="truncate">{profile.name}</span>
+        </span>
+        <Swords className="size-[1.4cqw] shrink-0 text-gold" />
+        <span className="flex min-w-0 items-center gap-[0.4cqw] text-parchment">
+          <PlayerCrest name={opponent?.name ?? '?'} />
+          <span className="truncate">{opponent?.name}</span>
+        </span>
+      </p>
       {action()}
-      {error && <p role="alert">{translate(`online.error.${error}`)}</p>}
+      {error && (
+        <p role="alert" className="text-red-300">
+          {translate(`online.error.${error}`)}
+        </p>
+      )}
       {canClaimWalkover(match, profile.id, checkedAt) && (
         <Button disabled={claim.isPending} onClick={() => claim.mutate(match.id)}>
           {translate('tournaments.claim')}
