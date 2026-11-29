@@ -15,3 +15,6 @@ export const LIVE_ROOMS_TIMEOUT_MS = 5000;
 
 /** Account id of a player who is not signed in, to tell when the connection must change. */
 export const ANONYMOUS_ACCOUNT = 'anonymous';
+
+/** Longest player name typed in the lobby, in characters. */
+export const PLAYER_NAME_MAX_LENGTH = 40;

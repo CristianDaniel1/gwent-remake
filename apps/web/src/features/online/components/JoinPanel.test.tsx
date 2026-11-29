@@ -60,7 +60,9 @@ describe('JoinPanel', () => {
     const dialog = screen.getByRole('dialog', { name: 'Regras da sala' });
     await userEvent.click(within(dialog).getByRole('checkbox', { name: 'Sem líderes' }));
     await userEvent.click(within(dialog).getByRole('button', { name: 'Fechar' }));
-    expect(screen.getByRole('button', { name: /Regras da sala · 1 mutador/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Regras da sala' })).toHaveAccessibleDescription(
+      '1 mutador',
+    );
 
     await userEvent.click(screen.getByRole('button', { name: 'Criar sala' }));
     expect(createRoom).toHaveBeenCalledWith(expect.any(String), DECK, ['noLeaders'], 'free');
@@ -88,7 +90,7 @@ describe('JoinPanel', () => {
 
   it('enters the quick match without asking for rules', async () => {
     const { quickMatch } = renderPanel();
-    await userEvent.click(screen.getByRole('button', { name: 'Partida rápida' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Procurar partida' }));
     expect(quickMatch).toHaveBeenCalledWith(expect.any(String), DECK);
   });
 });

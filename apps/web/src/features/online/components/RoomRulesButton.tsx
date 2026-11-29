@@ -1,6 +1,6 @@
-import { SlidersHorizontal } from 'lucide-react';
+import { ChevronRight, SlidersHorizontal } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/shared/ui/Button';
 import { Modal } from '@/shared/ui/Modal';
@@ -27,19 +27,38 @@ export const RoomRulesButton = ({
 }: RoomRulesButtonProps) => {
   const { t: translate } = useTranslation();
   const [open, setOpen] = useState(false);
+  const summaryId = useId();
+  const summary =
+    [
+      !!mutators.length && translate('matchOptions.rules', { count: mutators.length }),
+      cardMode === 'collection' && translate('cardMode.collection'),
+    ]
+      .filter(Boolean)
+      .join(' · ') || translate('online.noRules');
 
   return (
     <>
       <button
         type="button"
         disabled={disabled}
+        aria-label={translate('online.roomRules')}
+        aria-describedby={summaryId}
         onClick={() => setOpen(true)}
-        className="flex cursor-pointer items-center gap-[0.3cqw] text-[1cqw] text-parchment underline-offset-2 hover:text-gold hover:underline disabled:opacity-40"
+        className="match-options-button group text-left disabled:cursor-not-allowed disabled:opacity-40"
       >
-        <SlidersHorizontal aria-hidden className="size-[1cqw]" />
-        {translate('online.roomRules')}
-        {!!mutators.length && ` · ${translate('matchOptions.rules', { count: mutators.length })}`}
-        {cardMode === 'collection' && ` · ${translate('cardMode.collection')}`}
+        <SlidersHorizontal aria-hidden className="size-[1.3cqw] shrink-0 text-gold" />
+        <span className="flex flex-1 flex-col gap-[0.15cqw]">
+          <span className="text-[0.75cqw] tracking-[0.15em] text-tan uppercase">
+            {translate('online.roomRules')}
+          </span>
+          <span id={summaryId} className="text-[1cqw] text-gold-light">
+            {summary}
+          </span>
+        </span>
+        <ChevronRight
+          aria-hidden
+          className="size-[1cqw] text-tan/70 transition-transform group-hover:translate-x-[0.2cqw]"
+        />
       </button>
       <AnimatePresence>
         {open && (
@@ -48,7 +67,7 @@ export const RoomRulesButton = ({
             title={translate('online.roomRules')}
             footer={<Button onClick={() => setOpen(false)}>{translate('match.close')}</Button>}
           >
-            <div className="flex flex-col items-center gap-[1.4cqw]">
+            <div className="flex w-[38cqw] flex-col items-center gap-[2.4cqw]">
               <CardModeChoice value={cardMode} hasAccount={hasAccount} onChange={onCardMode} />
               <MutatorPicker
                 value={mutators}

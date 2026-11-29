@@ -11,7 +11,7 @@ export class LobbyPage {
   constructor(readonly page: Page) {
     this.roomCode = page.getByLabel('Código da sala');
     this.searching = page.getByText('Procurando um oponente…');
-    this.quickMatchButton = page.getByRole('button', { name: 'Partida rápida' });
+    this.quickMatchButton = page.getByRole('button', { name: 'Procurar partida' });
     this.error = page.getByRole('alert');
   }
 
@@ -39,7 +39,7 @@ export class LobbyPage {
   async createRoom(mutators: string[] = []): Promise<string> {
     if (mutators.length) await this.chooseRoomRules(mutators);
     await this.page.getByRole('button', { name: 'Criar sala' }).click();
-    const code = await this.roomCode.innerText();
+    const code = (await this.roomCode.textContent()) ?? '';
     return code.trim();
   }
 
@@ -62,7 +62,7 @@ export class LobbyPage {
    * @param code - Room code.
    */
   async joinRoom(code: string) {
-    await this.page.getByLabel('ou entre na sala de um amigo:').fill(code);
+    await this.page.getByLabel('Código do amigo').fill(code);
     await this.page.getByRole('button', { name: 'Entrar' }).click();
   }
 
