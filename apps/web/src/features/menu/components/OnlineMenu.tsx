@@ -13,7 +13,6 @@ export const OnlineMenu = ({ focusFirst, onBack }: OnlineMenuProps) => {
   const navigate = useNavigate();
   return (
     <>
-      <h2 className="menu-heading">{translate('online.menu')}</h2>
       {ONLINE_MENU_ENTRIES.map((entry, index) => (
         <MenuItem
           key={entry.path}

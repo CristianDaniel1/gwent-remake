@@ -273,10 +273,6 @@ textarea {
     transform: translateX(0) rotate(45deg);
   }
 
-  .menu-heading {
-    @apply pb-[0.6cqw] text-center text-[1.1cqw] tracking-[0.4em] text-gold-light uppercase;
-  }
-
   .menu-item-back {
     @apply mt-[0.4cqw] text-[1.3cqw] text-tan/60;
   }
