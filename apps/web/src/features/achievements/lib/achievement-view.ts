@@ -1,6 +1,11 @@
 import { findAchievement } from '@gwent/engine';
 import type { AchievementStatus } from '@gwent/shared';
-import type { AchievementView } from '../interfaces/achievements';
+import { ACHIEVEMENT_GROUPS } from '../data/achievements';
+import type {
+  AchievementFilter,
+  AchievementShelfView,
+  AchievementView,
+} from '../interfaces/achievements';
 
 /**
  * Adds the engine's faction and leader reward to an achievement from the server.
@@ -37,3 +42,31 @@ export const unlockedCount = (achievements: readonly AchievementStatus[]) => ({
  */
 export const winRate = (wins: number, played: number) =>
   played ? Math.round((wins / played) * 100) : 0;
+
+/**
+ * Tells whether an achievement passes a filter of the list.
+ *
+ * @param achievement - Achievement to check.
+ * @param filter - Chosen filter.
+ * @returns Whether the list shows it.
+ */
+export const matchesFilter = (achievement: AchievementStatus, filter: AchievementFilter) => {
+  if (filter === 'all') return true;
+  return filter === 'unlocked' ? !!achievement.unlockedAt : !achievement.unlockedAt;
+};
+
+/**
+ * Splits the achievements into the general group and one group per faction, skipping empty groups.
+ *
+ * @param achievements - Achievements to show, in order.
+ * @returns The groups in the order of the list.
+ */
+export const achievementShelves = (
+  achievements: readonly AchievementView[],
+): AchievementShelfView[] =>
+  ACHIEVEMENT_GROUPS.map((group) => ({
+    group,
+    achievements: achievements.filter(
+      (achievement) => (achievement.faction ?? 'general') === group,
+    ),
+  })).filter((shelf) => !!shelf.achievements.length);

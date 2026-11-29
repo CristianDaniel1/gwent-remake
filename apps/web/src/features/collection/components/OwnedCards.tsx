@@ -32,7 +32,7 @@ export const OwnedCards = ({ owned }: OwnedCardsProps) => {
   return (
     <>
       <CardFilterBar current={filter} counts={counts} onChange={setFilter} />
-      <div className="collection-shelves">
+      <div className="page-shelves">
         {visible.map((shelf) => (
           <CardShelf
             key={shelf.group}

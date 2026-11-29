@@ -508,51 +508,86 @@ textarea {
     box-shadow: 0 0 1cqw rgba(240, 160, 48, 0.4);
   }
 
-  .collection-progress {
+  .achievement-card {
+    @apply relative flex items-center gap-[1cqw] py-[0.7cqw] pr-[1cqw] pl-[1.4cqw];
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.015));
+    border: 0.06cqw solid rgba(255, 255, 255, 0.1);
+  }
+  .achievement-card-unlocked {
+    background: linear-gradient(90deg, rgba(240, 160, 48, 0.16), rgba(240, 160, 48, 0.03));
+    border-color: rgba(240, 160, 48, 0.45);
+    box-shadow: inset 0.2cqw 0 0 #f0a030;
+  }
+
+  .achievement-medal {
+    @apply flex size-[2.4cqw] shrink-0 rotate-45 items-center justify-center text-tan/60;
+    border: 0.1cqw solid var(--color-frame);
+    background: radial-gradient(circle, #2a1f14, #0c0805 75%);
+  }
+  .achievement-medal-unlocked {
+    @apply text-gold;
+    border-color: var(--color-gold);
+    background: radial-gradient(circle, #4a3418, #140d06 75%);
+    box-shadow: 0 0 0.9cqw rgba(240, 160, 48, 0.55);
+  }
+
+  .stats-faction-row {
+    border-bottom: 0.06cqw solid rgba(255, 255, 255, 0.08);
+  }
+  .stats-rate-bar {
+    @apply block h-[0.45cqw] w-[9cqw] overflow-hidden rounded-full bg-white/10;
+  }
+  .stats-card-rank {
+    @apply absolute -top-[0.4cqw] -left-[0.4cqw] flex size-[1.6cqw] items-center justify-center rounded-full font-display text-[0.95cqw] text-ink;
+    background: radial-gradient(circle at 35% 30%, #fff1c2, #d9a441 60%, #8a6220);
+    box-shadow: 0 0 0.5cqw rgba(0, 0, 0, 0.9);
+  }
+
+  .progress-meter {
     @apply relative h-[0.6cqw] w-[24cqw] overflow-hidden rounded-full bg-white/10;
     box-shadow: inset 0 0 0 0.06cqw var(--color-frame);
   }
-  .collection-progress-fill {
+  .progress-meter-fill {
     @apply h-full rounded-full;
     background: linear-gradient(90deg, #b07a2a, #f0a030 60%, #ffd864);
     box-shadow: 0 0 0.6cqw rgba(240, 160, 48, 0.7);
   }
 
-  .collection-tab {
+  .page-tab {
     @apply relative cursor-pointer pb-[0.3cqw] font-display text-[1.4cqw] tracking-[0.08em] text-tan transition-colors;
     text-shadow: 0 0.1cqw 0.25cqw #000;
   }
-  .collection-tab::after {
+  .page-tab::after {
     @apply absolute inset-x-0 bottom-0 h-[0.12cqw] scale-x-0 content-[''];
     background: linear-gradient(90deg, transparent, #f0a030, transparent);
     transition: scale 0.25s;
   }
-  .collection-tab:hover {
+  .page-tab:hover {
     @apply text-gold-light;
   }
-  .collection-tab-active {
+  .page-tab-active {
     @apply text-gold;
   }
-  .collection-tab-active::after {
+  .page-tab-active::after {
     @apply scale-x-100;
   }
 
-  .collection-filter {
+  .page-filter {
     @apply flex cursor-pointer items-center gap-[0.4cqw] rounded-full px-[0.9cqw] py-[0.3cqw] text-[1cqw] text-tan transition-colors;
     border: 0.08cqw solid transparent;
   }
-  .collection-filter:hover {
+  .page-filter:hover {
     @apply text-gold-light;
     border-color: var(--color-frame);
   }
-  .collection-filter-active {
+  .page-filter-active {
     @apply text-gold-light;
     border-color: rgba(240, 160, 48, 0.7);
     background: rgba(240, 160, 48, 0.12);
     box-shadow: 0 0 0.6cqw rgba(240, 160, 48, 0.25);
   }
 
-  .collection-shelves {
+  .page-shelves {
     @apply relative flex min-h-0 w-full flex-1 flex-col gap-[1.6cqw] overflow-y-auto px-[2cqw] py-[1.4cqw];
     background: linear-gradient(
       90deg,
@@ -564,7 +599,7 @@ textarea {
     border-block: 0.08cqw solid;
     border-image: linear-gradient(90deg, transparent, var(--color-frame), transparent) 1;
   }
-  .collection-shelf-title {
+  .page-shelf-title {
     @apply flex items-center gap-[0.6cqw] pb-[0.4cqw] font-display text-[1.3cqw] text-gold-light;
     border-bottom: 0.06cqw solid;
     border-image: linear-gradient(90deg, var(--color-frame), transparent 70%) 1;

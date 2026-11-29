@@ -453,7 +453,6 @@
   "achievements": {
     "menu": "Conquistas",
     "title": "Conquistas e estatísticas",
-    "intro": "As conquistas contam as partidas gravadas na sua conta. Muitas dão um líder que nenhum baralho pronto tem.",
     "needAccount": "Crie uma conta ou entre para ter conquistas e estatísticas.",
     "tabs": {
       "achievements": "Conquistas",
@@ -535,12 +534,19 @@
         "name": "Guerrilha",
         "description": "Vença com Scoia'tael sem usar o líder."
       }
-    }
+    },
+    "filters": {
+      "all": "Todas",
+      "unlocked": "Obtidas",
+      "locked": "Em andamento"
+    },
+    "filtersLabel": "Mostrar conquistas",
+    "general": "Gerais",
+    "unlockedOn": "em {{date}}",
+    "empty": "Nenhuma conquista aqui ainda."
   },
   "stats": {
     "empty": "Nenhuma partida gravada ainda.",
-    "summary": "{{matches}} partidas: {{wins}} vitórias, {{losses}} derrotas e {{draws}} empates ({{rate}}% de vitórias)",
-    "averages": "Em média, {{rounds}} rodadas e {{cards}} cartas jogadas por partida",
     "factions": "Por facção",
     "faction": "Facção",
     "played": "Partidas",
@@ -548,7 +554,16 @@
     "rate": "Aproveitamento",
     "topCards": "Cartas mais jogadas",
     "cardTimes_one": "{{card}}: {{count}} vez",
-    "cardTimes_other": "{{card}}: {{count}} vezes"
+    "cardTimes_other": "{{card}}: {{count}} vezes",
+    "overview": "Resumo das partidas",
+    "matches": "Partidas",
+    "losses": "Derrotas",
+    "draws": "Empates",
+    "roundsPerMatch": "Rodadas por partida",
+    "cardsPerMatch": "Cartas por partida",
+    "emptyHint": "Jogue contra o computador, a campanha, o desafio diário ou online para ver suas estatísticas.",
+    "times_one": "{{count}} vez",
+    "times_other": "{{count}} vezes"
   },
   "tournaments": {
     "menu": "Torneios",

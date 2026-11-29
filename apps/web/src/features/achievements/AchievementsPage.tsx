@@ -33,7 +33,7 @@ export const AchievementsPage = () => {
         <div
           role="tabpanel"
           aria-label={translate(`achievements.tabs.${tab}`)}
-          className="contents"
+          className="flex min-h-0 w-full flex-1 flex-col items-center gap-[1cqw]"
         >
           <ProgressContent tab={tab} />
         </div>
@@ -43,12 +43,13 @@ export const AchievementsPage = () => {
 
   return (
     <Stage scene="history">
-      <div className="absolute inset-0 flex flex-col items-center gap-[1.2cqw] overflow-y-auto bg-black/80 px-[4cqw] py-[3cqw]">
+      <div
+        aria-hidden
+        className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_20%,rgba(0,0,0,0.55),rgba(0,0,0,0.92)_75%)]"
+      />
+      <div className="absolute inset-0 flex flex-col items-center gap-[1cqw] px-[4cqw] pt-[2cqw] pb-[1.6cqw]">
         <BackButton onClick={() => void navigate(ONLINE_MENU_PATH)} />
-        <h1 className="text-[2.4cqw] text-gold">{translate('achievements.title')}</h1>
-        <p className="max-w-[50cqw] text-center text-[1cqw] text-[tan]">
-          {translate('achievements.intro')}
-        </p>
+        <h1 className="sr-only">{translate('achievements.title')}</h1>
         {content()}
       </div>
     </Stage>

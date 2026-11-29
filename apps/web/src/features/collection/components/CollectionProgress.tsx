@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { ProgressMeter } from '@/shared/ui/ProgressMeter';
 
 interface CollectionProgressProps {
   owned: number;
@@ -10,19 +11,7 @@ export const CollectionProgress = ({ owned, total }: CollectionProgressProps) =>
   const label = translate('collection.owned', { owned, total });
   return (
     <div className="flex items-center gap-[1cqw]">
-      <div
-        role="progressbar"
-        aria-label={label}
-        aria-valuemin={0}
-        aria-valuemax={total}
-        aria-valuenow={owned}
-        className="collection-progress"
-      >
-        <div
-          className="collection-progress-fill"
-          style={{ width: `${total ? (owned / total) * 100 : 0}%` }}
-        />
-      </div>
+      <ProgressMeter label={label} value={owned} max={total} />
       <p className="text-[1.1cqw] tracking-[0.15em] text-gold-light">{label}</p>
     </div>
   );

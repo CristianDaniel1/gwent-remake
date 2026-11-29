@@ -20,7 +20,7 @@ export const CardShelf = ({ group, cards, showTitle, onOpen }: CardShelfProps) =
   return (
     <section aria-label={title} className="flex flex-col gap-[0.8cqw]">
       {showTitle && (
-        <h2 className="collection-shelf-title">
+        <h2 className="page-shelf-title">
           <CardGroupIcon filter={group} className="size-[1.6cqw]" />
           {title}
           <span className="text-[0.95cqw] text-tan/70">{cards.length}</span>

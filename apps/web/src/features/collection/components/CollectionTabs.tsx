@@ -20,7 +20,7 @@ export const CollectionTabs = ({ current, onChange }: CollectionTabsProps) => {
           role="tab"
           aria-selected={tab === current}
           onClick={() => onChange(tab)}
-          className={cn('collection-tab', tab === current && 'collection-tab-active')}
+          className={cn('page-tab', tab === current && 'page-tab-active')}
         >
           {translate(`collection.tabs.${tab}`)}
         </button>

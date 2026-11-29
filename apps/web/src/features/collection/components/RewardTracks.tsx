@@ -22,7 +22,7 @@ export const RewardTracks = ({ owned, tracks }: RewardTracksProps) => {
 
   return (
     <>
-      <div className="collection-shelves">
+      <div className="page-shelves">
         <p className="mx-auto max-w-[60cqw] text-center text-[1.05cqw] text-tan">
           {translate('collection.intro')}
         </p>
@@ -37,7 +37,7 @@ export const RewardTracks = ({ owned, tracks }: RewardTracksProps) => {
             aria-label={translate('collection.locked')}
             className="flex flex-col gap-[0.8cqw]"
           >
-            <h2 className="collection-shelf-title">
+            <h2 className="page-shelf-title">
               {translate('collection.locked')}
               <span className="text-[0.95cqw] text-tan/70">{missing.length}</span>
             </h2>

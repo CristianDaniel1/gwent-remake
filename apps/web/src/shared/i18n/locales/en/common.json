@@ -452,7 +452,6 @@
   "achievements": {
     "menu": "Achievements",
     "title": "Achievements and statistics",
-    "intro": "Achievements count the matches recorded on your account. Many of them give a leader that no premade deck has.",
     "needAccount": "Create an account or sign in to have achievements and statistics.",
     "tabs": {
       "achievements": "Achievements",
@@ -534,12 +533,19 @@
         "name": "Guerrilla",
         "description": "Win with Scoia'tael without using the leader."
       }
-    }
+    },
+    "filters": {
+      "all": "All",
+      "unlocked": "Unlocked",
+      "locked": "In progress"
+    },
+    "filtersLabel": "Show achievements",
+    "general": "General",
+    "unlockedOn": "on {{date}}",
+    "empty": "No achievements here yet."
   },
   "stats": {
     "empty": "No matches recorded yet.",
-    "summary": "{{matches}} matches: {{wins}} wins, {{losses}} losses and {{draws}} draws ({{rate}}% won)",
-    "averages": "On average, {{rounds}} rounds and {{cards}} cards played per match",
     "factions": "By faction",
     "faction": "Faction",
     "played": "Matches",
@@ -547,7 +553,16 @@
     "rate": "Win rate",
     "topCards": "Most played cards",
     "cardTimes_one": "{{card}}: {{count}} time",
-    "cardTimes_other": "{{card}}: {{count}} times"
+    "cardTimes_other": "{{card}}: {{count}} times",
+    "overview": "Match summary",
+    "matches": "Matches",
+    "losses": "Losses",
+    "draws": "Draws",
+    "roundsPerMatch": "Rounds per match",
+    "cardsPerMatch": "Cards per match",
+    "emptyHint": "Play against the computer, the campaign, the daily challenge or online to see your statistics.",
+    "times_one": "{{count}} time",
+    "times_other": "{{count}} times"
   },
   "tournaments": {
     "menu": "Tournaments",

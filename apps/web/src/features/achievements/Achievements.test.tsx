@@ -55,13 +55,24 @@ describe('AchievementsPage', () => {
     expect(within(veteran).getByText(/Recompensa: Foltest/)).toBeInTheDocument();
   });
 
+  it('groups the achievements and filters the unlocked ones', async () => {
+    online(true);
+    renderWithProviders(<AchievementsPage />);
+    expect(await screen.findByRole('region', { name: 'Gerais' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Reinos do Norte' })).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: /^Obtidas/ }));
+    expect(screen.getByRole('listitem', { name: 'Primeira vitória' })).toBeInTheDocument();
+    expect(screen.queryByRole('listitem', { name: 'Veterano do Norte' })).not.toBeInTheDocument();
+  });
+
   it('shows the statistics in their tab', async () => {
     online(true);
     renderWithProviders(<AchievementsPage />);
     await userEvent.click(await screen.findByRole('tab', { name: 'Estatísticas' }));
-    expect(
-      await screen.findByText('3 partidas: 2 vitórias, 1 derrotas e 0 empates (67% de vitórias)'),
-    ).toBeInTheDocument();
+    const overview = await screen.findByLabelText('Resumo das partidas');
+    expect(overview).toHaveTextContent('Partidas3');
+    expect(overview).toHaveTextContent('Aproveitamento67%');
     const factions = screen.getByRole('table');
     expect(within(factions).getByRole('row', { name: /Reinos do Norte 3 2 67%/ })).toBeVisible();
     expect(screen.getByRole('region', { name: 'Cartas mais jogadas' })).toHaveTextContent(

@@ -27,7 +27,7 @@ export const CardFilterBar = ({ current, counts, onChange }: CardFilterBarProps)
           type="button"
           aria-pressed={filter === current}
           onClick={() => onChange(filter)}
-          className={cn('collection-filter', filter === current && 'collection-filter-active')}
+          className={cn('page-filter', filter === current && 'page-filter-active')}
         >
           <CardGroupIcon filter={filter} className="size-[1.5cqw]" />
           {groupText(filter)}
