@@ -14,31 +14,25 @@ export const CardModeChoice = ({ value, hasAccount, onChange }: CardModeChoicePr
   const titleId = useId();
 
   return (
-    <div className="flex flex-col items-center gap-[0.3cqw]">
-      <h3 id={titleId} className="text-[0.95cqw] text-gold">
+    <div className="option-group">
+      <h3 id={titleId} className="option-title">
         {translate('cardMode.title')}
       </h3>
-      <div role="radiogroup" aria-labelledby={titleId} className="flex gap-[0.4cqw]">
+      <div role="radiogroup" aria-labelledby={titleId} className="option-choices">
         {CARD_MODES.map((mode) => (
           <button
             key={mode}
             type="button"
             role="radio"
             aria-checked={value === mode}
-            title={translate(`cardMode.hint.${mode}`)}
             onClick={() => onChange(mode)}
-            className={cn(
-              'cursor-pointer rounded border px-[0.6cqw] py-[0.15cqw] text-[0.95cqw] transition-colors',
-              value === mode
-                ? 'border-gold bg-gold/20 text-gold-light'
-                : 'border-gold/30 text-parchment hover:border-gold/70',
-            )}
+            className={cn('option-choice', value === mode && 'option-choice-active')}
           >
             {translate(`cardMode.${mode}`)}
           </button>
         ))}
       </div>
-      <p className="max-w-[18cqw] text-[0.8cqw] text-[tan]">
+      <p className="option-hint">
         {value === 'collection' && !hasAccount
           ? translate('cardMode.needAccount')
           : translate(`cardMode.hint.${value}`)}

@@ -1,4 +1,4 @@
-import { useRef, type ChangeEvent } from 'react';
+import { useRef, type ChangeEvent, type ReactNode } from 'react';
 import { reportError } from '@/shared/lib/report-error';
 
 interface FileButtonProps {
@@ -6,9 +6,10 @@ interface FileButtonProps {
   onText: (text: string) => void;
   onError?: () => void;
   className?: string;
+  children?: ReactNode;
 }
 
-export const FileButton = ({ label, onText, onError, className }: FileButtonProps) => {
+export const FileButton = ({ label, onText, onError, className, children }: FileButtonProps) => {
   const input = useRef<HTMLInputElement>(null);
 
   const readFile = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -25,8 +26,13 @@ export const FileButton = ({ label, onText, onError, className }: FileButtonProp
 
   return (
     <>
-      <button type="button" className={className} onClick={() => input.current?.click()}>
-        {label}
+      <button
+        type="button"
+        className={className}
+        onClick={() => input.current?.click()}
+        {...(children && { title: label })}
+      >
+        {children ?? label}
       </button>
       <input
         ref={input}

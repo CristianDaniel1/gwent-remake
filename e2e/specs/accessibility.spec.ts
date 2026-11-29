@@ -115,7 +115,7 @@ const SCREENS: Screen[] = [
     name: 'account',
     open: async (page) => {
       await page.goto('/account');
-      await expect(page.getByRole('heading', { name: 'Conta' })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Conta', level: 1 })).toBeVisible();
     },
   },
 ];

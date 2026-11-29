@@ -1,6 +1,6 @@
 import type { CardDef } from '@gwent/engine';
 import { AnimatePresence } from 'motion/react';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCardText } from '@/shared/i18n/useCardText';
 import { matchesFilter } from '../lib/filters';
@@ -15,9 +15,10 @@ interface CardPanelProps {
   cards: readonly PanelCard[];
   actionLabel: (name: string) => string;
   onCardClick: (def: CardDef) => void;
+  actions?: ReactNode;
 }
 
-export const CardPanel = ({ title, cards, actionLabel, onCardClick }: CardPanelProps) => {
+export const CardPanel = ({ title, cards, actionLabel, onCardClick, actions }: CardPanelProps) => {
   const { t: translate } = useTranslation('game');
   const cardText = useCardText();
   const [filter, setFilter] = useState<CardFilter>('all');
@@ -26,7 +27,10 @@ export const CardPanel = ({ title, cards, actionLabel, onCardClick }: CardPanelP
   return (
     <section aria-label={title} className="flex min-h-0 flex-col gap-[0.6cqw]">
       <header>
-        <h2 className="text-[1.6cqw] text-gold-light">{title}</h2>
+        <div className="flex items-center justify-between gap-[1cqw]">
+          <h2 className="text-[1.6cqw] text-gold-light">{title}</h2>
+          {actions}
+        </div>
         <p className="text-[0.95cqw] text-[tan] uppercase">
           {translate(FILTER_LABELS[filter] as never) as unknown as string}
         </p>

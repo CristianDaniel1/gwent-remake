@@ -12,6 +12,7 @@ import { BackButton } from '@/shared/ui/BackButton';
 import { Stage } from '@/shared/ui/Stage';
 import { CampaignDeckNote } from './components/CampaignDeckNote';
 import { CardPanel } from './components/CardPanel';
+import { DeckActions } from './components/DeckActions';
 import { DeckSummary } from './components/DeckSummary';
 import { FactionHeader } from './components/FactionHeader';
 import { OpponentPicker } from './components/OpponentPicker';
@@ -82,12 +83,7 @@ export const DeckBuilderPage = () => {
         </button>
 
         <div className="col-span-3">
-          <FactionHeader
-            deck={deck}
-            onFaction={setFaction}
-            onImport={importOwnDeck}
-            onLoadCode={loadDeckCode}
-          />
+          <FactionHeader deck={deck} onFaction={setFaction} />
           {message && (
             <p role="status" className="mt-[0.4cqw] text-center text-[1cqw] text-amber-300">
               {message}
@@ -130,6 +126,7 @@ export const DeckBuilderPage = () => {
 
         <CardPanel
           title={translateGame('deck.cardsInDeck')}
+          actions={<DeckActions deck={deck} onImport={importOwnDeck} onLoadCode={loadDeckCode} />}
           cards={deckCards(deck)}
           actionLabel={(name) => translate('deckBuilder.removeCard', { card: name })}
           onCardClick={(def) => {

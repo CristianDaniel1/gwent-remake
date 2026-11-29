@@ -1,4 +1,5 @@
 import { FACTIONS, type Faction } from '@gwent/engine';
+import { LayoutGrid } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { sfx } from '@/shared/audio/audio-manager';
 import { useFactionText } from '@/shared/i18n/useFactionText';
@@ -10,9 +11,10 @@ import { FactionStepButton } from './FactionStepButton';
 interface FactionSwitcherProps {
   faction: Faction;
   onFaction: (faction: Faction) => void;
+  onPick: () => void;
 }
 
-export const FactionSwitcher = ({ faction, onFaction }: FactionSwitcherProps) => {
+export const FactionSwitcher = ({ faction, onFaction, onPick }: FactionSwitcherProps) => {
   const { t: translate } = useTranslation('game');
   const factionText = useFactionText();
   const previous = stepFaction(faction, -1);
@@ -51,17 +53,28 @@ export const FactionSwitcher = ({ faction, onFaction }: FactionSwitcherProps) =>
           onClick={() => change(next)}
         />
       </div>
-      <div aria-hidden className="flex gap-[0.45cqw]">
+      <button
+        type="button"
+        title={translate('deck.changeFaction')}
+        onClick={onPick}
+        className="group flex cursor-pointer items-center gap-[0.45cqw] px-[0.4cqw] py-[0.2cqw]"
+      >
         {FACTIONS.map((dot) => (
           <span
             key={dot}
+            aria-hidden
             className={cn(
               'size-[0.45cqw] rotate-45',
               dot === faction ? 'bg-[#d6b77a]' : 'bg-[#4a4238]',
             )}
           />
         ))}
-      </div>
+        <LayoutGrid
+          aria-hidden
+          className="ml-[0.3cqw] size-[0.9cqw] text-[#a8a29a] group-hover:text-gold"
+        />
+        <span className="sr-only">{translate('deck.changeFaction')}</span>
+      </button>
     </div>
   );
 };
