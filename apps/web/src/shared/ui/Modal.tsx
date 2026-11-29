@@ -1,5 +1,7 @@
 import { m, useIsPresent } from 'motion/react';
 import { useId, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { useStageElement } from '../hooks/useStageElement';
 
 interface ModalProps {
   title: string;
@@ -10,7 +12,8 @@ interface ModalProps {
 export const Modal = ({ title, children, footer }: ModalProps) => {
   const titleId = useId();
   const isPresent = useIsPresent();
-  return (
+  const stage = useStageElement();
+  const overlay = (
     <m.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
@@ -36,4 +39,5 @@ export const Modal = ({ title, children, footer }: ModalProps) => {
       </div>
     </m.div>
   );
+  return stage ? createPortal(overlay, stage) : overlay;
 };
