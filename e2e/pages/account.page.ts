@@ -22,13 +22,13 @@ export class AccountPage {
   }
 
   /**
-   * Text that shows who is signed in.
+   * Heading with the name of the signed-in account on the account page.
    *
    * @param name - Account name.
-   * @returns The locator of the text.
+   * @returns The locator of the heading.
    */
   signedInAs(name: string): Locator {
-    return this.page.getByText(`Conectado como ${name}`);
+    return this.page.getByRole('heading', { name, exact: true });
   }
 
   /**

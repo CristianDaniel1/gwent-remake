@@ -138,8 +138,6 @@
     "signUp": "Criar conta",
     "username": "Nome de usuário",
     "password": "Senha",
-    "rules_one": "Nome de usuário: 3 a 20 letras, números ou _. Senha: pelo menos {{count}} caractere. Não há como recuperar a senha, então guarde-a bem.",
-    "rules_other": "Nome de usuário: 3 a 20 letras, números ou _. Senha: pelo menos {{count}} caracteres. Não há como recuperar a senha, então guarde-a bem.",
     "signedInAs": "Conectado como {{name}}",
     "signOut": "Sair da conta",
     "errors": {
@@ -149,7 +147,37 @@
       "tooManyAttempts": "Muitas tentativas. Espere um minuto e tente de novo."
     },
     "toRegister": "Ainda não tem conta? Criar uma",
-    "toLogin": "Já tem conta? Entrar"
+    "toLogin": "Já tem conta? Entrar",
+    "heading": {
+      "login": "Entrar na conta",
+      "register": "Criar uma conta"
+    },
+    "showPassword": "Mostrar senha",
+    "hidePassword": "Esconder senha",
+    "ruleUsername": "3 a 20 letras, números ou _",
+    "rulePassword_one": "Senha com pelo menos {{count}} caractere",
+    "rulePassword_other": "Senha com pelo menos {{count}} caracteres",
+    "noRecovery": "Não há como recuperar a senha, então guarde-a bem.",
+    "benefitsTitle": "O que a conta guarda",
+    "benefits": {
+      "decks": "Seus baralhos no servidor",
+      "history": "O histórico e os replays das partidas",
+      "collection": "Cartas ganhas nas vitórias e na campanha",
+      "achievements": "Conquistas e estatísticas",
+      "daily": "Sua posição no ranking do desafio diário",
+      "tournaments": "Torneios com outros jogadores"
+    },
+    "optional": "Sem conta, o resto do jogo continua liberado.",
+    "memberSince": "Membro desde {{date}}",
+    "statsTitle": "Resumo da conta",
+    "stats": {
+      "matches": "Partidas",
+      "wins": "Vitórias",
+      "rate": "Aproveitamento",
+      "cards": "Cartas",
+      "achievements": "Conquistas"
+    },
+    "shortcuts": "Atalhos da conta"
   },
   "history": {
     "menu": "Histórico",

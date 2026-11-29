@@ -138,8 +138,6 @@
     "signUp": "Crear cuenta",
     "username": "Nombre de usuario",
     "password": "Contraseña",
-    "rules_one": "Nombre de usuario: de 3 a 20 letras, números o _. Contraseña: al menos {{count}} carácter. No hay forma de recuperar la contraseña, así que guárdala bien.",
-    "rules_other": "Nombre de usuario: de 3 a 20 letras, números o _. Contraseña: al menos {{count}} caracteres. No hay forma de recuperar la contraseña, así que guárdala bien.",
     "signedInAs": "Conectado como {{name}}",
     "signOut": "Cerrar sesión",
     "errors": {
@@ -149,7 +147,37 @@
       "tooManyAttempts": "Demasiados intentos. Espera un minuto y vuelve a intentarlo."
     },
     "toRegister": "¿Aún no tienes cuenta? Crea una",
-    "toLogin": "¿Ya tienes cuenta? Entra"
+    "toLogin": "¿Ya tienes cuenta? Entra",
+    "heading": {
+      "login": "Entrar en la cuenta",
+      "register": "Crear una cuenta"
+    },
+    "showPassword": "Mostrar contraseña",
+    "hidePassword": "Ocultar contraseña",
+    "ruleUsername": "De 3 a 20 letras, números o _",
+    "rulePassword_one": "Contraseña con al menos {{count}} carácter",
+    "rulePassword_other": "Contraseña con al menos {{count}} caracteres",
+    "noRecovery": "No hay forma de recuperar la contraseña, así que guárdala bien.",
+    "benefitsTitle": "Lo que guarda la cuenta",
+    "benefits": {
+      "decks": "Tus mazos en el servidor",
+      "history": "El historial y las repeticiones de tus partidas",
+      "collection": "Cartas ganadas en las partidas y en la campaña",
+      "achievements": "Logros y estadísticas",
+      "daily": "Tu posición en el ranking del desafío diario",
+      "tournaments": "Torneos con otros jugadores"
+    },
+    "optional": "Sin cuenta, el resto del juego sigue disponible.",
+    "memberSince": "Miembro desde {{date}}",
+    "statsTitle": "Resumen de la cuenta",
+    "stats": {
+      "matches": "Partidas",
+      "wins": "Victorias",
+      "rate": "Porcentaje",
+      "cards": "Cartas",
+      "achievements": "Logros"
+    },
+    "shortcuts": "Atajos de la cuenta"
   },
   "history": {
     "menu": "Historial",

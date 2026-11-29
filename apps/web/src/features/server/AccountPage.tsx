@@ -4,6 +4,7 @@ import { ONLINE_MENU_PATH } from '@/shared/constants/routes';
 import { BackButton } from '@/shared/ui/BackButton';
 import { Stage } from '@/shared/ui/Stage';
 import { useAccount } from './api/queries';
+import { AccountBenefits } from './components/AccountBenefits';
 import { AccountForm } from './components/AccountForm';
 import { AccountStatus } from './components/AccountStatus';
 
@@ -17,12 +18,21 @@ export const AccountPage = () => {
     if (!online) return <p className="max-w-[40cqw] text-center">{translate('server.offline')}</p>;
     if (failed) return <p role="alert">{translate('server.error')}</p>;
     if (profile) return <AccountStatus profile={profile} />;
-    return <AccountForm />;
+    return (
+      <div className="flex flex-1 items-center gap-[5cqw]">
+        <AccountBenefits />
+        <AccountForm hideIntro />
+      </div>
+    );
   };
 
   return (
     <Stage scene="history">
-      <div className="absolute inset-0 flex flex-col items-center gap-[1.5cqw] overflow-y-auto bg-black/80 px-[4cqw] py-[3cqw]">
+      <div
+        aria-hidden
+        className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_40%,rgba(0,0,0,0.5),rgba(0,0,0,0.92)_80%)]"
+      />
+      <div className="absolute inset-0 flex flex-col items-center gap-[1.5cqw] overflow-y-auto px-[4cqw] py-[2cqw]">
         <BackButton onClick={() => void navigate(ONLINE_MENU_PATH)} />
         <h1 className="text-[2.4cqw] text-gold">{translate('account.title')}</h1>
         {content()}

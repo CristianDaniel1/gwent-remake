@@ -138,8 +138,6 @@
     "signUp": "Create account",
     "username": "Username",
     "password": "Password",
-    "rules_one": "Username: 3 to 20 letters, digits or _. Password: at least {{count}} character. There is no way to recover the password, so keep it safe.",
-    "rules_other": "Username: 3 to 20 letters, digits or _. Password: at least {{count}} characters. There is no way to recover the password, so keep it safe.",
     "signedInAs": "Signed in as {{name}}",
     "signOut": "Sign out",
     "errors": {
@@ -149,7 +147,37 @@
       "tooManyAttempts": "Too many attempts. Wait a minute and try again."
     },
     "toRegister": "No account yet? Create one",
-    "toLogin": "Already have an account? Sign in"
+    "toLogin": "Already have an account? Sign in",
+    "heading": {
+      "login": "Sign in to your account",
+      "register": "Create an account"
+    },
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "ruleUsername": "3 to 20 letters, digits or _",
+    "rulePassword_one": "Password with at least {{count}} character",
+    "rulePassword_other": "Password with at least {{count}} characters",
+    "noRecovery": "There is no way to recover the password, so keep it safe.",
+    "benefitsTitle": "What the account keeps",
+    "benefits": {
+      "decks": "Your decks on the server",
+      "history": "The history and replays of your matches",
+      "collection": "Cards won in matches and in the campaign",
+      "achievements": "Achievements and statistics",
+      "daily": "Your place in the daily challenge ranking",
+      "tournaments": "Tournaments with other players"
+    },
+    "optional": "Without an account, the rest of the game stays open.",
+    "memberSince": "Member since {{date}}",
+    "statsTitle": "Account summary",
+    "stats": {
+      "matches": "Matches",
+      "wins": "Wins",
+      "rate": "Win rate",
+      "cards": "Cards",
+      "achievements": "Achievements"
+    },
+    "shortcuts": "Account shortcuts"
   },
   "history": {
     "menu": "History",

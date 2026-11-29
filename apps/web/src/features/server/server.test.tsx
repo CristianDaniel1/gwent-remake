@@ -111,7 +111,7 @@ describe('account', () => {
     expect(screen.getByText(/Não há como recuperar a senha/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Criar conta' }));
 
-    expect(await screen.findByText('Conectado como Ciri')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Ciri' })).toBeInTheDocument();
     expect(sent).toEqual({ username: 'Ciri', password: PASSWORD, claimProfileId: PROFILE.id });
     expect(localStorage.getItem(LEGACY_PROFILE_KEY)).toBeNull();
   });
