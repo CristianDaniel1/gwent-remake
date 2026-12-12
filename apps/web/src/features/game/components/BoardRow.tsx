@@ -1,6 +1,6 @@
 import type { CardInstanceId, CombatRow, GameState, PlayerId, RowScore } from '@gwent/engine';
 import { useTranslation } from 'react-i18next';
-import { cardKey, targetKey } from '../hooks/useHumanControls';
+import { cardKey, targetKey } from '../lib/targets';
 import type { Targets } from '../interfaces/controls';
 import type { WeatherKind } from '../interfaces/board';
 import { boxIn, coinRect, box } from '../lib/layout';
