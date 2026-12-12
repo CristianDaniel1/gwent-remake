@@ -1,30 +1,41 @@
 # <img src="apps/web/public/favicon.svg" alt="" width="36" align="absmiddle" /> Gwent Remake
 
 Remake do Gwent do The Witcher 3 em React + TypeScript: partidas contra o computador (três níveis de
-dificuldade e regras extras), multiplayer com espectadores, replays e histórico.
+dificuldade e regras especiais), campanha, desafio diário, multiplayer com espectadores, torneios
+entre amigos, coleção de cartas, conquistas, replays e histórico.
 
-![Partida em andamento contra o computador, com a carta Olgierd von Everec ampliada e a descrição das habilidades dela](docs/images/board.jpg)
+![Partida em andamento contra o computador, com geada nas fileiras e a carta Geralt de Rívia ampliada com a descrição das habilidades dela](docs/images/board.jpg)
 
 <table>
   <tr>
-    <td width="33%"><img src="docs/images/card-details.jpg" alt="Carrossel de detalhes das cartas da mão" /></td>
+    <td width="33%"><img src="docs/images/menu.jpg" alt="Menu inicial" /></td>
     <td width="33%"><img src="docs/images/deck-builder.jpg" alt="Montador de baralho dos Reinos do Norte" /></td>
+    <td width="33%"><img src="docs/images/card-details.jpg" alt="Carrossel de detalhes das cartas da mão" /></td>
+  </tr>
+  <tr>
+    <td align="center">Menu</td>
+    <td align="center">Montador de baralho</td>
+    <td align="center">Detalhes das cartas</td>
+  </tr>
+  <tr>
+    <td width="33%"><img src="docs/images/campaign.jpg" alt="Campanha da taverna com 3 de 8 oponentes vencidos" /></td>
+    <td width="33%"><img src="docs/images/daily.jpg" alt="Desafio diário com os baralhos do dia, tentativas e melhor margem" /></td>
     <td width="33%"><img src="docs/images/replay.jpg" alt="Replay com linha do tempo, marcas das rodadas e a sugestão do bot" /></td>
   </tr>
   <tr>
-    <td align="center">Detalhes das cartas</td>
-    <td align="center">Montador de baralho</td>
+    <td align="center">Campanha da taverna</td>
+    <td align="center">Desafio diário</td>
     <td align="center">Replays</td>
   </tr>
   <tr>
-    <td width="33%"><img src="docs/images/match-options.jpg" alt="Opções da partida: dificuldade do computador e mutadores" /></td>
-    <td width="33%"><img src="docs/images/spectator.jpg" alt="Espectador assistindo uma partida online ao vivo, sem ver a mão de nenhum jogador" /></td>
-    <td width="33%"></td>
+    <td width="33%"><img src="docs/images/tournament.jpg" alt="Chaveamento de um torneio de 4 jogadores" /></td>
+    <td width="33%"><img src="docs/images/collection.jpg" alt="Coleção de cartas da conta, por facção" /></td>
+    <td width="33%"><img src="docs/images/achievements.jpg" alt="Conquistas com progresso e líderes de recompensa" /></td>
   </tr>
   <tr>
-    <td align="center">Dificuldade e mutadores</td>
-    <td align="center">Espectador ao vivo</td>
-    <td></td>
+    <td align="center">Torneio entre amigos</td>
+    <td align="center">Coleção</td>
+    <td align="center">Conquistas</td>
   </tr>
 </table>
 
@@ -33,8 +44,8 @@ dificuldade e regras extras), multiplayer com espectadores, replays e histórico
 Além do jogo original, o projeto tem:
 
 - **Contra o computador:** três níveis de dificuldade (Fácil, Normal e Difícil, que simula as
-  jogadas antes de decidir) e **mutadores**, regras extras como Mãos cheias e Clima persistente.
-- **Multiplayer online:** salas por código (com mutadores), partida rápida, reações rápidas,
+  jogadas antes de decidir) e **regras especiais**, como Mãos cheias e Clima persistente.
+- **Multiplayer online:** salas por código (com regras especiais), partida rápida, reações rápidas,
   reconexão ao recarregar a página e **espectadores**. O servidor é a autoridade: valida cada jogada e só envia a cada jogador o que
   ele pode ver.
 - **Replays:** linha do tempo com as rodadas, velocidade, troca de lado, a sugestão do bot para cada
@@ -58,7 +69,7 @@ Além do jogo original, o projeto tem:
 ## Requisitos
 
 - Node 22+ e pnpm (`npm i -g pnpm`)
-- Opcional: Docker Desktop (servidor: perfis, histórico, multiplayer)
+- Opcional: Docker Desktop (servidor: contas, multiplayer, torneios, coleção, conquistas, histórico)
 
 ## Começando
 
@@ -84,10 +95,10 @@ Adminer (ver o banco) em http://localhost:8080. `pnpm db:down` para tudo.
 **Variáveis de ambiente.** O `pnpm db:setup` cria dois arquivos `.env` a partir dos `.env.example`
 (nenhum `.env` vai para o git):
 
-| Arquivo            | Variáveis                                                                                                          |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| `.env`             | Postgres e Adminer no Docker: `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `POSTGRES_PORT`, `ADMINER_PORT` |
-| `apps/server/.env` | API: `DATABASE_URL` (montada com os valores do `.env` da raiz), `PORT`, `WEB_ORIGIN` (origem liberada no CORS)     |
+| Arquivo            | Variáveis                                                                                                                                                                                                         |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.env`             | Postgres e Adminer no Docker: `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `POSTGRES_PORT`, `ADMINER_PORT`                                                                                                |
+| `apps/server/.env` | API: `DATABASE_URL` (montada com os valores do `.env` da raiz), `PORT`, `WEB_ORIGIN` (origem liberada no CORS), `AUTH_RATE_LIMIT` (tentativas de login por minuto), `TRUST_PROXY` (proxies na frente do servidor) |
 
 Os valores padrão (`gwent`/`gwent`, porta 5433) servem só para desenvolvimento. Para trocar, copie
 `.env.example` para `.env` e edite **antes** do primeiro `pnpm db:setup`. O Postgres só aplica
@@ -98,15 +109,16 @@ local), apague o `apps/server/.env` e rode `pnpm db:setup` de novo.
 
 - **Menu → Jogar contra o computador** abre o montador de baralho; **Iniciar jogo** começa.
   Em **Opções da partida** ficam a **dificuldade** — Fácil (às vezes joga uma carta qualquer), Normal
-  (equilibrado: avalia cada carta antes de jogar) ou Difícil (simula as jogadas antes de decidir; ~1 s por jogada) — e os
-  **mutadores**: Mãos cheias (12 cartas), Sem líderes, Inspiração (+1 numa unidade a cada jogada) e
-  Clima persistente.
+  (equilibrado: avalia cada carta antes de jogar) ou Difícil (simula as jogadas antes de decidir; ~1 s por jogada) — as
+  **Cartas** (todas ou só a sua coleção) e as **regras especiais**: Mãos cheias (12 cartas), Sem
+  líderes, Inspiração (+1 numa unidade a cada jogada) e Clima persistente.
 - **Mouse:** clique numa carta da mão e depois na fileira/alvo destacado. Clique numa carta do
   tabuleiro (ou no cemitério), clique direito em qualquer carta ou tecla **V** para ver em detalhe.
-- **Teclado:** ←/→ andam pela mão, Enter seleciona/joga, ↑/↓ trocam o alvo, Esc cancela,
+- **Teclado:** ←/→ (ou A/D) andam pela mão, Enter seleciona/joga, ↑/↓ trocam o alvo, Esc cancela,
   **segure P** (1 s) para passar, L usa o líder, **H** mostra todos os atalhos.
 - **Controle** (Xbox, PlayStation etc.): direcional move, A confirma, B cancela, **segure X** para
-  passar, Y mostra detalhes, LT/RT usam o líder. Nos menus, o direcional move o foco e A clica.
+  passar, Y mostra detalhes, LB/RB andam pela mão, LT/RT usam o líder, Back/Start mostram os atalhos.
+  Nos menus, o direcional move o foco e A clica.
 - **Código do baralho** (no montador) mostra o código do baralho atual para copiar e carrega um
   baralho colando o código de outra pessoa.
 - **Desafio diário:** a mesma partida para todos no dia (seed, baralhos e regras saem da data).
@@ -129,7 +141,8 @@ local), apague o `apps/server/.env` e rode `pnpm db:setup` de novo.
   uma partida desbloqueia uma conquista. A aba **Estatísticas** mostra vitórias por facção, as cartas
   mais jogadas e as médias de rodadas e de cartas por partida.
 - `/game?seed=123` repete a mesma partida (útil para reproduzir bugs).
-- **Configurações** (menu ou engrenagem): idioma (pt-BR, en, es), notificações, sons e música.
+- **Configurações** (menu ou engrenagem): idioma (pt-BR, en, es; navegador em português de Portugal
+  usa pt-BR), notificações, sons, volume e música.
 
 ### Com o servidor
 
@@ -141,7 +154,7 @@ local), apague o `apps/server/.env` e rode `pnpm db:setup` de novo.
   navegador.
 - **Partida online** (Jogar online): sala com código de 5 letras, entrar pelo código ou partida rápida. Para testar
   sozinho, abra duas abas. Cada jogador só recebe o que pode ver. Em **Regras da sala**, quem cria
-  a sala escolhe mutadores (a partida rápida não usa mutadores); quem entra vê as regras no tabuleiro.
+  a sala escolhe as regras especiais e o modo de cartas (a partida rápida usa as regras normais); quem entra vê as regras no tabuleiro.
 - **Ranking do desafio diário:** com uma conta, cada vitória é enviada; o servidor
   reproduz a partida para conferir e guarda a melhor margem do dia.
 - **Reações** (balão no canto esquerdo do tabuleiro): Olá!, Boa jogada!, Obrigado!, Hmm… e Ops!,
@@ -159,7 +172,7 @@ local), apague o `apps/server/.env` e rode `pnpm db:setup` de novo.
 
 Qualquer partida pode ser assistida de novo, jogada por jogada: **Assistir replay** na tela final
 (contra o computador, sem servidor) ou ▶ no **Histórico**. Tem linha do tempo com as rodadas,
-velocidade, troca de lado, a sugestão do bot para cada jogada e **Exportar** (arquivo .json que se
+velocidade, troca de lado, a sugestão do bot para cada jogada e **Exportar replay** (arquivo .json que se
 abre em **Histórico → Abrir arquivo de replay**). Atalhos: Espaço/Enter, ←/→, Home/End.
 
 ## Scripts
@@ -167,11 +180,13 @@ abre em **Histórico → Abrir arquivo de replay**). Atalhos: Espaço/Enter, ←
 | Comando                               | O que faz                                                            |
 | ------------------------------------- | -------------------------------------------------------------------- |
 | `pnpm dev` / `pnpm dev:all`           | front / front + servidor em modo desenvolvimento                     |
+| `pnpm dev:server`                     | só o servidor em modo desenvolvimento                                |
 | `pnpm test` / `pnpm test:watch`       | testes unitários (Vitest)                                            |
 | `pnpm e2e` / `pnpm e2e:ui`            | testes e2e (Playwright) / modo interativo                            |
+| `pnpm e2e:install` / `e2e:report`     | instalar o Chromium do Playwright / abrir o último relatório         |
 | `pnpm verify`                         | formatação, lint, tipos, testes unitários e build (o mesmo que o CI) |
 | `pnpm verify:all`                     | `verify` + e2e                                                       |
-| `pnpm lint` / `pnpm format`           | ESLint / Prettier                                                    |
+| `pnpm lint` / `pnpm format`           | ESLint / Prettier (`format:check` só confere)                        |
 | `pnpm typecheck` / `pnpm build`       | TypeScript / build de produção                                       |
 | `pnpm db:setup` / `db:up` / `db:down` | preparar / subir / parar o Postgres no Docker                        |
 
