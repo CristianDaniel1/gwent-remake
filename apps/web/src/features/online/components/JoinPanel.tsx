@@ -60,7 +60,7 @@ export const JoinPanel = ({ deck }: JoinPanelProps) => {
           <Button
             variant="primary"
             disabled={connecting}
-            onClick={() => void quickMatch(playerName, deck)}
+            onClick={() => void quickMatch({ name: playerName, deck })}
           >
             {translate('online.findMatch')}
           </Button>
@@ -81,14 +81,14 @@ export const JoinPanel = ({ deck }: JoinPanelProps) => {
           <Button
             variant="primary"
             disabled={connecting}
-            onClick={() => void createRoom(playerName, deck, mutators, cardMode)}
+            onClick={() => void createRoom({ name: playerName, deck, mutators, cardMode })}
           >
             {translate('online.createRoom')}
           </Button>
         </LobbyCard>
         <JoinRoomCard
           disabled={connecting}
-          onJoin={(code) => void joinRoom(code, playerName, deck)}
+          onJoin={(code) => void joinRoom({ code, name: playerName, deck })}
           onWatch={(code) => void watch(code)}
         />
       </div>

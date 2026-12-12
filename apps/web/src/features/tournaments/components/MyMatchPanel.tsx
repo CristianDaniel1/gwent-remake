@@ -72,7 +72,7 @@ export const MyMatchPanel = ({ tournament, match, profile, checkedAt }: MyMatchP
         <Button
           variant="primary"
           disabled={phase === 'connecting'}
-          onClick={() => void playTournament(match.id, profile.name, deck)}
+          onClick={() => void playTournament({ matchId: match.id, name: profile.name, deck })}
         >
           {translate('tournaments.play')}
         </Button>

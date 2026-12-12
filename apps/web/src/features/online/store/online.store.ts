@@ -1,22 +1,18 @@
 import { opponentOf, type GameAction } from '@gwent/engine';
 import type { Ack, JoinedRoom, RoomEmote, RoomView } from '@gwent/shared';
-import { io } from 'socket.io-client';
 import { create } from 'zustand';
 import { useGameStore } from '@/features/game';
 import { reportError } from '@/shared/lib/report-error';
 import { LIVE_ROOMS_TIMEOUT_MS, MOVE_TIMEOUT_MS, REQUEST_TIMEOUT_MS } from '../constants/online';
 import { NO_EMOTES } from '../constants/emotes';
 import type { GameSocket, OnlineState } from '../interfaces/online';
+import { createSocketClient } from '../lib/socket-client';
 import { phaseOf } from '../lib/room';
 import { readSeatToken, saveSeatToken } from '../lib/seat-token';
 
-let socket: GameSocket | null = null;
-let socketAccount: string | undefined;
-let currentAccount: string | undefined;
-let emoteSeq = 0;
-
 /** Store of the multiplayer connection, room and watched match. */
 export const useOnlineStore = create<OnlineState>()((set, get) => {
+  let emoteSeq = 0;
   const enterRoom = ({ token, room }: JoinedRoom) => {
     saveSeatToken(token);
     set({ room, phase: phaseOf(room), error: null, closedReason: null });
@@ -29,8 +25,7 @@ export const useOnlineStore = create<OnlineState>()((set, get) => {
     set((current) => ({ emotes: { ...current.emotes, [player]: { emote, seq: emoteSeq } } }));
   };
 
-  const sendMove = async (action: GameAction): Promise<boolean> => {
-    if (!socket) return false;
+  const sendMove = async (socket: GameSocket, action: GameAction): Promise<boolean> => {
     try {
       const response = await socket.timeout(MOVE_TIMEOUT_MS).emitWithAck('game:action', { action });
       if (!response.ok) console.warn('Move rejected by the server', response.error);
@@ -41,15 +36,13 @@ export const useOnlineStore = create<OnlineState>()((set, get) => {
     }
   };
 
-  const connect = (): GameSocket => {
-    if (socket) return socket;
-    socket = io({ transports: ['websocket'] });
-    socketAccount = currentAccount;
+  const listen = (socket: GameSocket) => {
     socket.on('room:joined', enterRoom);
     socket.on('room:update', (room) => set({ room, phase: phaseOf(room) }));
     socket.on('game:update', (update) => {
       const opponentName = get().room?.seats[opponentOf(update.you)]?.name ?? '';
-      useGameStore.getState().receiveOnline(update, { opponentName, send: sendMove });
+      const send = (action: GameAction) => sendMove(socket, action);
+      useGameStore.getState().receiveOnline(update, { opponentName, send });
     });
     socket.on('spectate:update', (update) =>
       set((current) => ({ watched: { ...update, seq: (current.watched?.seq ?? 0) + 1 } })),
@@ -63,13 +56,12 @@ export const useOnlineStore = create<OnlineState>()((set, get) => {
     socket.on('connect_error', () => {
       if (get().phase === 'connecting') set({ phase: 'idle', error: 'CONNECTION' });
     });
-    return socket;
   };
 
+  const client = createSocketClient({ onConnect: listen });
+
   const dropStaleSocket = () => {
-    if (!socket || socketAccount === currentAccount || get().room) return;
-    socket.disconnect();
-    socket = null;
+    if (!get().room) client.disconnectIfAccountChanged();
   };
 
   const request = async <T>(
@@ -78,7 +70,7 @@ export const useOnlineStore = create<OnlineState>()((set, get) => {
     dropStaleSocket();
     set({ phase: 'connecting', error: null, closedReason: null });
     try {
-      const response = await run(connect());
+      const response = await run(client.connect());
       if (response.ok) return response.data;
       set({ phase: 'idle', error: response.error });
     } catch (error) {
@@ -97,7 +89,7 @@ export const useOnlineStore = create<OnlineState>()((set, get) => {
     emotes: NO_EMOTES,
     opponentMuted: false,
 
-    createRoom: async (name, deck, mutators = [], cardMode = 'free') => {
+    createRoom: async ({ name, deck, mutators = [], cardMode = 'free' }) => {
       const joined = await request<JoinedRoom>((connection) =>
         connection
           .timeout(REQUEST_TIMEOUT_MS)
@@ -106,14 +98,14 @@ export const useOnlineStore = create<OnlineState>()((set, get) => {
       if (joined) enterRoom(joined);
     },
 
-    joinRoom: async (code, name, deck) => {
+    joinRoom: async ({ code, name, deck }) => {
       const joined = await request<JoinedRoom>((connection) =>
         connection.timeout(REQUEST_TIMEOUT_MS).emitWithAck('room:join', { code, name, deck }),
       );
       if (joined) enterRoom(joined);
     },
 
-    playTournament: async (matchId, name, deck) => {
+    playTournament: async ({ matchId, name, deck }) => {
       const joined = await request<JoinedRoom>((connection) =>
         connection
           .timeout(REQUEST_TIMEOUT_MS)
@@ -122,28 +114,26 @@ export const useOnlineStore = create<OnlineState>()((set, get) => {
       if (joined) enterRoom(joined);
     },
 
-    quickMatch: async (name, deck) => {
+    quickMatch: async ({ name, deck }) => {
       const queued = await request<{ waiting: number }>((connection) =>
         connection.timeout(REQUEST_TIMEOUT_MS).emitWithAck('queue:join', { name, deck }),
       );
       if (queued && get().phase === 'connecting') set({ phase: 'searching' });
     },
 
-    syncAccount: (accountId) => {
-      currentAccount = accountId;
-    },
+    syncAccount: (accountId) => client.setAccount(accountId),
 
     cancelSearch: () => {
-      socket?.emit('queue:leave');
+      client.current()?.emit('queue:leave');
       set({ phase: 'idle' });
     },
 
     rematch: () => {
-      socket?.emit('room:rematch');
+      client.current()?.emit('room:rematch');
     },
 
     leave: () => {
-      socket?.emit('room:leave');
+      client.current()?.emit('room:leave');
       saveSeatToken(null);
       set({
         phase: 'idle',
@@ -156,6 +146,7 @@ export const useOnlineStore = create<OnlineState>()((set, get) => {
     },
 
     sendEmote: async (emote) => {
+      const socket = client.current();
       if (!socket) return false;
       try {
         const response = await socket
@@ -186,7 +177,8 @@ export const useOnlineStore = create<OnlineState>()((set, get) => {
       const token = readSeatToken();
       if (!token) return false;
       try {
-        const response = await connect()
+        const response = await client
+          .connect()
           .timeout(REQUEST_TIMEOUT_MS)
           .emitWithAck('session:resume', { token });
         if (response.ok) {
@@ -210,12 +202,12 @@ export const useOnlineStore = create<OnlineState>()((set, get) => {
     },
 
     liveRooms: async () => {
-      const connection = connect();
+      const connection = client.connect();
       try {
         const response = await connection.timeout(LIVE_ROOMS_TIMEOUT_MS).emitWithAck('rooms:live');
         return response.ok ? response.data : [];
       } catch (error) {
-        if (connection === socket) reportError('online: live rooms', error);
+        if (connection === client.current()) reportError('online: live rooms', error);
         return [];
       }
     },

@@ -44,14 +44,24 @@ describe('JoinPanel', () => {
     expect(await screen.findByText('Conectado como Vesemir')).toBeInTheDocument();
     expect(screen.queryByLabelText('Seu nome')).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Criar sala' }));
-    expect(createRoom).toHaveBeenCalledWith('Vesemir', DECK, [], 'free');
+    expect(createRoom).toHaveBeenCalledWith({
+      name: 'Vesemir',
+      deck: DECK,
+      mutators: [],
+      cardMode: 'free',
+    });
   });
 
   it('creates a room without rules by default', async () => {
     const { createRoom } = renderPanel();
     await userEvent.type(screen.getByLabelText('Seu nome'), 'Geralt');
     await userEvent.click(screen.getByRole('button', { name: 'Criar sala' }));
-    expect(createRoom).toHaveBeenCalledWith('Geralt', DECK, [], 'free');
+    expect(createRoom).toHaveBeenCalledWith({
+      name: 'Geralt',
+      deck: DECK,
+      mutators: [],
+      cardMode: 'free',
+    });
   });
 
   it('creates a room with the rules chosen for it', async () => {
@@ -65,7 +75,9 @@ describe('JoinPanel', () => {
     );
 
     await userEvent.click(screen.getByRole('button', { name: 'Criar sala' }));
-    expect(createRoom).toHaveBeenCalledWith(expect.any(String), DECK, ['noLeaders'], 'free');
+    expect(createRoom).toHaveBeenCalledWith(
+      expect.objectContaining({ deck: DECK, mutators: ['noLeaders'], cardMode: 'free' }),
+    );
   });
 
   it('creates a room with the cards of the collection when chosen', async () => {
@@ -78,7 +90,9 @@ describe('JoinPanel', () => {
     ).toBeInTheDocument();
     await userEvent.click(within(dialog).getByRole('button', { name: 'Fechar' }));
     await userEvent.click(screen.getByRole('button', { name: 'Criar sala' }));
-    expect(createRoom).toHaveBeenCalledWith(expect.any(String), DECK, [], 'collection');
+    expect(createRoom).toHaveBeenCalledWith(
+      expect.objectContaining({ deck: DECK, mutators: [], cardMode: 'collection' }),
+    );
   });
 
   it('shows that a room uses only the cards of the collection', () => {
@@ -91,7 +105,7 @@ describe('JoinPanel', () => {
   it('enters the quick match without asking for rules', async () => {
     const { quickMatch } = renderPanel();
     await userEvent.click(screen.getByRole('button', { name: 'Procurar partida' }));
-    expect(quickMatch).toHaveBeenCalledWith(expect.any(String), DECK);
+    expect(quickMatch).toHaveBeenCalledWith(expect.objectContaining({ deck: DECK }));
   });
 });
 

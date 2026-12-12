@@ -19,6 +19,33 @@ export type OnlinePhase =
 
 export type OnlineError = RealtimeErrorCode | 'CONNECTION';
 
+/** Who enters a room: the player's name and deck. */
+export interface RoomEntry {
+  name: string;
+  deck: DeckList;
+}
+
+export interface CreateRoomInput extends RoomEntry {
+  /** Match rules of the room. */
+  mutators?: readonly string[];
+  /** Cards the decks may use (free by default). */
+  cardMode?: CardMode;
+}
+
+export interface JoinRoomInput extends RoomEntry {
+  code: string;
+}
+
+export interface PlayTournamentInput extends RoomEntry {
+  /** Tournament match id. */
+  matchId: string;
+}
+
+/** The latest view of a watched match; seq tells two updates apart. */
+export interface WatchedUpdate extends SpectatorUpdate {
+  seq: number;
+}
+
 /** A reaction on screen; seq tells two equal reactions apart. */
 export interface ShownEmote {
   emote: EmoteId;
@@ -30,7 +57,7 @@ export interface OnlineState {
   room: RoomView | null;
   error: OnlineError | null;
   closedReason: RoomClosedReason | null;
-  watched: (SpectatorUpdate & { seq: number }) | null;
+  watched: WatchedUpdate | null;
   /** Reaction on screen for each seat. */
   emotes: Record<PlayerId, ShownEmote | null>;
   /** Hides the opponent's reactions. */
@@ -38,40 +65,27 @@ export interface OnlineState {
   /**
    * Creates a private room and joins it.
    *
-   * @param name - Player name.
-   * @param deck - Player deck.
-   * @param mutators - Match rules of the room.
-   * @param cardMode - Cards the decks may use (free by default).
+   * @param input - Player, deck and the rules of the room.
    */
-  createRoom(
-    name: string,
-    deck: DeckList,
-    mutators?: readonly string[],
-    cardMode?: CardMode,
-  ): Promise<void>;
+  createRoom(input: CreateRoomInput): Promise<void>;
   /**
    * Joins a room by its code.
    *
-   * @param code - Room code.
-   * @param name - Player name.
-   * @param deck - Player deck.
+   * @param input - Room code, player and deck.
    */
-  joinRoom(code: string, name: string, deck: DeckList): Promise<void>;
+  joinRoom(input: JoinRoomInput): Promise<void>;
   /**
    * Enters the room of a tournament match of the signed-in account.
    *
-   * @param matchId - Tournament match id.
-   * @param name - Player name.
-   * @param deck - Player deck.
+   * @param input - Tournament match, player and deck.
    */
-  playTournament(matchId: string, name: string, deck: DeckList): Promise<void>;
+  playTournament(input: PlayTournamentInput): Promise<void>;
   /**
    * Joins the matchmaking queue.
    *
-   * @param name - Player name.
-   * @param deck - Player deck.
+   * @param input - Player and deck.
    */
-  quickMatch(name: string, deck: DeckList): Promise<void>;
+  quickMatch(input: RoomEntry): Promise<void>;
   /**
    * Tells which account is signed in. The next request outside a room opens a new connection when
    * the current one was opened by another account (or before the account was known).
