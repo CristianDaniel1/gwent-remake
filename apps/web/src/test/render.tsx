@@ -26,7 +26,7 @@ export const renderWithProviders = (
       </Providers>
     </MemoryRouter>
   );
-  return render(ui, { wrapper: Wrapper, ...options });
+  return { ...render(ui, { wrapper: Wrapper, ...options }), queryClient };
 };
 
 /**

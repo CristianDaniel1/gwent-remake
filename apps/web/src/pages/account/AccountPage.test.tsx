@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { mockSignedIn, mockSignedOut, TEST_PROFILE, unauthorized } from '@/test/account';
@@ -80,5 +80,22 @@ describe('account', () => {
     renderWithProviders(<AccountPage />);
     await userEvent.click(await screen.findByRole('button', { name: 'Sair da conta' }));
     expect(await screen.findByLabelText('Nome de usuário')).toBeInTheDocument();
+  });
+
+  it("forgets the account's data in this browser when signing out", async () => {
+    mockSignedIn();
+    apiServer.use(
+      http.get('*/api/profiles/:id/stats', () =>
+        HttpResponse.json({ matches: 4, wins: 3, factions: {}, topCards: [], averages: {} }),
+      ),
+      http.post('*/api/auth/logout', () => new HttpResponse(null, { status: 204 })),
+    );
+    const { queryClient } = renderWithProviders(<AccountPage />);
+    const accountData = () => queryClient.getQueryCache().findAll({ queryKey: ['account'] });
+    await waitFor(() => expect(accountData().length).toBeGreaterThan(0));
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Sair da conta' }));
+    await screen.findByLabelText('Nome de usuário');
+    expect(accountData()).toEqual([]);
   });
 });
