@@ -1,5 +1,5 @@
 import type { CampaignOpponent } from '@gwent/engine';
-import { useCallback, useEffect } from 'react';
+import { useEffect, useEffectEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { selectDeckOf, useDecksStore } from '@/features/deck-builder';
@@ -32,7 +32,7 @@ export const CampaignMatch = ({ opponent }: CampaignMatchProps) => {
   useBotTurn();
   useGameSounds();
 
-  const start = useCallback(() => {
+  const start = () => {
     resetUi();
     const deck = selectDeckOf(hasAccount ? 'owned' : 'free')(useDecksStore.getState());
     startMatch({
@@ -43,15 +43,17 @@ export const CampaignMatch = ({ opponent }: CampaignMatchProps) => {
       personality: opponent.personality,
       campaignOpponent: opponent.id,
     });
-  }, [opponent, hasAccount, resetUi, startMatch]);
+  };
+  // The account is read when the match starts: losing it mid-match must not restart the match.
+  const startOnOpen = useEffectEvent(start);
 
   useEffect(() => {
-    start();
+    startOnOpen();
     return () => {
       leave();
       resetUi();
     };
-  }, [start, leave, resetUi]);
+  }, [opponent, leave, resetUi]);
 
   const result = match?.state.result;
   useEffect(() => {
