@@ -4,7 +4,7 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/shared/ui/Button';
 import { TextField } from '@/shared/ui/TextField';
-import { useLogin, useRegister } from '../api/queries';
+import { useLogin, useRegister } from '../api/account';
 import type { AccountMode } from '../interfaces/account';
 import { accountErrorKey } from '../lib/account-error';
 import { AccountRules } from './AccountRules';

@@ -4,7 +4,7 @@ import { DoorOpen, Swords } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useShallow } from 'zustand/react/shallow';
-import { useSession } from '@/features/server';
+import { useSession } from '@/features/account';
 import { Button } from '@/shared/ui/Button';
 import { LobbyCard } from '@/shared/ui/LobbyCard';
 import { useOnlineStore } from '../store/online.store';

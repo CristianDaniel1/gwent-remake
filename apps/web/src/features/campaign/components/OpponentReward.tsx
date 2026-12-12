@@ -1,7 +1,7 @@
 import { findCardDef, type CampaignOpponent } from '@gwent/engine';
 import { Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useProfile } from '@/features/server';
+import { useProfile } from '@/features/account';
 import { useCardText } from '@/shared/i18n/useCardText';
 import { GameCard } from '@/shared/ui/GameCard';
 import type { OpponentStatus } from '../interfaces/campaign';

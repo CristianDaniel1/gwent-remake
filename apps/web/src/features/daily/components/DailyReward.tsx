@@ -1,7 +1,8 @@
 import { findCardDef, type Faction } from '@gwent/engine';
 import { Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useAccount, useCollection } from '@/features/server';
+import { useAccount } from '@/features/account';
+import { useCollection } from '@/features/collection';
 import { useCardText } from '@/shared/i18n/useCardText';
 import { useFactionText } from '@/shared/i18n/useFactionText';
 import { GameCard } from '@/shared/ui/GameCard';

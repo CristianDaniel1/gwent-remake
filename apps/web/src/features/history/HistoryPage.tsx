@@ -8,8 +8,8 @@ import { LoadingState } from '@/shared/ui/LoadingState';
 import { PageHeader } from '@/shared/ui/PageHeader';
 import { FileButton } from '@/shared/ui/FileButton';
 import { Stage } from '@/shared/ui/Stage';
-import { useAccount, useMatchHistory } from './api/queries';
-import { AccountForm } from './components/AccountForm';
+import { AccountForm, useAccount } from '@/features/account';
+import { useMatchHistory } from './api/queries';
 import { MatchHistory } from './components/MatchHistory';
 
 export const HistoryPage = () => {

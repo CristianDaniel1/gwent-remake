@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { useAchievements, usePlayerStats } from '@/features/server';
+import { useAchievements, usePlayerStats } from '../api/queries';
 import { LoadingState } from '@/shared/ui/LoadingState';
 import type { ProgressTab } from '../interfaces/achievements';
 import { AchievementList } from './AchievementList';

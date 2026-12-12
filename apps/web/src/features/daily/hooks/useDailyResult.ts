@@ -1,6 +1,7 @@
 import { dailyScore } from '@gwent/shared';
 import { useEffect } from 'react';
-import { useProfile, useServerStatus, useSubmitDaily } from '@/features/server';
+import { useProfile, useServerStatus } from '@/features/account';
+import { useSubmitDaily } from '../api/queries';
 import type { DailyAttempt, DailySubmissionStatus } from '../interfaces/progress';
 import { useDailyProgressStore } from '../store/daily-progress.store';
 

@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useShallow } from 'zustand/react/shallow';
 import { selectCurrentDeck, useDecksStore } from '@/features/deck-builder';
-import { useServerStatus } from '@/features/server';
+import { useServerStatus } from '@/features/account';
 import { ONLINE_MENU_PATH } from '@/shared/constants/routes';
 import { LoadingState } from '@/shared/ui/LoadingState';
 import { PageHeader } from '@/shared/ui/PageHeader';

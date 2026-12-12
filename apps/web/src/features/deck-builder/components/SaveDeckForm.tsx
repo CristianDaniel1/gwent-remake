@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useFactionText } from '@/shared/i18n/useFactionText';
 import { Button } from '@/shared/ui/Button';
 import { TextField } from '@/shared/ui/TextField';
-import { useSaveDeck, useServerDecks } from '../api/queries';
+import { useSaveDeck, useServerDecks } from '../api/server-decks';
 
 interface SaveDeckFormProps {
   deck: DeckList;

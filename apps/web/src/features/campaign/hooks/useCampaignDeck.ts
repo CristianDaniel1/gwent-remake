@@ -1,6 +1,7 @@
 import { collectionIssues, validateDeck } from '@gwent/engine';
 import { selectDeckOf, useDecksStore } from '@/features/deck-builder';
-import { useAccount, useCollection } from '@/features/server';
+import { useAccount } from '@/features/account';
+import { useCollection } from '@/features/collection';
 
 /**
  * Checks the deck the player takes to the campaign: complete, and with an account, made only of

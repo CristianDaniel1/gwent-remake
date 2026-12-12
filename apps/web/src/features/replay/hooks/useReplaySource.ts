@@ -1,6 +1,7 @@
 import { ReplayFileSchema, type ReplayFile } from '@gwent/shared';
 import { useLocation } from 'react-router';
-import { useMatchDetail, useProfile } from '@/features/server';
+import { useProfile } from '@/features/account';
+import { useMatchDetail } from '../api/queries';
 import { fromMatchDetail } from '../lib/replay-file';
 
 /**

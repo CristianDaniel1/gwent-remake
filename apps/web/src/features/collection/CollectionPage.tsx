@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { AccountForm, useAccount, useCollection } from '@/features/server';
+import { AccountForm, useAccount } from '@/features/account';
+import { useCollection } from './api/queries';
 import { ONLINE_MENU_PATH } from '@/shared/constants/routes';
 import { LoadingState } from '@/shared/ui/LoadingState';
 import { PageHeader } from '@/shared/ui/PageHeader';

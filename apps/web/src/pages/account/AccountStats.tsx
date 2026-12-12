@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
-import { useAchievements, useCollection, usePlayerStats } from '../api/queries';
-import { winRateText } from '../lib/account-stats';
+import { useAchievements, usePlayerStats } from '@/features/achievements';
+import { useCollection } from '@/features/collection';
+import { winRateText } from './win-rate';
 
 export const AccountStats = () => {
   const { t: translate } = useTranslation();

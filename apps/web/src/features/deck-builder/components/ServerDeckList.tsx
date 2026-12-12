@@ -2,7 +2,7 @@ import type { DeckList } from '@gwent/engine';
 import { Layers } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/shared/ui/EmptyState';
-import { useDeleteDeck, useServerDecks } from '../api/queries';
+import { useDeleteDeck, useServerDecks } from '../api/server-decks';
 import { ServerDeckRow } from './ServerDeckRow';
 
 interface ServerDeckListProps {

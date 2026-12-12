@@ -4,10 +4,8 @@ import { ONLINE_MENU_PATH } from '@/shared/constants/routes';
 import { LoadingState } from '@/shared/ui/LoadingState';
 import { PageHeader } from '@/shared/ui/PageHeader';
 import { Stage } from '@/shared/ui/Stage';
-import { useAccount } from './api/queries';
-import { AccountBenefits } from './components/AccountBenefits';
-import { AccountForm } from './components/AccountForm';
-import { AccountStatus } from './components/AccountStatus';
+import { AccountBenefits, AccountForm, AccountStatus, useAccount } from '@/features/account';
+import { AccountStats } from './AccountStats';
 
 export const AccountPage = () => {
   const { t: translate } = useTranslation();
@@ -23,7 +21,7 @@ export const AccountPage = () => {
           {translate('server.error')}
         </p>
       );
-    if (profile) return <AccountStatus profile={profile} />;
+    if (profile) return <AccountStatus profile={profile} stats={<AccountStats />} />;
     return (
       <div className="flex flex-1 items-center gap-[5cqw]">
         <AccountBenefits />

@@ -11,7 +11,7 @@ import {
   useGameStore,
   useUiStore,
 } from '@/features/game';
-import { useProfile } from '@/features/server';
+import { useProfile } from '@/features/account';
 import { useOpponentText } from '../hooks/useOpponentText';
 import { useCampaignStore } from '../store/campaign.store';
 

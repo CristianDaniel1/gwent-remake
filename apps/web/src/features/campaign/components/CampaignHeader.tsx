@@ -2,7 +2,7 @@ import { CAMPAIGN_OPPONENTS } from '@gwent/engine';
 import { Crown } from 'lucide-react';
 import { m } from 'motion/react';
 import { useTranslation } from 'react-i18next';
-import { useAccount } from '@/features/server';
+import { useAccount } from '@/features/account';
 
 interface CampaignHeaderProps {
   beaten: number;

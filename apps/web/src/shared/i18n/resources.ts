@@ -33,3 +33,14 @@ export const LOCALE_LOADERS: Record<
  */
 export const isLanguage = (value: unknown): value is Language =>
   typeof value === 'string' && (SUPPORTED_LANGUAGES as readonly string[]).includes(value);
+
+/**
+ * Maps a language the browser reports to the closest supported one. Every Portuguese variant
+ * (`pt`, `pt-PT`…) uses pt-BR, the only Portuguese translation; other languages are left to
+ * i18next, which already reduces `en-US` to `en`.
+ *
+ * @param language - Language code from the browser.
+ * @returns The language code to look up.
+ */
+export const toSupportedLanguage = (language: string): string =>
+  language.toLowerCase().startsWith('pt') ? 'pt-BR' : language;

@@ -1,4 +1,5 @@
-import { useCampaignProgress, useProfile } from '@/features/server';
+import { useProfile } from '@/features/account';
+import { useCampaignProgress } from '../api/queries';
 import { useCampaignStore } from '../store/campaign.store';
 
 /**

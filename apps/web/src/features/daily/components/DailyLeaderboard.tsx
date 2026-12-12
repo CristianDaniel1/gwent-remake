@@ -3,7 +3,7 @@ import { Trophy } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/shared/ui/EmptyState';
 import { LoadingState } from '@/shared/ui/LoadingState';
-import { useAccount } from '@/features/server';
+import { useAccount } from '@/features/account';
 import { cn } from '@/shared/lib/cn';
 import { formatScore } from '../lib/progress';
 

@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
-import { useProfile, useRecordMatch, useServerStatus } from '@/features/server';
+import { useProfile, useServerStatus } from '@/features/account';
+import { useRecordMatch } from '../api/queries';
 import type { BoardMatch } from '../interfaces/match';
 import type { MatchSetup } from '../interfaces/setup';
 import type { MatchRecording, RecordingStatus } from '../interfaces/recording';

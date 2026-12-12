@@ -6,7 +6,7 @@ import {
 } from '@gwent/shared';
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
-import { useProfile } from '@/features/server';
+import { useProfile } from '@/features/account';
 import { apiRequest } from '@/shared/api/http';
 import { TOURNAMENT_QUERY_KEYS, TOURNAMENT_REFRESH_MS } from '../constants/tournaments';
 

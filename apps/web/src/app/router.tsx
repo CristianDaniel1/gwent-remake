@@ -28,11 +28,13 @@ export const router = createBrowserRouter([
       },
       {
         path: 'account',
-        lazy: async () => ({ Component: (await import('@/features/server')).AccountPage }),
+        lazy: async () => ({
+          Component: (await import('@/pages/account/AccountPage')).AccountPage,
+        }),
       },
       {
         path: 'history',
-        lazy: async () => ({ Component: (await import('@/features/server')).HistoryPage }),
+        lazy: async () => ({ Component: (await import('@/features/history')).HistoryPage }),
       },
       {
         path: 'online',

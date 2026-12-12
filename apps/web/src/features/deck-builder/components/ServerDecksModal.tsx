@@ -3,8 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LoadingState } from '@/shared/ui/LoadingState';
 import { Modal } from '@/shared/ui/Modal';
-import { useAccount } from '../api/queries';
-import { AccountForm } from './AccountForm';
+import { AccountForm, useAccount } from '@/features/account';
 import { SaveDeckForm } from './SaveDeckForm';
 import { ServerDeckList } from './ServerDeckList';
 

@@ -7,6 +7,7 @@ import {
   LOCALE_LOADERS,
   NAMESPACES,
   SUPPORTED_LANGUAGES,
+  toSupportedLanguage,
   type Language,
 } from './resources';
 
@@ -42,7 +43,11 @@ export const initI18n = async (language?: Language | null): Promise<void> => {
       supportedLngs: SUPPORTED_LANGUAGES,
       fallbackLng: { es: ['en'], default: ['pt-BR'] },
       interpolation: { escapeValue: false },
-      detection: { order: ['navigator'], caches: [] },
+      detection: {
+        order: ['navigator'],
+        caches: [],
+        convertDetectedLanguage: toSupportedLanguage,
+      },
     });
 };
 

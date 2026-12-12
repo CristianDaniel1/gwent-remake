@@ -1,4 +1,5 @@
-import { useAccount, useCollection } from '@/features/server';
+import { useAccount } from '@/features/account';
+import { useCollection } from '@/features/collection';
 import { useSettingsStore } from '@/features/settings';
 import { toCardCounts } from '../lib/collection';
 

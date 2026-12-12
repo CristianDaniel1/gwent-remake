@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { AccountForm, useAccount } from '@/features/server';
+import { AccountForm, useAccount } from '@/features/account';
 import { ONLINE_MENU_PATH } from '@/shared/constants/routes';
 import { LoadingState } from '@/shared/ui/LoadingState';
 import { PageHeader } from '@/shared/ui/PageHeader';
