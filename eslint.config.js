@@ -10,6 +10,18 @@ import { oneComponentPerFile } from './eslint/one-component-per-file.js';
 const el = (type) => ({ element: { type } });
 const policy = (from, to) => ({ from: el(from), allow: to.map((t) => ({ to: el(t) })) });
 
+const PACKAGE_INTERNALS = {
+  group: ['@gwent/*/*'],
+  message: "Import only from the package's public API.",
+};
+const FEATURE_INTERNALS = {
+  group: ['@/features/*/*'],
+  message: 'Import another feature only from its index.ts.',
+};
+const restrictImports = (...patterns) => ({
+  'no-restricted-imports': ['error', { patterns: [PACKAGE_INTERNALS, ...patterns] }],
+});
+
 export default tseslint.config(
   {
     ignores: [
@@ -64,16 +76,7 @@ export default tseslint.config(
   // Packages are only consumed through their public API (index.ts).
   {
     files: ['apps/**/*.{ts,tsx}', 'packages/**/*.ts'],
-    rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          patterns: [
-            { group: ['@gwent/*/*'], message: "Import only from the package's public API." },
-          ],
-        },
-      ],
-    },
+    rules: restrictImports(),
   },
   // The engine is pure: no DOM, no React.
   {
@@ -121,6 +124,28 @@ export default tseslint.config(
   {
     files: ['apps/web/**/*.tsx'],
     rules: { 'local/one-component-per-file': 'error' },
+  },
+  // Layers of the web app: app and pages compose features, features use shared code, and shared
+  // code depends on nothing above it. Tests may render the app's providers.
+  {
+    files: ['apps/web/src/**/*.{ts,tsx}'],
+    rules: restrictImports(FEATURE_INTERNALS),
+  },
+  {
+    files: ['apps/web/src/features/**/*.{ts,tsx}'],
+    ignores: ['**/*.test.{ts,tsx}'],
+    rules: restrictImports(FEATURE_INTERNALS, {
+      group: ['@/app/*', '@/pages/*'],
+      message: 'Features do not depend on the app or on pages: compose them there.',
+    }),
+  },
+  {
+    files: ['apps/web/src/shared/**/*.{ts,tsx}'],
+    ignores: ['**/*.test.{ts,tsx}'],
+    rules: restrictImports(FEATURE_INTERNALS, {
+      group: ['@/features', '@/features/*', '@/pages/*', '@/app/*'],
+      message: 'Shared code does not depend on features, pages or the app.',
+    }),
   },
   prettier,
 );
