@@ -1,7 +1,6 @@
 import type { GameEvent, GameState, PlayerId } from '@gwent/engine';
 import { arrivals, burnedCards, departures, opponentReveal } from './animations';
-import { LANDING_MS } from '../constants/timings';
-import { ABILITY_ANIMATION_MS } from '../constants/timings';
+import { LANDING_MS, ABILITY_ANIMATION_MS } from '../constants/timings';
 import type { MovePlan } from '../interfaces/move-plan';
 import { STILL_MOVE_PLAN } from '../data/move-plan';
 

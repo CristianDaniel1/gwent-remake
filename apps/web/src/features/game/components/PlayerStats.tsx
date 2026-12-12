@@ -1,11 +1,11 @@
 import type { PlayerState } from '@gwent/engine';
 import { AnimatePresence } from 'motion/react';
 import { useTranslation } from 'react-i18next';
+import { useFactionText } from '@/shared/i18n/useFactionText';
 import { assets } from '@/shared/lib/assets';
 import { cn } from '@/shared/lib/cn';
 import { box, boxIn } from '../lib/layout';
-import { STATS_PARTS } from '../data/layout';
-import { LAYOUT } from '../data/layout';
+import { STATS_PARTS, LAYOUT } from '../data/layout';
 import { PassedLabel } from './player/PassedLabel';
 import { PlayerPortrait } from './player/PlayerPortrait';
 import { RoundTotal } from './player/RoundTotal';
@@ -31,12 +31,10 @@ export const PlayerStats = ({
   active,
 }: PlayerStatsProps) => {
   const { t: translate } = useTranslation();
-  const { t: translateCards } = useTranslation('cards');
+  const factionText = useFactionText();
   const frame = LAYOUT.stats[position];
   const parts = STATS_PARTS[position];
-  const factionName = translateCards(
-    `faction.${player.faction}.name` as never,
-  ) as unknown as string;
+  const factionName = factionText(player.faction);
   const handLabel = translate('match.cardsInHand', { count: player.hand.length });
 
   return (

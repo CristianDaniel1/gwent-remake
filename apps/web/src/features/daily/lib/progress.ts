@@ -1,6 +1,26 @@
 import { DailyDateSchema, shiftDailyDate } from '@gwent/shared';
+import { z } from 'zod';
 import { DAILY_WIN_DATES_LIMIT } from '../constants/daily';
 import type { DailyProgress } from '../interfaces/progress';
+
+/** What the browser saved; anything malformed falls back to no progress or no wins. */
+const SavedDailySchema = z
+  .object({
+    progress: z
+      .object({
+        date: DailyDateSchema,
+        attempts: z
+          .number()
+          .int()
+          .catch(0)
+          .transform((attempts) => Math.max(0, attempts)),
+        bestScore: z.number().int().nullable().catch(null),
+      })
+      .nullable()
+      .catch(null),
+    winDates: z.array(z.unknown()).catch([]),
+  })
+  .catch({ progress: null, winDates: [] });
 
 const bestOf = (current: number | null, score: number | null) =>
   score === null ? current : Math.max(current ?? score, score);
@@ -28,17 +48,8 @@ export const addAttempt = (
  * @param persisted - Value read from storage.
  * @returns The progress, or null.
  */
-export const sanitizeProgress = (persisted: unknown): DailyProgress | null => {
-  const saved = (persisted as { progress?: Partial<DailyProgress> } | null)?.progress;
-  const date = DailyDateSchema.safeParse(saved?.date);
-  if (!saved || !date.success) return null;
-  const { attempts, bestScore } = saved;
-  return {
-    date: date.data,
-    attempts: Number.isInteger(attempts) ? Math.max(0, attempts ?? 0) : 0,
-    bestScore: typeof bestScore === 'number' && Number.isInteger(bestScore) ? bestScore : null,
-  };
-};
+export const sanitizeProgress = (persisted: unknown): DailyProgress | null =>
+  SavedDailySchema.parse(persisted).progress;
 
 /**
  * Formats a margin with its sign.
@@ -65,8 +76,7 @@ export const addWinDate = (winDates: readonly string[], date: string): string[] 
  * @returns The won days, oldest first.
  */
 export const sanitizeWinDates = (persisted: unknown): string[] => {
-  const saved = (persisted as { winDates?: unknown } | null)?.winDates;
-  if (!Array.isArray(saved)) return [];
+  const saved = SavedDailySchema.parse(persisted).winDates;
   const dates = saved.filter((date): date is string => DailyDateSchema.safeParse(date).success);
   return [...new Set(dates)].sort().slice(-DAILY_WIN_DATES_LIMIT);
 };

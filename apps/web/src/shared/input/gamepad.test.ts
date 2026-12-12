@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { nextInDirection, PadTracker, pressedControls } from './gamepad';
 import type { PadControl } from '../interfaces/gamepad';
-import { REPEAT_EVERY_MS } from '../constants/gamepad';
-import { REPEAT_DELAY_MS } from '../constants/gamepad';
+import { REPEAT_EVERY_MS, REPEAT_DELAY_MS } from '../constants/gamepad';
 
 const pad = (pressed: number[], axes: number[] = [0, 0]) => ({
   buttons: Array.from({ length: 17 }, (_, index) => pressed.includes(index)),

@@ -7,7 +7,7 @@
 export const focusMenuSibling = (menu: HTMLElement, step: number) => {
   const buttons = [...menu.querySelectorAll<HTMLButtonElement>('button:not([disabled])')];
   if (!buttons.length) return;
-  const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
+  const index = buttons.findIndex((button) => button === document.activeElement);
   const next = index < 0 ? (step > 0 ? 0 : buttons.length - 1) : index + step;
   buttons.at(next % buttons.length)?.focus();
 };

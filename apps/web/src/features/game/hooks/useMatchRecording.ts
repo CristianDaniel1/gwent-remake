@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useProfile, useServerStatus } from '@/features/account';
+import type { RequestState } from '@/shared/interfaces/request-state';
 import { useRecordMatch } from '../api/queries';
 import type { BoardMatch } from '../interfaces/match';
 import type { MatchSetup } from '../interfaces/setup';
@@ -7,13 +8,22 @@ import type { MatchRecording, RecordingStatus } from '../interfaces/recording';
 
 const recorded = new WeakSet<MatchSetup>();
 
-const recordingStatus = (
-  finished: boolean,
-  online: boolean,
-  hasProfile: boolean,
-  request: { isPending: boolean; isError: boolean; isSuccess: boolean },
-  wasRecorded: boolean,
-): RecordingStatus => {
+interface RecordingInput {
+  finished: boolean;
+  online: boolean;
+  hasProfile: boolean;
+  request: RequestState;
+  /** The match was sent before (e.g. by an earlier render of this screen). */
+  wasRecorded: boolean;
+}
+
+const recordingStatus = ({
+  finished,
+  online,
+  hasProfile,
+  request,
+  wasRecorded,
+}: RecordingInput): RecordingStatus => {
   if (!finished) return 'idle';
   if (!online) return 'offline';
   if (!hasProfile) return 'noProfile';
@@ -50,7 +60,13 @@ export const useMatchRecording = (match: BoardMatch | null): MatchRecording => {
   }, [local, setup, finished, online, profile, mutate]);
 
   const wasRecorded = !!setup && recorded.has(setup);
-  const status = recordingStatus(finished, online, !!profile, record, wasRecorded);
+  const status = recordingStatus({
+    finished,
+    online,
+    hasProfile: !!profile,
+    request: record,
+    wasRecorded,
+  });
   return {
     status,
     reward: record.data?.reward,

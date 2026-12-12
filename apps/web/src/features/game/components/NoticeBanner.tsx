@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useSettingsStore } from '@/features/settings';
 import { assets } from '@/shared/lib/assets';
 import { prefersReducedMotion } from '@/shared/lib/motion';
+import { translateKey } from '@/shared/i18n/translate-key';
 import { box } from '../lib/layout';
 import { LAYOUT } from '../data/layout';
 import { COIN_FLIP_SECONDS, COIN_NOTICE_MS, NOTICE_MS } from '../constants/timings';
@@ -59,7 +60,7 @@ export const NoticeBanner = () => {
               transition={{ duration: 0.35, delay: flips ? COIN_FLIP_SECONDS : 0.1 }}
               className="max-w-[50%] font-display text-[2.4cqw] font-medium text-gold-light [text-shadow:0_0_0.5cqw_black]"
             >
-              {translate(`notif.${notice.key}` as never) as unknown as string}
+              {translateKey(translate, `notif.${notice.key}`)}
             </m.p>
           </m.div>
         )}

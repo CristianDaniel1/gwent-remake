@@ -9,6 +9,7 @@ import {
   StepForward,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { isOneOf } from '@/shared/lib/guards';
 import { IconButton } from '@/shared/ui/IconButton';
 import type { Speed } from '../interfaces/playback';
 import { SPEEDS } from '../data/playback';
@@ -115,7 +116,10 @@ export const ReplayControls = ({
           <span className="sr-only">{translate('replay.speed')}</span>
           <select
             value={speed}
-            onChange={(event) => onSpeed(Number(event.target.value) as Speed)}
+            onChange={(event) => {
+              const chosen = Number(event.target.value);
+              if (isOneOf(SPEEDS, chosen)) onSpeed(chosen);
+            }}
             className="cursor-pointer rounded border border-gold/40 bg-ink px-[0.3cqw] text-parchment"
           >
             {SPEEDS.map((speedOption) => (

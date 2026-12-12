@@ -7,7 +7,7 @@ import {
   type GameState,
   type PlayerId,
 } from '@gwent/engine';
-import type { Frame, ReplaySource, Timeline } from '../interfaces/timeline';
+import type { ReplaySource, Timeline } from '../interfaces/timeline';
 
 /**
  * Replays the actions and keeps the state after each one.
@@ -17,18 +17,21 @@ import type { Frame, ReplaySource, Timeline } from '../interfaces/timeline';
  */
 export const buildTimeline = ({ seed, decks, actions, mutators = [] }: ReplaySource): Timeline => {
   const start = createGame({ seed, decks, mutators });
-  const frames: Frame[] = [{ state: start.state, action: null, events: start.events }];
+  const frames: Timeline['frames'] = [{ state: start.state, action: null, events: start.events }];
   const roundStarts: number[] = [];
   let brokenAt: number | null = null;
+  let state = start.state;
 
   for (const [index, entry] of actions.entries()) {
+    // The replay schema mirrors GameAction, but Zod types optional fields as `T | undefined`
     const action = entry as GameAction;
-    const result = applyAction(frames[index]!.state, action);
+    const result = applyAction(state, action);
     if (!result.ok) {
       brokenAt = index;
       break;
     }
-    frames.push({ state: result.state, action, events: result.events });
+    state = result.state;
+    frames.push({ state, action, events: result.events });
     if (result.events.some((event) => event.type === 'ROUND_STARTED')) roundStarts.push(index + 1);
   }
   return { frames, roundStarts, brokenAt };

@@ -23,5 +23,6 @@ export const matchDecks = (seed: number): Record<PlayerId, DeckList> | null => {
     return { p1: human, p2: opponent.deck };
   }
   const random = randomFrom({ state: deriveSeed(seed, 'opponent') });
-  return { p1: human, p2: PREMADE_DECKS[random.int(PREMADE_DECKS.length)] as DeckList };
+  const premade = PREMADE_DECKS[random.int(PREMADE_DECKS.length)];
+  return premade ? { p1: human, p2: premade } : null;
 };

@@ -8,6 +8,9 @@ import {
 import type { WeatherKind } from '../interfaces/board';
 import { WEATHER_ROW } from '../data/weather';
 
+const isWeatherKind = (ability: string): ability is WeatherKind =>
+  Object.hasOwn(WEATHER_ROW, ability);
+
 /**
  * Finds the weather covering each row.
  *
@@ -18,8 +21,7 @@ export const weatherOverlays = (state: GameState): Partial<Record<CombatRow, Wea
   const overlays: Partial<Record<CombatRow, WeatherKind>> = {};
   for (const id of state.weather) {
     for (const ability of defOf(state, id).abilities) {
-      if (ability in WEATHER_ROW)
-        overlays[WEATHER_ROW[ability as WeatherKind]] = ability as WeatherKind;
+      if (isWeatherKind(ability)) overlays[WEATHER_ROW[ability]] = ability;
     }
   }
   return overlays;

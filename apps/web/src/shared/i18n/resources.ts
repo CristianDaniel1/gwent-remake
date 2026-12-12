@@ -1,3 +1,4 @@
+import { isOneOf } from '../lib/guards';
 import type ptBR from './locales/pt-BR';
 
 export const SUPPORTED_LANGUAGES = ['pt-BR', 'en', 'es'] as const;
@@ -32,7 +33,7 @@ export const LOCALE_LOADERS: Record<
  * @returns True for a supported language.
  */
 export const isLanguage = (value: unknown): value is Language =>
-  typeof value === 'string' && (SUPPORTED_LANGUAGES as readonly string[]).includes(value);
+  isOneOf(SUPPORTED_LANGUAGES, value);
 
 /**
  * Maps a language the browser reports to the closest supported one. Every Portuguese variant

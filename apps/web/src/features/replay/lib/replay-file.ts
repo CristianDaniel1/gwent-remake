@@ -9,7 +9,7 @@ import { downloadText } from '@/shared/lib/download';
  * @returns The replay file.
  */
 export const fromMatchDetail = (detail: MatchDetail, profileName: string): ReplayFile => {
-  const other = detail.side === 'p1' ? 'p2' : 'p1';
+  const opponentName = detail.opponentName ?? '';
   return {
     version: REPLAY_FILE_VERSION,
     seed: detail.seed,
@@ -17,10 +17,10 @@ export const fromMatchDetail = (detail: MatchDetail, profileName: string): Repla
     mutators: detail.mutators,
     actions: detail.actions,
     side: detail.side,
-    names: {
-      [detail.side]: profileName,
-      [other]: detail.opponentName ?? '',
-    } as ReplayFile['names'],
+    names:
+      detail.side === 'p1'
+        ? { p1: profileName, p2: opponentName }
+        : { p1: opponentName, p2: profileName },
     createdAt: detail.createdAt,
   };
 };

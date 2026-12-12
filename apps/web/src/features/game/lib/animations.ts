@@ -9,8 +9,7 @@ import {
   type Zone,
 } from '@gwent/engine';
 import type { AbilityAnimation, Flight, MoveAnimations } from '../interfaces/animations';
-import type { AbilityTriggeredEvent } from '../interfaces/events';
-import type { CardMovedEvent } from '../interfaces/events';
+import type { AbilityTriggeredEvent, CardMovedEvent } from '../interfaces/events';
 import { CARD_ANIMATIONS, ENTERS_BOARD } from '../data/animations';
 
 /**
@@ -61,6 +60,9 @@ const isHeroEntering = (event: CardMovedEvent, state: GameState) =>
   !!state.cards[event.cardId] &&
   defOf(state, event.cardId).hero;
 
+const isCardAnimation = (ability: string): ability is AbilityAnimation =>
+  CARD_ANIMATIONS.has(ability);
+
 const addAbility = (animations: MoveAnimations, event: AbilityTriggeredEvent, state: GameState) => {
   if (!event.cardId || !state.cards[event.cardId]) return;
   const zone = locate(state, event.cardId);
@@ -83,8 +85,7 @@ const addAbility = (animations: MoveAnimations, event: AbilityTriggeredEvent, st
       if (defOf(state, id).name === name) animations.cards[id] = 'bond';
     return;
   }
-  if (CARD_ANIMATIONS.has(event.ability))
-    animations.cards[event.cardId] = event.ability as AbilityAnimation;
+  if (isCardAnimation(event.ability)) animations.cards[event.cardId] = event.ability;
 };
 
 /**

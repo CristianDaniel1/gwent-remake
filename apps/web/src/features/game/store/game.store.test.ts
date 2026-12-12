@@ -7,8 +7,7 @@ import {
   type GameEvent,
 } from '@gwent/engine';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { LANDING_MS } from '../constants/timings';
-import { SPOTLIGHT_MS } from '../constants/timings';
+import { LANDING_MS, SPOTLIGHT_MS } from '../constants/timings';
 import { useGameStore } from './game.store';
 import { selectNoticesPending } from './selectors';
 

@@ -1,6 +1,6 @@
 import type { GameEvent, PlayerId } from '@gwent/engine';
 import { NOTICE_ICONS } from '../data/notices';
-import type { Notice } from '../interfaces/notices';
+import type { MoveNotices, Notice } from '../interfaces/notices';
 import type { FactionAbilityEvent } from '../interfaces/events';
 
 const notice = (key: string): Notice => ({ key, icon: NOTICE_ICONS[key] ?? 'notif_round_start' });
@@ -60,7 +60,7 @@ export const noticesFrom = (
   events: readonly GameEvent[],
   human: PlayerId,
   lastTurn: PlayerId | null,
-): { notices: Notice[]; lastTurn: PlayerId | null } => {
+): MoveNotices => {
   const notices: Notice[] = [];
   let turn = lastTurn;
   for (const event of events) {

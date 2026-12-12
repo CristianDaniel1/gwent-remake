@@ -66,7 +66,7 @@ export const useCreateTournament = () => {
 };
 
 const postAction = (code: string, path: string, body?: unknown) =>
-  apiRequest('/tournaments/' + code + path, {
+  apiRequest(`/tournaments/${code}${path}`, {
     method: 'POST',
     ...(body !== undefined && { body }),
     schema: TournamentSchema,
@@ -96,7 +96,7 @@ export const useLeaveTournament = (code: string) => {
   const client = useQueryClient();
   return useMutation({
     mutationFn: () =>
-      apiRequest('/tournaments/' + code + '/players/me', {
+      apiRequest(`/tournaments/${code}/players/me`, {
         method: 'DELETE',
         schema: TournamentSchema,
       }),
@@ -128,7 +128,7 @@ export const useGiveWalkover = (code: string) => {
   const client = useQueryClient();
   return useMutation({
     mutationFn: ({ matchId, winnerId }: { matchId: string; winnerId: string }) =>
-      postAction(code, '/matches/' + matchId + '/walkover', { winnerId }),
+      postAction(code, `/matches/${matchId}/walkover`, { winnerId }),
     onSuccess: (tournament) => keepTournament(client, tournament),
   });
 };
@@ -142,7 +142,7 @@ export const useGiveWalkover = (code: string) => {
 export const useClaimWalkover = (code: string) => {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (matchId: string) => postAction(code, '/matches/' + matchId + '/claim'),
+    mutationFn: (matchId: string) => postAction(code, `/matches/${matchId}/claim`),
     onSuccess: (tournament) => keepTournament(client, tournament),
   });
 };

@@ -2,7 +2,7 @@ import { opponentOf, type GameAction } from '@gwent/engine';
 import type { Ack, JoinedRoom, RoomEmote, RoomView } from '@gwent/shared';
 import { create } from 'zustand';
 import { useGameStore } from '@/features/game';
-import { reportError } from '@/shared/lib/report-error';
+import { reportError, reportWarning } from '@/shared/lib/report-error';
 import { LIVE_ROOMS_TIMEOUT_MS, MOVE_TIMEOUT_MS, REQUEST_TIMEOUT_MS } from '../constants/online';
 import { NO_EMOTES } from '../constants/emotes';
 import type { GameSocket, OnlineState } from '../interfaces/online';
@@ -28,7 +28,7 @@ export const useOnlineStore = create<OnlineState>()((set, get) => {
   const sendMove = async (socket: GameSocket, action: GameAction): Promise<boolean> => {
     try {
       const response = await socket.timeout(MOVE_TIMEOUT_MS).emitWithAck('game:action', { action });
-      if (!response.ok) console.warn('Move rejected by the server', response.error);
+      if (!response.ok) reportWarning('online: move rejected by the server', response.error);
       return response.ok;
     } catch (error) {
       reportError('online: send move', error);

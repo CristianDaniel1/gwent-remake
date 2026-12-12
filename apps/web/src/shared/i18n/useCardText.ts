@@ -1,11 +1,12 @@
 import type { CardDef } from '@gwent/engine';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
+import { translateKey } from './translate-key';
 import { SILENT_ABILITIES } from '../data/abilities';
 import type { AbilityText, CardText } from '../interfaces/card-text';
 
 const translated = (translate: TFunction<'cards'>, key: string): string | null => {
-  const value = translate(key as never) as unknown as string;
+  const value = translateKey(translate, key);
   return value === key ? null : value;
 };
 

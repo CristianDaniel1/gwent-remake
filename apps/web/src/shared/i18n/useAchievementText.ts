@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { translateKey } from './translate-key';
 
 /**
  * Builds a function that translates an achievement's name or description.
@@ -8,5 +9,5 @@ import { useTranslation } from 'react-i18next';
 export const useAchievementText = () => {
   const { t: translate } = useTranslation();
   return (id: string, part: 'name' | 'description' = 'name') =>
-    translate(`achievements.items.${id}.${part}` as never) as unknown as string;
+    translateKey(translate, `achievements.items.${id}.${part}`);
 };

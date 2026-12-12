@@ -1,7 +1,7 @@
 import { ChevronDown } from 'lucide-react';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { SUPPORTED_LANGUAGES, type Language } from '@/shared/i18n';
+import { isLanguage, SUPPORTED_LANGUAGES } from '@/shared/i18n';
 import { useSettingsStore } from '../store/settings.store';
 import { LANGUAGE_LABELS } from '../data/languages';
 
@@ -17,7 +17,10 @@ export const LanguageSelect = () => {
         <select
           id={id}
           value={i18n.resolvedLanguage}
-          onChange={(event) => setLanguage(event.target.value as Language)}
+          onChange={(event) => {
+            const chosen = event.target.value;
+            if (isLanguage(chosen)) setLanguage(chosen);
+          }}
           className="field-select"
         >
           {SUPPORTED_LANGUAGES.map((language) => (

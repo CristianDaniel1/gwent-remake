@@ -26,7 +26,7 @@ const normalizeKey = (event: KeyboardEvent) =>
   event.key.length === 1 ? event.key.toLowerCase() : event.key;
 
 const isTyping = (event: KeyboardEvent) =>
-  !!(event.target as HTMLElement | null)?.closest('input, select, textarea');
+  event.target instanceof Element && !!event.target.closest('input, select, textarea');
 
 const focusedHandCard = (hand: readonly CardInstanceId[]) => {
   const { focusIndex } = ui();

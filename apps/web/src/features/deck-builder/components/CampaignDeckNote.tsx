@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { translateKey } from '@/shared/i18n/translate-key';
 
 interface CampaignDeckNoteProps {
   opponentId: string;
@@ -7,7 +8,7 @@ interface CampaignDeckNoteProps {
 
 export const CampaignDeckNote = ({ opponentId, hasAccount }: CampaignDeckNoteProps) => {
   const { t: translate } = useTranslation();
-  const name = translate(`campaign.opponents.${opponentId}.name` as never) as unknown as string;
+  const name = translateKey(translate, `campaign.opponents.${opponentId}.name`);
   return (
     <section className="flex max-w-[20cqw] flex-col items-center gap-[0.3cqw] text-center">
       <h2 className="text-body-lg text-gold">{translate('campaign.deckBuilderTitle')}</h2>

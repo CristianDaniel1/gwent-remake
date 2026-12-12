@@ -48,10 +48,11 @@ export const useCarouselKeys = (
       if (CAROUSEL_PREVIOUS_KEYS.has(key)) shift(-1);
       else if (CAROUSEL_NEXT_KEYS.has(key)) shift(1);
       else if (CAROUSEL_FOOTER_KEYS.has(key) && footerButton)
-        footerButton.focus({ focusVisible: true } as FocusOptions);
-      else if (CAROUSEL_CARDS_KEYS.has(key)) (document.activeElement as HTMLElement | null)?.blur();
-      else if (CAROUSEL_CONFIRM_KEYS.has(key)) {
-        if ((event.target as HTMLElement | null)?.closest?.('footer button')) return;
+        footerButton.focus({ focusVisible: true });
+      else if (CAROUSEL_CARDS_KEYS.has(key)) {
+        if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      } else if (CAROUSEL_CONFIRM_KEYS.has(key)) {
+        if (event.target instanceof Element && event.target.closest('footer button')) return;
         select();
       } else if (CAROUSEL_CLOSE_KEYS.has(key) && onClose) onClose();
       else return;

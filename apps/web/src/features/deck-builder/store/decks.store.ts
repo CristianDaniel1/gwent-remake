@@ -1,7 +1,10 @@
 import { FACTIONS, leadersOf, premadeDecksFor, type DeckList, type Faction } from '@gwent/engine';
 import { DeckSchema } from '@gwent/shared';
+import { z } from 'zod';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { isRecord } from '@/shared/lib/guards';
+import { recordOf } from '@/shared/lib/records';
 import { addCopy, removeCopy } from '../lib/deck-edit';
 import type { DeckPool, DecksState } from '../interfaces/decks-store';
 
@@ -10,16 +13,23 @@ const defaultDeck = (faction: Faction): DeckList => {
   return premade ?? { faction, leader: leadersOf(faction)[0]?.id ?? 0, cards: [] };
 };
 
-const defaultDecks = () =>
-  Object.fromEntries(FACTIONS.map((faction) => [faction, defaultDeck(faction)])) as Record<
-    Faction,
-    DeckList
-  >;
+const defaultDecks = () => recordOf(FACTIONS, defaultDeck);
 
-const isFaction = (value: unknown): value is Faction =>
-  typeof value === 'string' && (FACTIONS as readonly string[]).includes(value);
+/** What the browser saved; each malformed field falls back to its default. */
+const SavedDecksSchema = z.object({
+  faction: z.enum(FACTIONS).catch('realms'),
+  decks: z.record(z.string(), z.unknown()).optional().catch(undefined),
+  ownedDecks: z.record(z.string(), z.unknown()).optional().catch(undefined),
+  pool: z.enum(['free', 'owned']).catch('free'),
+  opponent: z
+    .discriminatedUnion('kind', [
+      z.object({ kind: z.literal('random') }),
+      z.object({ kind: z.literal('custom'), deck: DeckSchema }),
+    ])
+    .catch({ kind: 'random' }),
+});
 
-const sanitizeDecks = (saved: Partial<Record<Faction, unknown>> | undefined) => {
+const sanitizeDecks = (saved: Record<string, unknown> | undefined) => {
   const decks = defaultDecks();
   for (const faction of FACTIONS) {
     const parsed = DeckSchema.safeParse(saved?.[faction]);
@@ -31,15 +41,11 @@ const sanitizeDecks = (saved: Partial<Record<Faction, unknown>> | undefined) => 
 const sanitize = (
   persisted: unknown,
 ): Pick<DecksState, 'faction' | 'decks' | 'ownedDecks' | 'pool' | 'opponent'> => {
-  const saved = (persisted ?? {}) as Partial<DecksState>;
-  const customOpponent =
-    saved.opponent?.kind === 'custom' && DeckSchema.safeParse(saved.opponent.deck).success;
+  const saved = SavedDecksSchema.parse(isRecord(persisted) ? persisted : {});
   return {
-    faction: isFaction(saved.faction) ? saved.faction : 'realms',
+    ...saved,
     decks: sanitizeDecks(saved.decks),
     ownedDecks: sanitizeDecks(saved.ownedDecks),
-    pool: saved.pool === 'owned' ? 'owned' : 'free',
-    opponent: customOpponent && saved.opponent ? saved.opponent : { kind: 'random' },
   };
 };
 

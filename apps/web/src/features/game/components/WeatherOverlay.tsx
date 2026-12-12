@@ -2,8 +2,7 @@ import { AnimatePresence, m } from 'motion/react';
 import { assets } from '@/shared/lib/assets';
 import type { WeatherKind } from '../interfaces/board';
 import { boxIn } from '../lib/layout';
-import { ROW_FRAME } from '../data/layout';
-import { ROW_PARTS } from '../data/layout';
+import { ROW_FRAME, ROW_PARTS } from '../data/layout';
 
 interface WeatherOverlayProps {
   weather: WeatherKind | undefined;

@@ -37,7 +37,7 @@ export const ReplayViewer = ({ replay, onExit }: ReplayViewerProps) => {
   useReplayKeys({ frame, last, toggle, seek });
   useEffect(() => resetUi(), [resetUi, bottom, replay]);
 
-  const state = timeline.frames[frame]?.state ?? timeline.frames[0]!.state;
+  const state = timeline.frames[frame]?.state ?? timeline.frames[0].state;
   const match: ReadOnlyMatch = {
     mode: 'replay',
     state,

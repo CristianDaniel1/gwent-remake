@@ -24,7 +24,7 @@ const focusables = (scope: ParentNode): HTMLElement[] =>
   });
 
 const focus = (element: HTMLElement) => {
-  element.focus({ focusVisible: true } as FocusOptions);
+  element.focus({ focusVisible: true });
   element.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 };
 
@@ -36,10 +36,11 @@ const sendKey = (type: 'keydown' | 'keyup', key: string, repeat = false) => {
 
 const moveFocus = (scope: ParentNode, direction: 'up' | 'down' | 'left' | 'right') => {
   const candidates = focusables(scope);
-  if (!candidates.length) return;
-  const active = document.activeElement as HTMLElement | null;
-  if (!active || active === document.body || !candidates.includes(active)) {
-    focus(candidates[0]!);
+  const [first] = candidates;
+  if (!first) return;
+  const active = document.activeElement;
+  if (!(active instanceof HTMLElement) || !candidates.includes(active)) {
+    focus(first);
     return;
   }
   const others = candidates.filter((element) => element !== active);
@@ -48,7 +49,8 @@ const moveFocus = (scope: ParentNode, direction: 'up' | 'down' | 'left' | 'right
     others.map((element) => element.getBoundingClientRect()),
     direction,
   );
-  if (next >= 0) focus(others[next]!);
+  const target = others[next];
+  if (target) focus(target);
 };
 
 const clickFocusedIn = (scope: ParentNode): boolean => {

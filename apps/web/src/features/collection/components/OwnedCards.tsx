@@ -3,8 +3,9 @@ import { Layers } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { recordOf } from '@/shared/lib/records';
 import { EmptyState } from '@/shared/ui/EmptyState';
-import { CARD_GROUPS } from '../data/collection';
+import { CARD_FILTERS, CARD_GROUPS } from '../data/collection';
 import { useCardGroupText } from '../hooks/useCardGroupText';
 import type { CardFilter } from '../interfaces/collection';
 import { ownedCardsOf } from '../lib/collection-stats';
@@ -22,10 +23,11 @@ export const OwnedCards = ({ owned }: OwnedCardsProps) => {
   const [filter, setFilter] = useState<CardFilter>('all');
   const [viewing, setViewing] = useState<CardDef>();
   const shelves = CARD_GROUPS.map((group) => ({ group, cards: ownedCardsOf(owned, group) }));
-  const counts = Object.fromEntries([
-    ['all', shelves.reduce((total, shelf) => total + shelf.cards.length, 0)],
-    ...shelves.map((shelf) => [shelf.group, shelf.cards.length]),
-  ]) as Record<CardFilter, number>;
+  const counts = recordOf(CARD_FILTERS, (key) =>
+    shelves
+      .filter((shelf) => key === 'all' || shelf.group === key)
+      .reduce((total, shelf) => total + shelf.cards.length, 0),
+  );
   const visible = shelves.filter(
     (shelf) => (filter === 'all' || shelf.group === filter) && !!shelf.cards.length,
   );

@@ -1,6 +1,7 @@
 import { dailyScore } from '@gwent/shared';
 import { useEffect } from 'react';
 import { useProfile, useServerStatus } from '@/features/account';
+import type { RequestState } from '@/shared/interfaces/request-state';
 import { useSubmitDaily } from '../api/queries';
 import type { DailyAttempt, DailySubmissionStatus } from '../interfaces/progress';
 import { useDailyProgressStore } from '../store/daily-progress.store';
@@ -8,13 +9,21 @@ import { useDailyProgressStore } from '../store/daily-progress.store';
 const recorded = new WeakSet<object>();
 const submitted = new WeakSet<object>();
 
-const submissionStatus = (
-  finished: boolean,
-  won: boolean,
-  online: boolean,
-  hasProfile: boolean,
-  submit: { isPending: boolean; isError: boolean; isSuccess: boolean },
-): DailySubmissionStatus => {
+interface SubmissionInput {
+  finished: boolean;
+  won: boolean;
+  online: boolean;
+  hasProfile: boolean;
+  submit: RequestState;
+}
+
+const submissionStatus = ({
+  finished,
+  won,
+  online,
+  hasProfile,
+  submit,
+}: SubmissionInput): DailySubmissionStatus => {
   if (!finished) return 'idle';
   if (!won) return 'lost';
   if (!online) return 'offline';
@@ -59,7 +68,7 @@ export const useDailyResult = ({ date, attempt }: DailyResultInput) => {
 
   return {
     score,
-    status: submissionStatus(finished, won, online, !!profile, submit),
+    status: submissionStatus({ finished, won, online, hasProfile: !!profile, submit }),
     reward: submit.data?.reward,
     achievements: submit.data?.achievements ?? [],
   };

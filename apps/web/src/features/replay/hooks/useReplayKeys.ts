@@ -9,7 +9,7 @@ interface ReplayKeyInput {
 }
 
 const isTyping = (event: KeyboardEvent) =>
-  !!(event.target as HTMLElement | null)?.closest?.('input, select, textarea, button');
+  event.target instanceof Element && !!event.target.closest('input, select, textarea, button');
 
 /**
  * Handles the replay keyboard shortcuts.

@@ -1,7 +1,6 @@
 /// <reference lib="webworker" />
 import { chooseAiActionFor, randomFrom } from '@gwent/engine';
-import type { BotResponse } from '../interfaces/bot';
-import type { BotRequest } from '../interfaces/bot';
+import type { BotResponse, BotRequest } from '../interfaces/bot';
 import { MAX_SAMPLES } from '../constants/bot';
 
 self.onmessage = (event: MessageEvent<BotRequest>) => {

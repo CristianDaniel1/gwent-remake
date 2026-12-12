@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
+import { translateKey } from '@/shared/i18n/translate-key';
 import type { CardFilter } from '../interfaces/filters';
-import { FILTER_LABELS } from '../data/filters';
-import { CARD_FILTERS } from '../data/filters';
+import { FILTER_LABELS, CARD_FILTERS } from '../data/filters';
 import { FilterIcon } from './FilterIcon';
 
 interface CardFiltersProps {
@@ -20,7 +20,7 @@ export const CardFilters = ({ label, value, onChange }: CardFiltersProps) => {
       className="flex justify-between border-b border-edge pb-[0.3cqw]"
     >
       {CARD_FILTERS.map((filter) => {
-        const name = translate(FILTER_LABELS[filter] as never) as unknown as string;
+        const name = translateKey(translate, FILTER_LABELS[filter]);
         const isActive = value === filter;
         return (
           <button

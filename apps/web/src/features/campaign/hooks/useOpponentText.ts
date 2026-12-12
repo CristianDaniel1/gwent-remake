@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { translateKey } from '@/shared/i18n/translate-key';
 
 /** Texts of a campaign opponent. */
 type OpponentTextPart = 'name' | 'intro' | 'playerWins' | 'playerLoses';
@@ -11,5 +12,5 @@ type OpponentTextPart = 'name' | 'intro' | 'playerWins' | 'playerLoses';
 export const useOpponentText = () => {
   const { t: translate } = useTranslation();
   return (id: string, part: OpponentTextPart) =>
-    translate(`campaign.opponents.${id}.${part}` as never) as unknown as string;
+    translateKey(translate, `campaign.opponents.${id}.${part}`);
 };

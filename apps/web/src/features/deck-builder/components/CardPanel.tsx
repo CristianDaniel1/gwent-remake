@@ -9,6 +9,7 @@ import { FILTER_LABELS } from '../data/filters';
 import type { PanelCard } from '../interfaces/panel-cards';
 import { CardFilters } from './CardFilters';
 import { CardTile } from '@/shared/ui/CardTile';
+import { translateKey } from '@/shared/i18n/translate-key';
 
 interface CardPanelProps {
   title: string;
@@ -32,7 +33,7 @@ export const CardPanel = ({ title, cards, actionLabel, onCardClick, actions }: C
           {actions}
         </div>
         <p className="text-body text-tan uppercase">
-          {translate(FILTER_LABELS[filter] as never) as unknown as string}
+          {translateKey(translate, FILTER_LABELS[filter])}
         </p>
       </header>
       <CardFilters label={title} value={filter} onChange={setFilter} />

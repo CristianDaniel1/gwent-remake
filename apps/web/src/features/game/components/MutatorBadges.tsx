@@ -2,7 +2,11 @@ import { Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { mutatorText } from '@/shared/i18n/mutator-text';
 
-export const MutatorBadges = ({ mutators }: { mutators: readonly string[] }) => {
+interface MutatorBadgesProps {
+  mutators: readonly string[];
+}
+
+export const MutatorBadges = ({ mutators }: MutatorBadgesProps) => {
   const { t: translate } = useTranslation();
   if (!mutators.length) return null;
   return (

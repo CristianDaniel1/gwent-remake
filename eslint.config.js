@@ -41,6 +41,8 @@ export default tseslint.config(
       '@typescript-eslint/consistent-type-imports': 'error',
       // With verbatimModuleSyntax, `import { type A }` still emits `import './a'` at runtime
       '@typescript-eslint/no-import-type-side-effects': 'error',
+      // One import per module; a separate `import type` from the same module is fine
+      'no-duplicate-imports': ['error', { allowSeparateTypeImports: true }],
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
     },
   },
@@ -124,6 +126,12 @@ export default tseslint.config(
   {
     files: ['apps/web/**/*.tsx'],
     rules: { 'local/one-component-per-file': 'error' },
+  },
+  // Check the value instead of asserting it; tests may assert what they just set up
+  {
+    files: ['apps/web/src/**/*.{ts,tsx}'],
+    ignores: ['**/*.test.{ts,tsx}'],
+    rules: { '@typescript-eslint/no-non-null-assertion': 'error' },
   },
   // Layers of the web app: app and pages compose features, features use shared code, and shared
   // code depends on nothing above it. Tests may render the app's providers.

@@ -10,7 +10,8 @@ export interface Frame {
 }
 
 export interface Timeline {
-  frames: Frame[];
+  /** The state before any action, then one frame per action. */
+  frames: [Frame, ...Frame[]];
   roundStarts: number[];
   brokenAt: number | null;
 }

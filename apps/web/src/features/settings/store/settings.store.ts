@@ -1,9 +1,10 @@
-import { AI_DIFFICULTIES, type AiDifficulty } from '@gwent/engine';
-import { CARD_MODES, type CardMode } from '@gwent/shared';
+import { AI_DIFFICULTIES } from '@gwent/engine';
+import { CARD_MODES } from '@gwent/shared';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { sfx } from '@/shared/audio/audio-manager';
 import i18n, { initI18n, isLanguage, type Language } from '@/shared/i18n';
+import { isOneOf, isRecord } from '@/shared/lib/guards';
 import { reportError } from '@/shared/lib/report-error';
 import type { SavedSettings, Settings, SettingsState } from '../interfaces/settings';
 import { DEFAULT_SETTINGS } from '../constants/settings';
@@ -14,7 +15,7 @@ const savedBoolean = (saved: SavedSettings, key: 'notifications' | 'sound' | 'mu
 };
 
 const sanitize = (persisted: unknown): Settings => {
-  const saved = (persisted ?? {}) as SavedSettings;
+  const saved: SavedSettings = isRecord(persisted) ? persisted : {};
   const volume = saved.soundVolume;
   return {
     language: isLanguage(saved.language) ? saved.language : null,
@@ -25,16 +26,14 @@ const sanitize = (persisted: unknown): Settings => {
         ? volume
         : DEFAULT_SETTINGS.soundVolume,
     music: savedBoolean(saved, 'music'),
-    botDifficulty: (AI_DIFFICULTIES as readonly unknown[]).includes(saved.botDifficulty)
-      ? (saved.botDifficulty as AiDifficulty)
+    botDifficulty: isOneOf(AI_DIFFICULTIES, saved.botDifficulty)
+      ? saved.botDifficulty
       : DEFAULT_SETTINGS.botDifficulty,
     // Ids are checked against the engine when a match starts, to keep the engine out of the boot
     mutators: Array.isArray(saved.mutators)
       ? [...new Set(saved.mutators.filter((id): id is string => typeof id === 'string'))]
       : DEFAULT_SETTINGS.mutators,
-    cardMode: (CARD_MODES as readonly unknown[]).includes(saved.cardMode)
-      ? (saved.cardMode as CardMode)
-      : DEFAULT_SETTINGS.cardMode,
+    cardMode: isOneOf(CARD_MODES, saved.cardMode) ? saved.cardMode : DEFAULT_SETTINGS.cardMode,
   };
 };
 

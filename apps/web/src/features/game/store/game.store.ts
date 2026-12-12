@@ -12,16 +12,18 @@ import {
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 import { prefersReducedMotion } from '@/shared/lib/motion';
-import { reportError } from '@/shared/lib/report-error';
+import { reportError, reportWarning } from '@/shared/lib/report-error';
 import { animationsFrom, hasAnimations } from '../lib/animations';
 import { planMove, settleDelay } from '../lib/move-plan';
 import { noticesFrom } from '../lib/notices';
 import type { Notice } from '../interfaces/notices';
-import { FLIGHT_MS } from '../constants/timings';
-import { TAKEOFF_MS } from '../constants/timings';
-import { ABILITY_ANIMATION_MS } from '../constants/timings';
-import { BURN_MS } from '../constants/timings';
-import { SPOTLIGHT_MS } from '../constants/timings';
+import {
+  FLIGHT_MS,
+  TAKEOFF_MS,
+  ABILITY_ANIMATION_MS,
+  BURN_MS,
+  SPOTLIGHT_MS,
+} from '../constants/timings';
 import type { MatchOrigin, OnlineMatch } from '../interfaces/match';
 import type { MatchSetup } from '../interfaces/setup';
 import { createDelay, createHold, createSequencer } from './schedulers';
@@ -194,7 +196,7 @@ export const useGameStore = create<GameStore>()(
           }
           const result = applyAction(match.state, action);
           if (!result.ok) {
-            console.warn('Action rejected by the engine', result.error);
+            reportWarning('game: action rejected by the engine', result.error);
             return false;
           }
           const next = { ...match, state: result.state, actions: [...match.actions, action] };
