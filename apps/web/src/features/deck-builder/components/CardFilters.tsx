@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
-import { type CardFilter } from '../interfaces/filters';
+import type { CardFilter } from '../interfaces/filters';
 import { FILTER_LABELS } from '../data/filters';
 import { CARD_FILTERS } from '../data/filters';
 import { FilterIcon } from './FilterIcon';

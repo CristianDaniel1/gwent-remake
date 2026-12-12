@@ -1,12 +1,12 @@
 import type { CardInstanceId, CombatRow, GameState, PlayerId, RowScore } from '@gwent/engine';
 import { useTranslation } from 'react-i18next';
 import { cardKey, targetKey } from '../hooks/useHumanControls';
-import { type Targets } from '../interfaces/controls';
+import type { Targets } from '../interfaces/controls';
 import type { WeatherKind } from '../interfaces/board';
 import { boxIn, coinRect, box } from '../lib/layout';
 import { ROW_CARDS_WIDTH_CQW, ROW_FRAME } from '../data/layout';
 import { ROW_PARTS } from '../data/layout';
-import { type Rect } from '../interfaces/layout';
+import type { Rect } from '../interfaces/layout';
 import { BoardCard } from './BoardCard';
 import { CardStrip } from './CardStrip';
 import { PlayTarget } from './PlayTarget';

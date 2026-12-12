@@ -4,7 +4,7 @@ import { useCardText } from '@/shared/i18n/useCardText';
 import { GameCard, type GameCardProps } from '@/shared/ui/GameCard';
 import { useReleaseHover } from '../hooks/useReleaseHover';
 import { useUiStore } from '../store/ui.store';
-import { type CardListView } from '../interfaces/ui-store';
+import type { CardListView } from '../interfaces/ui-store';
 import { CardAnimation } from './animations/CardAnimation';
 
 interface BoardCardProps extends Pick<

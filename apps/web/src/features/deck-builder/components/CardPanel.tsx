@@ -4,7 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCardText } from '@/shared/i18n/useCardText';
 import { matchesFilter } from '../lib/filters';
-import { type CardFilter } from '../interfaces/filters';
+import type { CardFilter } from '../interfaces/filters';
 import { FILTER_LABELS } from '../data/filters';
 import type { PanelCard } from '../interfaces/panel-cards';
 import { CardFilters } from './CardFilters';

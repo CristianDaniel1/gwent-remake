@@ -1,4 +1,4 @@
-import { type Transition } from 'motion/react';
+import type { Transition } from 'motion/react';
 
 /** Transition of a card moving between zones. */
 export const CARD_LAYOUT_TRANSITION: Transition = {

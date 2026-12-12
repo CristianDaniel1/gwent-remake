@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { IconButton } from '@/shared/ui/IconButton';
-import { type Speed } from '../interfaces/playback';
+import type { Speed } from '../interfaces/playback';
 import { SPEEDS } from '../data/playback';
 
 interface ReplayControlsProps {

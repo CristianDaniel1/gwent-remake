@@ -2,7 +2,7 @@ import type { PlayerId } from '@gwent/engine';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { botSuggestion, roundAt } from '../lib/timeline';
-import { type Timeline } from '../interfaces/timeline';
+import type { Timeline } from '../interfaces/timeline';
 import { useMoveText } from './useMoveText';
 
 /**

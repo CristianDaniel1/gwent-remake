@@ -1,6 +1,6 @@
 import type { GameEvent, GameState, PlayerId } from '@gwent/engine';
 import { sfx } from '@/shared/audio/audio-manager';
-import { type SoundKey } from '@/shared/interfaces/audio';
+import type { SoundKey } from '@/shared/interfaces/audio';
 import { noticesFrom } from './notices';
 import { soundsFor } from './sounds';
 import { STAGGER_MS } from '../constants/timings';

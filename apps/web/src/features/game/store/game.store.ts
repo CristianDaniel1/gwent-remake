@@ -16,7 +16,7 @@ import { reportError } from '@/shared/lib/report-error';
 import { animationsFrom, hasAnimations } from '../lib/animations';
 import { planMove, settleDelay } from '../lib/move-plan';
 import { noticesFrom } from '../lib/notices';
-import { type Notice } from '../interfaces/notices';
+import type { Notice } from '../interfaces/notices';
 import { FLIGHT_MS } from '../constants/timings';
 import { TAKEOFF_MS } from '../constants/timings';
 import { ABILITY_ANIMATION_MS } from '../constants/timings';
@@ -25,7 +25,7 @@ import { SPOTLIGHT_MS } from '../constants/timings';
 import type { MatchOrigin, OnlineMatch } from '../interfaces/match';
 import type { MatchSetup } from '../interfaces/setup';
 import { createDelay, createHold, createSequencer } from './schedulers';
-import { type Step } from '../interfaces/schedulers';
+import type { Step } from '../interfaces/schedulers';
 import type { GameStore } from '../interfaces/game-store';
 
 const empty = () => ({

@@ -1,4 +1,4 @@
-import { type CardFilter } from '../interfaces/filters';
+import type { CardFilter } from '../interfaces/filters';
 import { FILTER_ICON_SHAPES } from '../data/filters';
 
 interface FilterIconProps {
