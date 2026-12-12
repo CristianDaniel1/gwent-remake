@@ -31,6 +31,7 @@ export const useMatchRecording = (match: BoardMatch | null): MatchRecording => {
   const { online } = useServerStatus();
   const profile = useProfile();
   const record = useRecordMatch();
+  const { mutate } = record;
   const local = match?.mode === 'local' ? match : null;
   const setup = local?.origin.kind === 'setup' ? local.origin.setup : null;
   const finished = !!setup && local?.state.phase === 'gameOver';
@@ -38,14 +39,14 @@ export const useMatchRecording = (match: BoardMatch | null): MatchRecording => {
   useEffect(() => {
     if (!local || !setup || !finished || !online || !profile || recorded.has(setup)) return;
     recorded.add(setup);
-    record.mutate({
+    mutate({
       seed: setup.seed,
       decks: setup.decks,
       mutators: [...(setup.mutators ?? [])],
       actions: local.actions,
       ...(setup.campaignOpponent && { campaignOpponent: setup.campaignOpponent }),
     });
-  }, [local, setup, finished, online, profile, record]);
+  }, [local, setup, finished, online, profile, mutate]);
 
   const wasRecorded = !!setup && recorded.has(setup);
   const status = recordingStatus(finished, online, !!profile, record, wasRecorded);

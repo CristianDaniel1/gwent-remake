@@ -100,6 +100,17 @@ export const useAccount = () => {
  */
 export const useProfile = (): Profile | null => useAccount().profile;
 
+/**
+ * Reads the account id a request needs, failing before the request when nobody is signed in.
+ *
+ * @param profileId - Id of the signed-in account, if any.
+ * @returns The account id.
+ */
+const requireProfileId = (profileId: string | undefined): string => {
+  if (!profileId) throw new Error('This request needs a signed-in account');
+  return profileId;
+};
+
 const signedIn = (client: QueryClient, profile: Profile) => {
   client.setQueryData(SERVER_QUERY_KEYS.session, profile);
   void client.invalidateQueries({ queryKey: ['server', 'daily'] });
@@ -192,19 +203,21 @@ export const useServerDecks = () => {
  */
 export const useSaveDeck = () => {
   const client = useQueryClient();
-  const profileId = useProfile()?.id ?? '';
-  const decksPath = `/profiles/${profileId}/decks`;
+  const profileId = useProfile()?.id;
   return useMutation({
-    mutationFn: ({ id, ...body }: SaveDeck & { id?: string }) =>
-      withSession(
+    mutationFn: ({ id, ...body }: SaveDeck & { id?: string }) => {
+      const decksPath = `/profiles/${requireProfileId(profileId)}/decks`;
+      return withSession(
         client,
         apiRequest(id ? `${decksPath}/${id}` : decksPath, {
           method: id ? 'PUT' : 'POST',
           body,
           schema: DeckRecordSchema,
         }),
-      ),
-    onSuccess: () => client.invalidateQueries({ queryKey: SERVER_QUERY_KEYS.decks(profileId) }),
+      );
+    },
+    onSuccess: () =>
+      client.invalidateQueries({ queryKey: SERVER_QUERY_KEYS.decks(requireProfileId(profileId)) }),
   });
 };
 
@@ -215,14 +228,17 @@ export const useSaveDeck = () => {
  */
 export const useDeleteDeck = () => {
   const client = useQueryClient();
-  const profileId = useProfile()?.id ?? '';
+  const profileId = useProfile()?.id;
   return useMutation({
     mutationFn: (deckId: string) =>
       withSession(
         client,
-        apiRequest(`/profiles/${profileId}/decks/${deckId}`, { method: 'DELETE' }),
+        apiRequest(`/profiles/${requireProfileId(profileId)}/decks/${deckId}`, {
+          method: 'DELETE',
+        }),
       ),
-    onSuccess: () => client.invalidateQueries({ queryKey: SERVER_QUERY_KEYS.decks(profileId) }),
+    onSuccess: () =>
+      client.invalidateQueries({ queryKey: SERVER_QUERY_KEYS.decks(requireProfileId(profileId)) }),
   });
 };
 
@@ -269,20 +285,21 @@ export const useMatchHistory = () => {
  */
 export const useRecordMatch = () => {
   const client = useQueryClient();
-  const profileId = useProfile()?.id ?? '';
+  const profileId = useProfile()?.id;
   return useMutation({
     mutationFn: (match: CreateMatch) =>
       withSession(
         client,
-        apiRequest(`/profiles/${profileId}/matches`, {
+        apiRequest(`/profiles/${requireProfileId(profileId)}/matches`, {
           method: 'POST',
           body: match,
           schema: MatchSummarySchema,
         }),
       ),
     onSuccess: () => {
-      void client.invalidateQueries({ queryKey: SERVER_QUERY_KEYS.matches(profileId) });
-      invalidateProgress(client, profileId);
+      const id = requireProfileId(profileId);
+      void client.invalidateQueries({ queryKey: SERVER_QUERY_KEYS.matches(id) });
+      invalidateProgress(client, id);
     },
   });
 };
@@ -346,20 +363,23 @@ export const useDailyLeaderboard = (date: string) => {
  */
 export const useSubmitDaily = (date: string) => {
   const client = useQueryClient();
-  const profileId = useProfile()?.id ?? 'none';
+  const profileId = useProfile()?.id;
   return useMutation({
-    mutationFn: (actions: GameAction[]) =>
-      withSession(
+    mutationFn: (actions: GameAction[]) => {
+      requireProfileId(profileId);
+      return withSession(
         client,
         apiRequest(`/daily/${date}/entries`, {
           method: 'POST',
           body: { actions },
           schema: DailyLeaderboardSchema,
         }),
-      ),
+      );
+    },
     onSuccess: (board) => {
-      client.setQueryData(SERVER_QUERY_KEYS.daily(date, profileId), board);
-      invalidateProgress(client, profileId);
+      const id = requireProfileId(profileId);
+      client.setQueryData(SERVER_QUERY_KEYS.daily(date, id), board);
+      invalidateProgress(client, id);
     },
   });
 };
