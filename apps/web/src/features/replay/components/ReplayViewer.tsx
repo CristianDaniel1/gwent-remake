@@ -1,6 +1,6 @@
 import { opponentOf, type PlayerId } from '@gwent/engine';
 import type { ReplayFile } from '@gwent/shared';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Board, useUiStore, type ReadOnlyMatch } from '@/features/game';
 import { usePlayback } from '../hooks/usePlayback';
@@ -18,21 +18,19 @@ interface ReplayViewerProps {
 
 export const ReplayViewer = ({ replay, onExit }: ReplayViewerProps) => {
   const { t: translate } = useTranslation();
-  const timeline = useMemo(() => buildTimeline(replay), [replay]);
+  const timeline = buildTimeline(replay);
   const last = timeline.frames.length - 1;
   const { frame, playing, speed, setSpeed, seek, toggle } = usePlayback(last);
   const [bottom, setBottom] = useState<PlayerId>(replay.side);
   const resetUi = useUiStore((store) => store.reset);
   const top = opponentOf(bottom);
 
-  const names = useMemo<Record<PlayerId, string>>(() => {
-    const fallback = (player: PlayerId) =>
-      player === replay.side ? translate('match.you') : translate('match.opponent');
-    return {
-      p1: replay.names.p1 || fallback('p1'),
-      p2: replay.names.p2 || fallback('p2'),
-    };
-  }, [replay, translate]);
+  const fallbackName = (player: PlayerId) =>
+    player === replay.side ? translate('match.you') : translate('match.opponent');
+  const names: Record<PlayerId, string> = {
+    p1: replay.names.p1 || fallbackName('p1'),
+    p2: replay.names.p2 || fallbackName('p2'),
+  };
   const { roundLabel, caption, hint } = useReplayCaptions(timeline, frame, names);
 
   useStepSounds(timeline, frame, bottom);

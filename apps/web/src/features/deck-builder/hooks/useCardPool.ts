@@ -1,4 +1,3 @@
-import { useMemo } from 'react';
 import { useAccount, useCollection } from '@/features/server';
 import { useSettingsStore } from '@/features/settings';
 import { toCardCounts } from '../lib/collection';
@@ -15,16 +14,13 @@ export const useCardPool = (requireCollection = false) => {
   const cardMode = useSettingsStore((store) => store.cardMode);
   const { profile } = useAccount();
   const collection = useCollection();
-  const useOwned = (requireCollection || cardMode === 'collection') && !!profile;
-  const owned = useMemo(
-    () => (useOwned && collection.data ? toCardCounts(collection.data) : undefined),
-    [useOwned, collection.data],
-  );
+  const usesOwned = (requireCollection || cardMode === 'collection') && !!profile;
+  const owned = usesOwned && collection.data ? toCardCounts(collection.data) : undefined;
   return {
     cardMode,
     owned,
-    usesCollection: useOwned,
-    loading: useOwned && collection.isPending,
+    usesCollection: usesOwned,
+    loading: usesOwned && collection.isPending,
     hasAccount: !!profile,
   };
 };

@@ -1,5 +1,4 @@
 import { ReplayFileSchema, type ReplayFile } from '@gwent/shared';
-import { useMemo } from 'react';
 import { useLocation } from 'react-router';
 import { useMatchDetail, useProfile } from '@/features/server';
 import { fromMatchDetail } from '../lib/replay-file';
@@ -16,13 +15,14 @@ export const useReplaySource = (id: string) => {
   const isLocal = id === 'local';
   const detail = useMatchDetail(isLocal ? null : id);
 
-  const replay = useMemo<ReplayFile | null>(() => {
+  const readReplay = (): ReplayFile | null => {
     if (isLocal) {
       const parsed = ReplayFileSchema.safeParse(location.state);
       return parsed.success ? parsed.data : null;
     }
     return detail.data ? fromMatchDetail(detail.data, profile?.name ?? '') : null;
-  }, [isLocal, location.state, detail.data, profile?.name]);
+  };
+  const replay = readReplay();
 
   return { replay, isLocal, loading: !isLocal && detail.isPending };
 };

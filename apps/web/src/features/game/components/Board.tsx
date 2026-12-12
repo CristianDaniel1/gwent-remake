@@ -1,5 +1,5 @@
 import { computeBoard, COMBAT_ROWS, opponentOf } from '@gwent/engine';
-import { useMemo, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useGamepadKeyMode } from '@/shared/input/useGamepad';
 import { assets } from '@/shared/lib/assets';
@@ -55,7 +55,7 @@ export const Board = ({
   const opponentName = match.mode === 'local' ? translate('match.opponent') : match.opponentName;
   const humanName = readOnly ? match.humanName : translate('match.you');
   const controls = useHumanControls(match);
-  const score = useMemo(() => computeBoard(state), [state]);
+  const score = computeBoard(state);
   const weather = weatherOverlays(state);
   const turn = currentTurn(state);
   const noticesPending = useGameStore(selectNoticesPending);

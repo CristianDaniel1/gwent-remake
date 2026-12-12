@@ -8,7 +8,6 @@ import {
   type GameState,
   type PlayerId,
 } from '@gwent/engine';
-import { useMemo } from 'react';
 import type { BoardMatch } from '../interfaces/match';
 import { useGameStore } from '../store/game.store';
 import { useUiStore } from '../store/ui.store';
@@ -84,10 +83,7 @@ export const useHumanControls = (match: BoardMatch) => {
     (match.mode === 'online' && match.awaiting) ||
     match.mode === 'replay' ||
     match.mode === 'spectate';
-  const legal = useMemo(() => {
-    if (locked) return [];
-    return getLegalActions(state, human);
-  }, [locked, state, human]);
+  const legal = locked ? [] : getLegalActions(state, human);
 
   const canPass = legal.some((action) => action.type === 'PASS');
   const canUseLeader = legal.some((action) => action.type === 'ACTIVATE_LEADER');

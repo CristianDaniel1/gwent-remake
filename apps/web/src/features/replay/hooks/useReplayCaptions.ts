@@ -1,5 +1,4 @@
 import type { PlayerId } from '@gwent/engine';
-import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { botSuggestion, roundAt } from '../lib/timeline';
 import type { Timeline } from '../interfaces/timeline';
@@ -26,11 +25,12 @@ export const useReplayCaptions = (
   const next = timeline.frames[frame + 1];
   const state = current?.state;
 
-  const hint = useMemo(() => {
+  const hintText = (): string | null => {
     if (!next?.action || !state) return null;
     const suggestion = botSuggestion(state, next.action.player, frame);
     return suggestion ? translate('replay.botWould', { move: moveText(suggestion, state) }) : null;
-  }, [next, state, frame, moveText, translate]);
+  };
+  const hint = hintText();
 
   const round = roundAt(timeline, frame);
   const roundLabel = round ? translate('replay.round', { n: round }) : translate('replay.start');

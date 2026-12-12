@@ -1,6 +1,6 @@
 import type { CardDef } from '@gwent/engine';
 import { m } from 'motion/react';
-import { memo, type MouseEventHandler, type ReactNode } from 'react';
+import type { MouseEventHandler, ReactNode } from 'react';
 import { assets } from '@/shared/lib/assets';
 import { cn } from '@/shared/lib/cn';
 import { CardBadges } from './CardBadges';
@@ -24,7 +24,7 @@ export interface GameCardProps {
   overlay?: ReactNode;
 }
 
-const GameCardView = ({
+export const GameCard = ({
   def,
   power,
   size = 'board',
@@ -89,5 +89,3 @@ const GameCardView = ({
     </m.button>
   );
 };
-
-export const GameCard = memo(GameCardView);
