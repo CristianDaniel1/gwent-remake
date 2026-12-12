@@ -8,6 +8,7 @@ import { AccountForm, useAccount } from '@/features/account';
 import { LoadingState } from '@/shared/ui/LoadingState';
 import { PageHeader } from '@/shared/ui/PageHeader';
 import { Stage } from '@/shared/ui/Stage';
+import { ROUTES } from '@/shared/constants/routes';
 import { useTournament } from './api/queries';
 import { Bracket } from './components/Bracket';
 import { ChampionBanner } from './components/ChampionBanner';
@@ -30,7 +31,7 @@ export const TournamentPage = () => {
 
   useEffect(() => void resume(), [resume]);
   useEffect(() => {
-    if (phase === 'playing' && room?.tournament === code) void navigate('/online/game');
+    if (phase === 'playing' && room?.tournament === code) void navigate(ROUTES.onlineMatch);
   }, [phase, room, code, navigate]);
 
   const content = () => {
@@ -89,7 +90,7 @@ export const TournamentPage = () => {
       />
       <div className="absolute inset-0 flex flex-col items-center gap-[1.4cqw] overflow-y-auto px-[4cqw] py-[2.4cqw]">
         <PageHeader
-          onBack={() => void navigate('/tournaments')}
+          onBack={() => void navigate(ROUTES.tournaments)}
           backLabel={translate('tournaments.back')}
         />
         {content()}

@@ -10,6 +10,7 @@ import { CardModeChoice } from '@/shared/ui/CardModeChoice';
 import { LobbyCard } from '@/shared/ui/LobbyCard';
 import { MutatorPicker } from '@/shared/ui/MutatorPicker';
 import { TextField } from '@/shared/ui/TextField';
+import { ROUTES } from '@/shared/constants/routes';
 import { useCreateTournament } from '../api/queries';
 import { TOURNAMENT_NAME_MAX_LENGTH } from '../constants/tournaments';
 
@@ -28,7 +29,7 @@ export const CreateTournamentForm = () => {
     event.preventDefault();
     try {
       const tournament = await create.mutateAsync({ name, slots, mutators, cardMode });
-      await navigate(`/tournaments/${tournament.code}`);
+      await navigate(ROUTES.tournament(tournament.code));
     } catch (error) {
       reportError('tournaments: create', error);
     }

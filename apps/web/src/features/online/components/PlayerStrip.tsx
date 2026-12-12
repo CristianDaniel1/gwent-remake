@@ -6,6 +6,7 @@ import { Link } from 'react-router';
 import { useFactionText } from '@/shared/i18n/useFactionText';
 import { FactionShield } from '@/shared/ui/FactionShield';
 import { TextField } from '@/shared/ui/TextField';
+import { ROUTES } from '@/shared/constants/routes';
 import { PLAYER_NAME_MAX_LENGTH } from '../constants/online';
 
 interface PlayerStripProps {
@@ -45,7 +46,7 @@ export const PlayerStrip = ({ faction, profileName, name, onName }: PlayerStripP
         <FactionShield faction={faction} className="size-[1.6cqw]" />
         <span className="text-tan">{translate('online.yourDeck')}:</span>
         <span className="text-parchment">{factionText(faction)}</span>
-        <Link to="/deck-builder" className="text-link ml-[0.4cqw] text-body">
+        <Link to={ROUTES.deckBuilder} className="text-link ml-[0.4cqw] text-body">
           {translate('online.changeDeck')}
         </Link>
       </p>

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { parseReplayFile } from '@/shared/lib/replay-file';
-import { ONLINE_MENU_PATH } from '@/shared/constants/routes';
+import { ROUTES } from '@/shared/constants/routes';
 import { LoadingState } from '@/shared/ui/LoadingState';
 import { PageHeader } from '@/shared/ui/PageHeader';
 import { FileButton } from '@/shared/ui/FileButton';
@@ -22,7 +22,7 @@ export const HistoryPage = () => {
   const openFile = (text: string) => {
     const replay = parseReplayFile(text);
     setFileError(!replay);
-    if (replay) void navigate('/replay/local?from=history', { state: replay });
+    if (replay) void navigate(ROUTES.localReplay('history'), { state: replay });
   };
 
   const content = () => {
@@ -53,7 +53,7 @@ export const HistoryPage = () => {
       />
       <div className="absolute inset-0 flex flex-col items-center gap-[1cqw] px-[4cqw] pt-[2cqw] pb-[1.6cqw]">
         <PageHeader
-          onBack={() => void navigate(ONLINE_MENU_PATH)}
+          onBack={() => void navigate(ROUTES.onlineMenu)}
           title={translate('history.title')}
           action={
             <div className="flex flex-col items-end gap-[0.3cqw]">

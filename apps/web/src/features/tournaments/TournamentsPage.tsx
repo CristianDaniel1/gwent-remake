@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { AccountForm, useAccount } from '@/features/account';
-import { ONLINE_MENU_PATH } from '@/shared/constants/routes';
+import { ROUTES } from '@/shared/constants/routes';
 import { LoadingState } from '@/shared/ui/LoadingState';
 import { PageHeader } from '@/shared/ui/PageHeader';
 import { Stage } from '@/shared/ui/Stage';
@@ -52,7 +52,7 @@ export const TournamentsPage = () => {
       />
       <div className="absolute inset-0 flex flex-col items-center gap-[1.4cqw] overflow-y-auto px-[4cqw] py-[2.4cqw]">
         <PageHeader
-          onBack={() => void navigate(ONLINE_MENU_PATH)}
+          onBack={() => void navigate(ROUTES.onlineMenu)}
           title={translate('tournaments.title')}
           subtitle={translate('tournaments.intro')}
         />

@@ -4,6 +4,7 @@ import { isRouteErrorResponse, useNavigate, useRouteError } from 'react-router';
 import { errorMessage } from '@/shared/lib/error-message';
 import { reportError } from '@/shared/lib/report-error';
 import { Button } from '@/shared/ui/Button';
+import { ROUTES } from '@/shared/constants/routes';
 
 export const ErrorBoundary = () => {
   const error = useRouteError();
@@ -24,7 +25,7 @@ export const ErrorBoundary = () => {
       {import.meta.env.DEV && !notFound && (
         <pre className="max-w-full overflow-auto text-sm text-tan">{errorMessage(error)}</pre>
       )}
-      <Button variant="primary" onClick={() => void navigate('/', { replace: true })}>
+      <Button variant="primary" onClick={() => void navigate(ROUTES.menu, { replace: true })}>
         {translate('error.backToMenu')}
       </Button>
     </main>

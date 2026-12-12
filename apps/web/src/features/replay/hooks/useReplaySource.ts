@@ -1,6 +1,7 @@
 import { ReplayFileSchema, type ReplayFile } from '@gwent/shared';
 import { useLocation } from 'react-router';
 import { useProfile } from '@/features/account';
+import { LOCAL_REPLAY_ID } from '@/shared/constants/routes';
 import { useMatchDetail } from '../api/queries';
 import { fromMatchDetail } from '../lib/replay-file';
 
@@ -13,7 +14,7 @@ import { fromMatchDetail } from '../lib/replay-file';
 export const useReplaySource = (id: string) => {
   const location = useLocation();
   const profile = useProfile();
-  const isLocal = id === 'local';
+  const isLocal = id === LOCAL_REPLAY_ID;
   const detail = useMatchDetail(isLocal ? null : id);
 
   const readReplay = (): ReplayFile | null => {

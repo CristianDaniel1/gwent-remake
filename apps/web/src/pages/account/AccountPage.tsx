@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { ONLINE_MENU_PATH } from '@/shared/constants/routes';
+import { ROUTES } from '@/shared/constants/routes';
 import { LoadingState } from '@/shared/ui/LoadingState';
 import { PageHeader } from '@/shared/ui/PageHeader';
 import { Stage } from '@/shared/ui/Stage';
@@ -38,7 +38,7 @@ export const AccountPage = () => {
       />
       <div className="absolute inset-0 flex flex-col items-center gap-[1.5cqw] overflow-y-auto px-[4cqw] py-[2cqw]">
         <PageHeader
-          onBack={() => void navigate(ONLINE_MENU_PATH)}
+          onBack={() => void navigate(ROUTES.onlineMenu)}
           title={translate('account.title')}
         />
         {content()}

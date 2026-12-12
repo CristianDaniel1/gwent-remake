@@ -1,9 +1,10 @@
 import { findCardDef } from '@gwent/engine';
-import { dailyChallenge, dailyDateOf, type DailyChallenge } from '@gwent/shared';
-import { useCallback, useEffect, useState } from 'react';
+import { dailyChallenge, dailyDateOf } from '@gwent/shared';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { Board, useBotTurn, useGameSounds, useGameStore, useUiStore } from '@/features/game';
+import { Board, useGameStore, useLocalMatch } from '@/features/game';
+import { ROUTES } from '@/shared/constants/routes';
 import { useCardText } from '@/shared/i18n/useCardText';
 import { useUnlockNotes } from '@/shared/i18n/useUnlockNotes';
 import { useDailyResult } from './hooks/useDailyResult';
@@ -15,30 +16,13 @@ export const DailyGamePage = () => {
   const unlockNotes = useUnlockNotes();
   const navigate = useNavigate();
   const [challenge] = useState(() => dailyChallenge(dailyDateOf(new Date())));
-  const match = useGameStore((store) => store.match);
   const startDaily = useGameStore((store) => store.startDaily);
-  const leave = useGameStore((store) => store.leave);
-  const resetUi = useUiStore((store) => store.reset);
-  useBotTurn();
-  useGameSounds();
+  const { seed, decks, difficulty, mutators } = challenge;
+  const { match, restart } = useLocalMatch({
+    start: () => startDaily({ seed, decks, difficulty, mutators }),
+  });
 
-  const start = useCallback(
-    ({ seed, decks, difficulty, mutators }: DailyChallenge) => {
-      resetUi();
-      startDaily({ seed, decks, difficulty, mutators });
-    },
-    [resetUi, startDaily],
-  );
-
-  useEffect(() => {
-    start(challenge);
-    return () => {
-      leave();
-      resetUi();
-    };
-  }, [challenge, start, leave, resetUi]);
-
-  const local = match?.mode === 'local' && match.origin.kind === 'daily' ? match : null;
+  const local = match?.origin.kind === 'daily' ? match : null;
   const { score, status, reward, achievements } = useDailyResult({
     date: challenge.date,
     attempt: local,
@@ -56,8 +40,8 @@ export const DailyGamePage = () => {
   return (
     <Board
       match={local}
-      onPlayAgain={() => start(challenge)}
-      onExit={() => void navigate('/daily')}
+      onPlayAgain={() => restart()}
+      onExit={() => void navigate(ROUTES.daily)}
       playAgainLabel={translate('daily.retry')}
       menuLabel={translate('daily.backToDaily')}
       endNote={note.join(' · ')}

@@ -9,10 +9,10 @@ import { cn } from '@/shared/lib/cn';
 import { Button } from '@/shared/ui/Button';
 import { FactionShield } from '@/shared/ui/FactionShield';
 import { GameCard } from '@/shared/ui/GameCard';
+import { ROUTES } from '@/shared/constants/routes';
 import { OPPONENT_DETAILS_SHIFT_PX, OPPONENT_DETAILS_TRANSITION } from '../constants/campaign';
 import { CHALLENGE_NUMERALS } from '../data/campaign';
 import { useOpponentText } from '../hooks/useOpponentText';
-import { campaignDeckPath } from '../lib/campaign-paths';
 import type { OpponentStatus } from '../interfaces/campaign';
 import { DifficultySkulls } from '@/shared/ui/DifficultySkulls';
 import { OpponentReward } from './OpponentReward';
@@ -94,7 +94,7 @@ export const OpponentDetails = ({ opponent, status }: OpponentDetailsProps) => {
               <Button
                 variant="primary"
                 className="px-[3cqw] text-[1.5cqw]"
-                onClick={() => void navigate(campaignDeckPath(opponent.id))}
+                onClick={() => void navigate(ROUTES.campaignDeckBuilder(opponent.id))}
               >
                 {translate(status === 'beaten' ? 'campaign.rematch' : 'campaign.challenge')}
               </Button>

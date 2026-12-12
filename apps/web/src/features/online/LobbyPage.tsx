@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router';
 import { useShallow } from 'zustand/react/shallow';
 import { selectCurrentDeck, useDecksStore } from '@/features/deck-builder';
 import { useServerStatus } from '@/features/account';
-import { ONLINE_MENU_PATH } from '@/shared/constants/routes';
+import { ROUTES } from '@/shared/constants/routes';
 import { LoadingState } from '@/shared/ui/LoadingState';
 import { PageHeader } from '@/shared/ui/PageHeader';
 import { Button } from '@/shared/ui/Button';
@@ -35,8 +35,8 @@ export const LobbyPage = () => {
 
   useEffect(() => void resume(), [resume]);
   useEffect(() => {
-    if (phase === 'playing') void navigate('/online/game');
-    if (phase === 'watching') void navigate('/online/watch');
+    if (phase === 'playing') void navigate(ROUTES.onlineMatch);
+    if (phase === 'watching') void navigate(ROUTES.spectate);
   }, [phase, navigate]);
 
   const content = () => {
@@ -58,7 +58,7 @@ export const LobbyPage = () => {
             <Layers className="size-[1.6cqw]" />
           </span>
           <p className="text-body-lg">{translate('online.needDeck')}</p>
-          <Button variant="primary" onClick={() => void navigate('/deck-builder')}>
+          <Button variant="primary" onClick={() => void navigate(ROUTES.deckBuilder)}>
             {translate('online.toDeckBuilder')}
           </Button>
         </div>
@@ -85,7 +85,7 @@ export const LobbyPage = () => {
       />
       <div className="absolute inset-0 flex flex-col items-center justify-center gap-[1.8cqw] px-[4cqw] py-[2cqw]">
         <PageHeader
-          onBack={() => void navigate(ONLINE_MENU_PATH)}
+          onBack={() => void navigate(ROUTES.onlineMenu)}
           title={translate('online.title')}
         />
         {content()}

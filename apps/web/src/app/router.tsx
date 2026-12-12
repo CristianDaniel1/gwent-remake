@@ -1,9 +1,10 @@
 import { createBrowserRouter } from 'react-router';
+import { ROUTE_PATTERNS, ROUTES } from '@/shared/constants/routes';
 import { ErrorBoundary } from './ErrorBoundary';
 
 export const router = createBrowserRouter([
   {
-    path: '/',
+    path: ROUTES.menu,
     ErrorBoundary,
     children: [
       {
@@ -11,79 +12,79 @@ export const router = createBrowserRouter([
         lazy: async () => ({ Component: (await import('@/features/menu')).MenuPage }),
       },
       {
-        path: 'deck-builder',
+        path: ROUTES.deckBuilder,
         lazy: async () => ({
           Component: (await import('@/features/deck-builder')).DeckBuilderPage,
         }),
       },
       {
-        path: 'collection',
+        path: ROUTES.collection,
         lazy: async () => ({ Component: (await import('@/features/collection')).CollectionPage }),
       },
       {
-        path: 'achievements',
+        path: ROUTES.achievements,
         lazy: async () => ({
           Component: (await import('@/features/achievements')).AchievementsPage,
         }),
       },
       {
-        path: 'account',
+        path: ROUTES.account,
         lazy: async () => ({
           Component: (await import('@/pages/account/AccountPage')).AccountPage,
         }),
       },
       {
-        path: 'history',
+        path: ROUTES.history,
         lazy: async () => ({ Component: (await import('@/features/history')).HistoryPage }),
       },
       {
-        path: 'online',
+        path: ROUTES.online,
         lazy: async () => ({ Component: (await import('@/features/online')).LobbyPage }),
       },
       {
-        path: 'online/watch',
+        path: ROUTES.spectate,
         lazy: async () => ({ Component: (await import('@/features/online')).SpectatePage }),
       },
       {
-        path: 'online/game',
+        path: ROUTES.onlineMatch,
         lazy: async () => ({ Component: (await import('@/features/online')).OnlineGamePage }),
       },
       {
-        path: 'replay/:id',
+        path: ROUTE_PATTERNS.replay,
         lazy: async () => ({ Component: (await import('@/features/replay')).ReplayPage }),
       },
       {
-        path: 'campaign',
+        path: ROUTES.campaign,
         lazy: async () => ({ Component: (await import('@/features/campaign')).CampaignPage }),
       },
       {
-        path: 'campaign/:id',
+        path: ROUTE_PATTERNS.campaignMatch,
         lazy: async () => ({
           Component: (await import('@/features/campaign')).CampaignGamePage,
         }),
       },
       {
-        path: 'tournaments',
+        path: ROUTES.tournaments,
         lazy: async () => ({
           Component: (await import('@/features/tournaments')).TournamentsPage,
         }),
       },
       {
-        path: 'tournaments/:code',
+        path: ROUTE_PATTERNS.tournament,
         lazy: async () => ({
           Component: (await import('@/features/tournaments')).TournamentPage,
         }),
       },
       {
-        path: 'daily',
+        path: ROUTES.daily,
         lazy: async () => ({ Component: (await import('@/features/daily')).DailyPage }),
       },
       {
-        path: 'daily/play',
+        path: ROUTES.dailyMatch,
         lazy: async () => ({ Component: (await import('@/features/daily')).DailyGamePage }),
       },
       {
-        path: 'game',
+        path: ROUTES.game,
         lazy: async () => ({ Component: (await import('@/features/game')).GamePage }),
       },
     ],

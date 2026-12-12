@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { AccountForm, useAccount } from '@/features/account';
-import { ONLINE_MENU_PATH } from '@/shared/constants/routes';
+import { ROUTES } from '@/shared/constants/routes';
 import { LoadingState } from '@/shared/ui/LoadingState';
 import { PageHeader } from '@/shared/ui/PageHeader';
 import { Stage } from '@/shared/ui/Stage';
@@ -55,7 +55,7 @@ export const AchievementsPage = () => {
       />
       <div className="absolute inset-0 flex flex-col items-center gap-[1cqw] px-[4cqw] pt-[2cqw] pb-[1.6cqw]">
         <PageHeader
-          onBack={() => void navigate(ONLINE_MENU_PATH)}
+          onBack={() => void navigate(ROUTES.onlineMenu)}
           title={translate('achievements.title')}
         />
         {content()}

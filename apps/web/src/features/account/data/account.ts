@@ -8,6 +8,7 @@ import {
   Trophy,
   type LucideIcon,
 } from 'lucide-react';
+import { ROUTES } from '@/shared/constants/routes';
 
 /** What an account keeps on the server, with the icon shown next to each item. */
 export const ACCOUNT_BENEFITS = [
@@ -21,7 +22,7 @@ export const ACCOUNT_BENEFITS = [
 
 /** Pages of the signed-in account linked from the account page. */
 export const ACCOUNT_SHORTCUTS = [
-  { path: '/collection', label: 'collection.menu', icon: BookOpen },
-  { path: '/achievements', label: 'achievements.menu', icon: Medal },
-  { path: '/history', label: 'history.menu', icon: History },
+  { path: ROUTES.collection, label: 'collection.menu', icon: BookOpen },
+  { path: ROUTES.achievements, label: 'achievements.menu', icon: Medal },
+  { path: ROUTES.history, label: 'history.menu', icon: History },
 ] as const;

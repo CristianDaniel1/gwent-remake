@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Trophy } from 'lucide-react';
 import { useNavigate } from 'react-router';
+import { ROUTES } from '@/shared/constants/routes';
 import { useDailyLeaderboard } from './api/queries';
 import { HeaderAction } from '@/shared/ui/HeaderAction';
 import { Button } from '@/shared/ui/Button';
@@ -39,7 +40,7 @@ export const DailyPage = () => {
       />
       <div className="absolute inset-0 flex flex-col items-center px-[4cqw] pt-[2cqw] pb-[2.2cqw]">
         <PageHeader
-          onBack={() => void navigate('/')}
+          onBack={() => void navigate(ROUTES.menu)}
           action={
             <HeaderAction
               icon={Trophy}
@@ -70,7 +71,7 @@ export const DailyPage = () => {
           <Button
             variant="primary"
             className="px-[2.4cqw] text-[1.4cqw] whitespace-nowrap"
-            onClick={() => void navigate('/daily/play')}
+            onClick={() => void navigate(ROUTES.dailyMatch)}
           >
             {translate('daily.play')}
           </Button>

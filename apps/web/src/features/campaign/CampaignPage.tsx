@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router';
 import { LoadingState } from '@/shared/ui/LoadingState';
 import { PageHeader } from '@/shared/ui/PageHeader';
 import { Stage } from '@/shared/ui/Stage';
+import { ROUTES } from '@/shared/constants/routes';
 import { CampaignHeader } from './components/CampaignHeader';
 import { CampaignTrail } from './components/CampaignTrail';
 import { OpponentDetails } from './components/OpponentDetails';
@@ -31,7 +32,7 @@ export const CampaignPage = () => {
         className="absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-black via-black/85 to-transparent"
       />
       <div className="absolute inset-0 flex flex-col items-center px-[4cqw] pt-[2cqw] pb-[2.2cqw]">
-        <PageHeader onBack={() => void navigate('/')} />
+        <PageHeader onBack={() => void navigate(ROUTES.menu)} />
         <CampaignHeader beaten={beaten.size} />
         {loading ? (
           <LoadingState />

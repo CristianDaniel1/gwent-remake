@@ -9,6 +9,7 @@ import { assets } from '@/shared/lib/assets';
 import { Button } from '@/shared/ui/Button';
 import { Stage } from '@/shared/ui/Stage';
 import { WaitingStatus } from '@/shared/ui/WaitingStatus';
+import { ROUTES } from '@/shared/constants/routes';
 import { EmoteBubble } from './components/EmoteBubble';
 import { RoomClosedModal } from './components/RoomClosedModal';
 import { SpectatorBar } from './components/SpectatorBar';
@@ -32,13 +33,13 @@ export const SpectatePage = () => {
   useSpectatorSounds(watched, bottom);
 
   useEffect(() => {
-    if (phase !== 'watching' && phase !== 'closed') void navigate('/online', { replace: true });
+    if (phase !== 'watching' && phase !== 'closed') void navigate(ROUTES.online, { replace: true });
   }, [phase, navigate]);
   useEffect(() => resetUi(), [resetUi, bottom]);
 
   const exit = () => {
     leave();
-    void navigate('/online');
+    void navigate(ROUTES.online);
   };
   const names: Record<PlayerId, string> = {
     p1: room?.seats.p1?.name ?? '',

@@ -1,5 +1,5 @@
 import { useSearchParams } from 'react-router';
-import { MENU_SECTION_PARAM, ONLINE_SECTION } from '../constants/menu';
+import { MENU_SECTION_PARAM, ONLINE_MENU_SECTION } from '@/shared/constants/routes';
 import type { MenuSection } from '../interfaces/menu';
 
 /**
@@ -10,8 +10,8 @@ import type { MenuSection } from '../interfaces/menu';
 export const useMenuSection = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const section: MenuSection =
-    searchParams.get(MENU_SECTION_PARAM) === ONLINE_SECTION ? 'online' : 'main';
-  const openOnline = () => setSearchParams({ [MENU_SECTION_PARAM]: ONLINE_SECTION });
+    searchParams.get(MENU_SECTION_PARAM) === ONLINE_MENU_SECTION ? 'online' : 'main';
+  const openOnline = () => setSearchParams({ [MENU_SECTION_PARAM]: ONLINE_MENU_SECTION });
   const closeOnline = () => setSearchParams({}, { replace: true });
   return { section, openOnline, closeOnline };
 };

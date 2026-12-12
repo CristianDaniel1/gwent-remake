@@ -10,6 +10,7 @@ import { assets } from '@/shared/lib/assets';
 import { HeaderAction } from '@/shared/ui/HeaderAction';
 import { PageHeader } from '@/shared/ui/PageHeader';
 import { Stage } from '@/shared/ui/Stage';
+import { ROUTES } from '@/shared/constants/routes';
 import { CampaignDeckNote } from './components/CampaignDeckNote';
 import { CardPanel } from './components/CardPanel';
 import { DeckActions } from './components/DeckActions';
@@ -71,7 +72,7 @@ export const DeckBuilderPage = () => {
     <Stage background={assets.board()}>
       <div className="absolute inset-0 grid grid-cols-[1fr_0.55fr_1fr] grid-rows-[auto_1fr] gap-x-[2cqw] gap-y-[1cqw] bg-black/80 px-[6cqw] pt-[1.5cqw] pb-[1.2cqw]">
         <PageHeader
-          onBack={() => void navigate(campaignOpponent ? '/campaign' : '/')}
+          onBack={() => void navigate(campaignOpponent ? ROUTES.campaign : ROUTES.menu)}
           {...(campaignOpponent && { backLabel: translate('campaign.back') })}
           action={
             <HeaderAction
@@ -112,7 +113,9 @@ export const DeckBuilderPage = () => {
             {...(campaignOpponent && { startLabel: translate('campaign.challenge') })}
             onStart={() => {
               if (validateDeck(deck).length || !ownsDeck) return;
-              void navigate(campaignOpponent ? `/campaign/${campaignOpponent}` : '/game');
+              void navigate(
+                campaignOpponent ? ROUTES.campaignMatch(campaignOpponent) : ROUTES.game,
+              );
             }}
           />
           {!campaignOpponent && (

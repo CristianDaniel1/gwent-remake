@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router';
 import { Button } from '@/shared/ui/Button';
 import { CodeInput } from '@/shared/ui/CodeInput';
 import { LobbyCard } from '@/shared/ui/LobbyCard';
+import { ROUTES } from '@/shared/constants/routes';
 
 export const JoinTournamentForm = () => {
   const { t: translate } = useTranslation();
@@ -15,7 +16,7 @@ export const JoinTournamentForm = () => {
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    void navigate(`/tournaments/${tournamentCode}`);
+    void navigate(ROUTES.tournament(tournamentCode));
   };
 
   return (

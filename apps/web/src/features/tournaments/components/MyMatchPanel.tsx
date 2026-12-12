@@ -10,6 +10,7 @@ import { useFactionText } from '@/shared/i18n/useFactionText';
 import { Button } from '@/shared/ui/Button';
 import { WaitingStatus } from '@/shared/ui/WaitingStatus';
 import { FactionShield } from '@/shared/ui/FactionShield';
+import { ROUTES } from '@/shared/constants/routes';
 import { useClaimWalkover } from '../api/queries';
 import { canClaimWalkover } from '../lib/bracket-view';
 import { PlayerCrest } from './PlayerCrest';
@@ -56,7 +57,7 @@ export const MyMatchPanel = ({ tournament, match, profile, checkedAt }: MyMatchP
       return (
         <>
           <p>{translate('online.needDeck')}</p>
-          <Button variant="primary" onClick={() => void navigate('/deck-builder')}>
+          <Button variant="primary" onClick={() => void navigate(ROUTES.deckBuilder)}>
             {translate('online.toDeckBuilder')}
           </Button>
         </>

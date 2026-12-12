@@ -7,6 +7,7 @@ import { useFactionText } from '@/shared/i18n/useFactionText';
 import { cn } from '@/shared/lib/cn';
 import { FactionShield } from '@/shared/ui/FactionShield';
 import { IconButton } from '@/shared/ui/IconButton';
+import { ROUTES } from '@/shared/constants/routes';
 import { HISTORY_ROW_STYLES, RESULT_STYLES } from '../constants/styles';
 import { RoundScores } from './RoundScores';
 
@@ -58,7 +59,7 @@ export const MatchHistoryRow = ({ match, date }: MatchHistoryRowProps) => {
         <IconButton
           icon={Play}
           label={watchLabel}
-          onClick={() => void navigate(`/replay/${match.id}`)}
+          onClick={() => void navigate(ROUTES.replay(match.id))}
           primary
           className="ml-auto"
         />

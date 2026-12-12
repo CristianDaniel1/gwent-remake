@@ -6,6 +6,7 @@ import { BackButton } from '@/shared/ui/BackButton';
 import { EmptyState } from '@/shared/ui/EmptyState';
 import { Stage } from '@/shared/ui/Stage';
 import { WaitingStatus } from '@/shared/ui/WaitingStatus';
+import { REPLAY_FROM_PARAM, ROUTES } from '@/shared/constants/routes';
 import { ReplayViewer } from './components/ReplayViewer';
 import { useReplaySource } from './hooks/useReplaySource';
 
@@ -15,8 +16,8 @@ export const ReplayPage = () => {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const { replay, isLocal, loading } = useReplaySource(id);
-  const toHistory = params.get('from') === 'history' || !isLocal;
-  const exit = () => void navigate(toHistory ? '/history' : '/');
+  const toHistory = params.get(REPLAY_FROM_PARAM) === 'history' || !isLocal;
+  const exit = () => void navigate(toHistory ? ROUTES.history : ROUTES.menu);
 
   if (replay) return <ReplayViewer replay={replay} onExit={exit} />;
 

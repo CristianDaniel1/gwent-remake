@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router';
 import { useShallow } from 'zustand/react/shallow';
 import { Board, useGameSounds, useGameStore } from '@/features/game';
 import { reportError } from '@/shared/lib/report-error';
+import { ROUTES } from '@/shared/constants/routes';
 import { EmoteBubble } from './components/EmoteBubble';
 import { EmoteMenu } from './components/EmoteMenu';
 import { RoomClosedModal } from './components/RoomClosedModal';
@@ -34,7 +35,7 @@ export const OnlineGamePage = () => {
     const returnToRoom = async () => {
       try {
         const resumed = await resume();
-        if (!resumed) await navigate('/online', { replace: true });
+        if (!resumed) await navigate(ROUTES.online, { replace: true });
       } catch (error) {
         reportError('online game: resume', error);
       }
@@ -47,7 +48,7 @@ export const OnlineGamePage = () => {
   const me = room?.seats[match.human];
   const opponent = room?.seats[match.opponent];
   const spectators = room?.spectators ?? 0;
-  const tournamentPath = room?.tournament && '/tournaments/' + room.tournament;
+  const tournamentPath = room?.tournament ? ROUTES.tournament(room.tournament) : null;
   const decidedTournamentMatch = !!tournamentPath && match.state.result !== 'draw';
   const rematchNote = () => {
     if (me?.wantsRematch) return translate('online.rematchWaiting');
@@ -70,7 +71,7 @@ export const OnlineGamePage = () => {
     <Board
       match={match}
       onPlayAgain={decidedTournamentMatch ? () => exitTo(tournamentPath) : rematch}
-      onExit={() => exitTo(tournamentPath || '/')}
+      onExit={() => exitTo(tournamentPath ?? ROUTES.menu)}
       playAgainLabel={translate(
         decidedTournamentMatch ? 'online.backToTournament' : 'online.rematch',
       )}
@@ -102,7 +103,7 @@ export const OnlineGamePage = () => {
               <RoomClosedModal
                 key="closed"
                 title={translate(`online.closed.${closedReason}`)}
-                onBack={() => exitTo(tournamentPath || '/online')}
+                onBack={() => exitTo(tournamentPath ?? ROUTES.online)}
               />
             )}
           </AnimatePresence>
