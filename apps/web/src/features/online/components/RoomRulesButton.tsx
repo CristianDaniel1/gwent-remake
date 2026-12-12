@@ -27,13 +27,11 @@ export const RoomRulesButton = ({
   const { t: translate } = useTranslation();
   const [open, setOpen] = useState(false);
   const summaryId = useId();
-  const summary =
-    [
-      !!mutators.length && translate('matchOptions.rules', { count: mutators.length }),
-      cardMode === 'collection' && translate('cardMode.collection'),
-    ]
-      .filter(Boolean)
-      .join(' · ') || translate('online.noRules');
+  const rules = [
+    !!mutators.length && translate('matchOptions.rules', { count: mutators.length }),
+    cardMode === 'collection' && translate('cardMode.collection'),
+  ].filter(Boolean);
+  const summary = rules.length ? rules.join(' · ') : translate('online.noRules');
 
   return (
     <>

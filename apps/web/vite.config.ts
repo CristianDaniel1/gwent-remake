@@ -1,11 +1,13 @@
 /// <reference types="vitest/config" />
 import { fileURLToPath, URL } from 'node:url';
-import react from '@vitejs/plugin-react';
+import babel from '@rolldown/plugin-babel';
+import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  // React Compiler memoizes components and hooks, so code does not need manual useMemo/useCallback
+  plugins: [react(), babel({ presets: [reactCompilerPreset()] }), tailwindcss()],
   // In dev, /api and Socket.IO go to the Nest server (pnpm dev:server)
   server: {
     proxy: {

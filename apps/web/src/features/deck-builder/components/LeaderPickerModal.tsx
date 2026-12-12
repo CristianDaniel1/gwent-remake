@@ -38,15 +38,14 @@ export const LeaderPickerModal = ({
       />
     ),
   }));
+  const currentIndex = leaders.findIndex((def) => def.id === current);
+  const startIndex = currentIndex < 0 ? 0 : currentIndex;
 
   return (
     <Carousel
       title={translate('deckBuilder.chooseLeader')}
       items={items}
-      startIndex={Math.max(
-        0,
-        leaders.findIndex((def) => def.id === current),
-      )}
+      startIndex={startIndex}
       selectLabel={translate('match.pick')}
       onSelect={(index) => {
         const leader = leaders[index];
