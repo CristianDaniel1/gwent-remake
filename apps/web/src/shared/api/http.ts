@@ -35,7 +35,9 @@ const send = async (url: URL, request: RequestInit): Promise<Response> => {
   try {
     return await fetch(url, request);
   } catch (error) {
-    if (error instanceof DOMException && error.name === 'AbortError') throw error;
+    // An abort is the caller's decision, not a network failure (checked on the signal: the error
+    // may come from another realm, where `instanceof DOMException` fails)
+    if (request.signal?.aborted) throw error;
     throw new ApiRequestError(0, null, { cause: error });
   }
 };
