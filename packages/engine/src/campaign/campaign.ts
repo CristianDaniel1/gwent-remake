@@ -1,7 +1,7 @@
 // Campaign: a fixed line of tavern opponents, each with its deck, difficulty, match rules and bot
 // personality. Beating one for the first time gives the hero card it plays with.
 import { z } from 'zod';
-import { AI_DIFFICULTIES } from '../ai/difficulty';
+import { AI_DIFFICULTIES } from '../ai/difficulties';
 import { BotPersonalitySchema } from '../ai/personality';
 import { findCardDef } from '../data/catalog';
 import { PREMADE_DECKS } from '../data/premade';

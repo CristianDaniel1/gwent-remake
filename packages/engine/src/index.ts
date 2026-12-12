@@ -91,13 +91,8 @@ export { projectEvents, projectFor } from './view/project';
 
 // Bot
 export { chooseAiAction, planAiAction } from './ai';
-export {
-  AI_DIFFICULTIES,
-  chooseAiActionFor,
-  determinize,
-  type AiDifficulty,
-  type SearchOptions,
-} from './ai/difficulty';
+export { AI_DIFFICULTIES, type AiDifficulty } from './ai/difficulties';
+export { chooseAiActionFor, determinize, type SearchOptions } from './ai/difficulty';
 
 // RNG
 export {

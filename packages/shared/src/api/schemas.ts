@@ -1,5 +1,6 @@
 import { COMBAT_ROWS, FACTIONS } from '@gwent/engine';
 import { z } from 'zod';
+import { CARD_MODES } from './card-modes';
 import { DeckSchema } from '../schemas/deck';
 
 // HTTP API contracts. The server validates requests with these schemas
@@ -48,10 +49,7 @@ export type Session = z.infer<typeof SessionSchema>;
 
 // --- Card collection ---
 
-/** Which cards a deck may use: any card (free) or only the cards the account owns. */
-export const CARD_MODES = ['free', 'collection'] as const;
 export const CardModeSchema = z.enum(CARD_MODES);
-export type CardMode = z.infer<typeof CardModeSchema>;
 
 const CardCountSchema = z.tuple([z.number().int().nonnegative(), z.number().int().positive()]);
 

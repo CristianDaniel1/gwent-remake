@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AI_DIFFICULTIES } from '../ai/difficulty';
+import { AI_DIFFICULTIES } from '../ai/difficulties';
 import { rewardTrack, STARTER_COLLECTION } from '../collection/collection';
 import { ACHIEVEMENTS } from '../achievements/achievements';
 import { allCardDefs } from '../data/catalog';

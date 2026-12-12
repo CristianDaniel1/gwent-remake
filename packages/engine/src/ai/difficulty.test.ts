@@ -8,7 +8,8 @@ import type { DeckList } from '../model/card';
 import { PLAYER_IDS } from '../model/ids';
 import { act } from '../testing/builders';
 import { scenario } from '../testing/scenario';
-import { AI_DIFFICULTIES, chooseAiActionFor, determinize } from './difficulty';
+import { AI_DIFFICULTIES } from './difficulties';
+import { chooseAiActionFor, determinize } from './difficulty';
 
 const VES = 52; // close 5
 const FIEND = 111; // close 6

@@ -8,8 +8,7 @@ import type { GameState } from '../model/state';
 import { chooseAiAction } from './index';
 import type { BotPersonality } from './personality';
 
-export const AI_DIFFICULTIES = ['easy', 'normal', 'hard'] as const;
-export type AiDifficulty = (typeof AI_DIFFICULTIES)[number];
+import type { AiDifficulty } from './difficulties';
 
 export interface SearchOptions {
   /** Possible worlds sampled per candidate move (more = stronger and slower). */

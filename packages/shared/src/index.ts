@@ -11,5 +11,6 @@ export {
   type DailyChallenge,
 } from './daily/daily-challenge';
 export * from './api/schemas';
+export { CARD_MODES, type CardMode } from './api/card-modes';
 export * from './socket/events';
 export * from './tournament/tournament';

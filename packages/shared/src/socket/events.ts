@@ -1,6 +1,7 @@
 import type { GameEvent, GameState, PlayerId } from '@gwent/engine';
 import { z } from 'zod';
-import { CardModeSchema, GameActionSchema, MutatorsSchema, type CardMode } from '../api/schemas';
+import type { CardMode } from '../api/card-modes';
+import { CardModeSchema, GameActionSchema, MutatorsSchema } from '../api/schemas';
 import { DeckSchema } from '../schemas/deck';
 import type { PlayTournamentMatch } from '../tournament/tournament';
 
