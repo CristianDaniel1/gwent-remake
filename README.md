@@ -180,7 +180,7 @@ Como rodar e escrever testes, depurar falhas e o que o CI faz: [docs/testes.md](
 ## Estrutura
 
 ```
-apps/web          React + Vite + Tailwind + Zustand + Motion + TanStack Query
+apps/web          React 19 (React Compiler) + Vite + Tailwind + Zustand + Motion + TanStack Query
 apps/server       NestJS + Prisma 7 + PostgreSQL (Docker) + Socket.IO
 packages/engine   regras do jogo e bot (TypeScript puro, determinístico)
 packages/shared   schemas Zod compartilhados (baralho, API, socket)
@@ -189,6 +189,25 @@ e2e/              testes Playwright (specs, page objects e fixtures)
 scripts/          preparação do servidor e leitura dos .env
 docs/             guia de mecânicas, testes e imagens do README
 ```
+
+### Front (`apps/web/src`)
+
+```
+app/              router, providers e tela de erro
+pages/            páginas que juntam várias features (ex.: a conta, com coleção e conquistas)
+features/<nome>/  cada funcionalidade com suas telas, hooks, stores, queries (api/) e regras (lib/)
+shared/           o que não é de nenhuma feature: UI base, cliente HTTP, i18n, rotas, áudio, controle
+```
+
+- **Dependências em uma direção:** `app` e `pages` usam features, features usam `shared`, e uma
+  feature só importa outra pelo `index.ts` dela. O ESLint confere essas fronteiras.
+- **Dados do servidor** ficam no TanStack Query, na feature dona de cada recurso; tudo da conta fica
+  sob a chave `['account', id]`, que o logout apaga de uma vez. **Estado da interface** fica em
+  stores Zustand.
+- **Rotas** vêm de `shared/constants/routes.ts` (`ROUTES`), usado pelo router e pelas navegações.
+- **Desempenho:** o React Compiler memoiza componentes e hooks (sem `useMemo`/`useCallback` manuais);
+  cada página é carregada sob demanda, os idiomas também (só o ativo e o de reserva), e as animações
+  depois da primeira tela. O bot difícil pensa num Web Worker.
 
 ## Documentação
 
