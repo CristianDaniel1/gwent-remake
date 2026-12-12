@@ -11,6 +11,7 @@ let volume = 0.5;
 const decode = async (audio: AudioContext, key: SoundKey): Promise<AudioBuffer | undefined> => {
   try {
     const response = await fetch(assets.sfx(key));
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const bytes = await response.arrayBuffer();
     const buffer = await audio.decodeAudioData(bytes);
     return buffer;

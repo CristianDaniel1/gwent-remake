@@ -8,7 +8,7 @@ export class ApiRequestError extends Error {
     readonly body: ApiError | null,
     options?: ErrorOptions,
   ) {
-    super(body?.message ?? `Erro HTTP ${status}`, options);
+    super(body?.message ?? `HTTP ${status}`, options);
     this.name = 'ApiRequestError';
   }
 }

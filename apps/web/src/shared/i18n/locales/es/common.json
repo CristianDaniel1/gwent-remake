@@ -17,7 +17,10 @@
     "failed": "No se pudo copiar."
   },
   "error": {
-    "title": "Algo salió mal"
+    "title": "Algo salió mal",
+    "notFound": "Página no encontrada",
+    "description": "Vuelve al menú e inténtalo de nuevo.",
+    "backToMenu": "Volver al menú"
   },
   "match": {
     "you": "Tú",

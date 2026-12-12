@@ -17,7 +17,10 @@
     "failed": "Couldn't copy."
   },
   "error": {
-    "title": "Something went wrong"
+    "title": "Something went wrong",
+    "notFound": "Page not found",
+    "description": "Go back to the menu and try again.",
+    "backToMenu": "Back to menu"
   },
   "match": {
     "you": "You",
