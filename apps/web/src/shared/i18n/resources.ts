@@ -1,20 +1,35 @@
-import enCards from './locales/en/cards.json';
-import enCommon from './locales/en/common.json';
-import enGame from './locales/en/game.json';
-import esCards from './locales/es/cards.json';
-import esCommon from './locales/es/common.json';
-import esGame from './locales/es/game.json';
-import ptBRCards from './locales/pt-BR/cards.json';
-import ptBRCommon from './locales/pt-BR/common.json';
-import ptBRGame from './locales/pt-BR/game.json';
+import type ptBR from './locales/pt-BR';
 
 export const SUPPORTED_LANGUAGES = ['pt-BR', 'en', 'es'] as const;
 export type Language = (typeof SUPPORTED_LANGUAGES)[number];
 
 export const defaultNS = 'common';
 
-export const resources = {
-  'pt-BR': { common: ptBRCommon, cards: ptBRCards, game: ptBRGame },
-  en: { common: enCommon, cards: enCards, game: enGame },
-  es: { common: esCommon, cards: esCards, game: esGame },
-} as const satisfies Record<Language, Record<string, unknown>>;
+/** Translations of pt-BR, the reference language whose keys type every `translate` call. */
+export type ReferenceResources = typeof ptBR;
+
+type Namespace = keyof ReferenceResources;
+
+/** Namespaces loaded for every language. */
+export const NAMESPACES = ['common', 'cards', 'game'] as const satisfies readonly Namespace[];
+
+/**
+ * Loads the translations of each language on demand, so only the languages in use are downloaded.
+ */
+export const LOCALE_LOADERS: Record<
+  Language,
+  () => Promise<Record<Namespace, Record<string, unknown>>>
+> = {
+  'pt-BR': async () => (await import('./locales/pt-BR')).default,
+  en: async () => (await import('./locales/en')).default,
+  es: async () => (await import('./locales/es')).default,
+};
+
+/**
+ * Tells whether a value is one of the supported languages.
+ *
+ * @param value - Value to check.
+ * @returns True for a supported language.
+ */
+export const isLanguage = (value: unknown): value is Language =>
+  typeof value === 'string' && (SUPPORTED_LANGUAGES as readonly string[]).includes(value);

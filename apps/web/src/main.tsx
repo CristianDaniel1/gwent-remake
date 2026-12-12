@@ -9,16 +9,26 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from '@/app/App';
 import { bootSettings } from '@/features/settings';
-import '@/shared/i18n';
+import { reportError } from '@/shared/lib/report-error';
 import '@/styles/index.css';
 
-bootSettings();
+const render = () => {
+  const root = document.getElementById('root');
+  if (!root) throw new Error('#root element not found');
+  createRoot(root).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+};
 
-const root = document.getElementById('root');
-if (!root) throw new Error('#root element not found');
+const start = async () => {
+  try {
+    await bootSettings();
+  } catch (error) {
+    reportError('boot: settings', error);
+  }
+  render();
+};
 
-createRoot(root).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+void start();

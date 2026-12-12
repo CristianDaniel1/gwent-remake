@@ -1,3 +1,4 @@
+import { getMutator } from '@gwent/engine';
 import { useCallback, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { matchDecks } from '@/features/deck-builder';
@@ -31,7 +32,8 @@ export const GamePage = () => {
       resetUi();
       const decks = matchDecks(seed);
       if (!decks) return void navigate('/deck-builder', { replace: true });
-      const { botDifficulty: difficulty, mutators } = useSettingsStore.getState();
+      const { botDifficulty: difficulty, mutators: saved } = useSettingsStore.getState();
+      const mutators = saved.filter((id) => getMutator(id));
       startMatch({ seed, decks, difficulty, mutators });
     },
     [resetUi, startMatch, navigate],

@@ -5,8 +5,10 @@ import { apiServer } from './msw';
 import { bootSettings } from '@/features/settings';
 import i18n from '@/shared/i18n';
 
-void i18n.changeLanguage('pt-BR');
-bootSettings();
+// Loaded up front so animations do not wait on the lazy chunk in tests
+await import('@/app/motion-features');
+await bootSettings();
+await i18n.changeLanguage('pt-BR');
 
 window.HTMLMediaElement.prototype.play = () => Promise.resolve();
 window.HTMLMediaElement.prototype.pause = () => {};

@@ -1,15 +1,12 @@
-import { AI_DIFFICULTIES, allMutatorIds, type AiDifficulty } from '@gwent/engine';
+import { AI_DIFFICULTIES, type AiDifficulty } from '@gwent/engine';
 import { CARD_MODES, type CardMode } from '@gwent/shared';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { sfx } from '@/shared/audio/audio-manager';
-import i18n, { SUPPORTED_LANGUAGES, type Language } from '@/shared/i18n';
+import i18n, { initI18n, isLanguage, type Language } from '@/shared/i18n';
 import { reportError } from '@/shared/lib/report-error';
 import type { SavedSettings, Settings, SettingsState } from '../interfaces/settings';
 import { DEFAULT_SETTINGS } from '../constants/settings';
-
-const isLanguage = (value: unknown): value is Language =>
-  typeof value === 'string' && (SUPPORTED_LANGUAGES as readonly string[]).includes(value);
 
 const savedBoolean = (saved: SavedSettings, key: 'notifications' | 'sound' | 'music'): boolean => {
   const value = saved[key];
@@ -31,12 +28,9 @@ const sanitize = (persisted: unknown): Settings => {
     botDifficulty: (AI_DIFFICULTIES as readonly unknown[]).includes(saved.botDifficulty)
       ? (saved.botDifficulty as AiDifficulty)
       : DEFAULT_SETTINGS.botDifficulty,
+    // Ids are checked against the engine when a match starts, to keep the engine out of the boot
     mutators: Array.isArray(saved.mutators)
-      ? [
-          ...new Set(
-            saved.mutators.filter((id): id is string => allMutatorIds().includes(id as string)),
-          ),
-        ]
+      ? [...new Set(saved.mutators.filter((id): id is string => typeof id === 'string'))]
       : DEFAULT_SETTINGS.mutators,
     cardMode: (CARD_MODES as readonly unknown[]).includes(saved.cardMode)
       ? (saved.cardMode as CardMode)
@@ -100,8 +94,14 @@ const syncDocumentLanguage = (language: string) => {
   document.documentElement.lang = language;
 };
 
-/** Applies the saved settings and keeps them applied as they change. */
-export const bootSettings = (): void => {
+/**
+ * Loads the translations of the saved language, applies the saved settings and keeps them applied
+ * as they change.
+ *
+ * @returns Resolves once the interface can be shown in the right language.
+ */
+export const bootSettings = async (): Promise<void> => {
+  await initI18n(useSettingsStore.getState().language);
   i18n.on('languageChanged', syncDocumentLanguage);
   syncDocumentLanguage(i18n.language);
   applySettings(useSettingsStore.getState());
