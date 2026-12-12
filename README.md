@@ -55,8 +55,6 @@ Além do jogo original, o projeto tem:
 - **Três idiomas:** português, inglês e espanhol.
 - **Testes automatizados:** unitários, de API e e2e.
 
-A ideia é continuar expandindo o jogo: veja o [roadmap](docs/roadmap.md).
-
 ## Requisitos
 
 - Node 22+ e pnpm (`npm i -g pnpm`)
@@ -189,16 +187,13 @@ packages/shared   schemas Zod compartilhados (baralho, API, socket)
 packages/config   tsconfig base
 e2e/              testes Playwright (specs, page objects e fixtures)
 scripts/          preparação do servidor e leitura dos .env
-docs/             roadmap, testes, guia de mecânicas e decisões de arquitetura (ADRs)
+docs/             guia de mecânicas, testes e imagens do README
 ```
 
 ## Documentação
 
-- [docs/roadmap.md](docs/roadmap.md): próximas features (contas e partida ranqueada, estatísticas,
-  quebra-cabeças, bot mais forte…) com o desenho de cada uma e o checklist para implementar.
 - [docs/mecanicas.md](docs/mecanicas.md): como adicionar cartas, habilidades, líderes e mutadores.
 - [docs/testes.md](docs/testes.md): testes unitários, e2e e CI.
-- [docs/adr/](docs/adr/): decisões de arquitetura.
 
 ## Contribuindo
 

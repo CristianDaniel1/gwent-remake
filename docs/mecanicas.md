@@ -76,7 +76,8 @@ adicione um caso em `ai/choices.ts`.
 
 ## 5. Teste
 
-Use `scenario()` (`testing/scenario.ts`) para montar o tabuleiro e `act()` para jogar:
+Use `scenario()` (`testing/scenario.ts`) para montar o tabuleiro, `cardOf()` para achar uma carta
+e `act()` (`testing/builders.ts`) para jogar:
 
 ```ts
 let state = scenario({ p1: { hand: [MINHA_CARTA, VES], deck: [BALLISTA] } });
