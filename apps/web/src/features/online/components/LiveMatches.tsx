@@ -5,6 +5,7 @@ import { EmptyState } from '@/shared/ui/EmptyState';
 import { IconButton } from '@/shared/ui/IconButton';
 import { useOnlineStore } from '../store/online.store';
 import { LIVE_ROOMS_REFRESH_MS } from '../constants/online';
+import { ONLINE_QUERY_KEYS } from '../constants/query-keys';
 import { liveRoomDetails } from '../lib/room';
 
 interface LiveMatchesProps {
@@ -16,7 +17,7 @@ export const LiveMatches = ({ disabled }: LiveMatchesProps) => {
   const liveRooms = useOnlineStore((store) => store.liveRooms);
   const watch = useOnlineStore((store) => store.watch);
   const { data: rooms, refetch } = useQuery({
-    queryKey: ['online', 'live-rooms'],
+    queryKey: ONLINE_QUERY_KEYS.liveRooms,
     queryFn: liveRooms,
     refetchInterval: LIVE_ROOMS_REFRESH_MS,
   });
