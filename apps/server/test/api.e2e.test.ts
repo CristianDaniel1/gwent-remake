@@ -29,9 +29,11 @@ import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, it } from 'vitest';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/config/configure-app';
+import { DAILY_CLOCK } from '../src/modules/daily/constants/daily.constants';
 import { Prisma } from '../src/generated/prisma/client';
 import { PrismaService } from '../src/prisma/prisma.service';
 import {
+  DAILY_TEST_NOW,
   IMPOSSIBLE_DECK,
   MISSING_ID,
   P1_RESULT_BY_WINNER,
@@ -58,7 +60,9 @@ const STRICT_AUTH_RATE_LIMIT = 3;
  */
 const startApp = async (authRateLimit?: number) => {
   process.env.DATABASE_URL = databaseUrl ?? '';
-  const builder = Test.createTestingModule({ imports: [AppModule] });
+  const builder = Test.createTestingModule({ imports: [AppModule] })
+    .overrideProvider(DAILY_CLOCK)
+    .useValue({ now: () => DAILY_TEST_NOW });
   if (authRateLimit) {
     builder.overrideProvider(getOptionsToken()).useValue({
       throttlers: [{ ttl: 60_000, limit: authRateLimit }],
@@ -682,7 +686,7 @@ describe.skipIf(!databaseUrl)('API (e2e, gwent_test database)', () => {
   });
 
   describe('daily challenge', () => {
-    const today = dailyDateOf(new Date());
+    const today = dailyDateOf(DAILY_TEST_NOW);
     const old = shiftDailyDate(today, -3);
     const submit = (agent: ReturnType<typeof request.agent>, date: string, actions: unknown[]) =>
       agent.post(`/api/daily/${date}/entries`).send({ actions });

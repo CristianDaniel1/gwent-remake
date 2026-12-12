@@ -1,3 +1,4 @@
+import type * as Crypto from 'node:crypto';
 import { Logger } from '@nestjs/common';
 import { getLegalActions, PLAYER_IDS, randomFrom, type PlayerId } from '@gwent/engine';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -11,7 +12,22 @@ import { FakeNotifier } from '../../../test/helpers/fake-notifier';
 import type { MatchRecorder } from '../matches/interfaces/match-recorder.interface';
 import type { TournamentReporter } from '../tournaments/interfaces/tournament.interfaces';
 import { RealtimeError } from './errors/realtime.error';
+import { MAX_MATCH_SEED } from './constants/realtime.constants';
 import { RoomsService } from './rooms.service';
+
+/** Seed of the next matches, or null to draw it like production does. */
+const matchSeed = vi.hoisted(() => ({ value: null as number | null }));
+vi.mock('node:crypto', async (importOriginal) => {
+  const actual = await importOriginal<typeof Crypto>();
+  return {
+    ...actual,
+    // Only the match seed is pinned; room codes and tokens stay random
+    randomInt: (max: number) =>
+      max === MAX_MATCH_SEED && matchSeed.value !== null ? matchSeed.value : actual.randomInt(max),
+  };
+});
+/** With the random moves of playUntilGameOver, this match ends in a win for p2. */
+const P2_WINS_SEED = 1;
 
 const OPTIONS = { turnTimeoutMs: 1000, disconnectGraceMs: 5000, emoteCooldownMs: 2000 };
 const SOCKETS: Record<PlayerId, string> = { p1: 'socket-p1', p2: 'socket-p2' };
@@ -37,6 +53,7 @@ describe('RoomsService', () => {
   afterEach(() => {
     rooms.onModuleDestroy();
     vi.useRealTimers();
+    matchSeed.value = null;
   });
 
   /**
@@ -345,6 +362,8 @@ describe('RoomsService', () => {
     });
 
     it('reports the winner and allows no rematch after a decided match', () => {
+      // A random match may end in a draw (replayed in tournaments) or a p1 win: pin one p2 wins
+      matchSeed.value = P2_WINS_SEED;
       startTournamentRoom();
       playUntilGameOver();
       expect(lastGameOf('p1').state.result).toBe('p2');

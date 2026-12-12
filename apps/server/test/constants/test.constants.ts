@@ -41,3 +41,9 @@ export const P1_RESULT_BY_WINNER: Readonly<Record<'p1' | 'p2' | 'draw', MatchRes
   p2: 'loss',
   draw: 'draw',
 };
+
+/**
+ * "Now" for the daily challenge in the API tests. The day decides the decks and the match seed, so
+ * on some days no bot match gives the results the tests need: a fixed day keeps them repeatable.
+ */
+export const DAILY_TEST_NOW = new Date('2026-11-01T12:00:00Z');
