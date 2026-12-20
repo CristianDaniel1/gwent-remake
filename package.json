@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "pnpm --filter @gwent/web dev",
+    "dev:demo": "pnpm --filter @gwent/web dev:demo",
     "dev:server": "pnpm --filter @gwent/server dev",
     "dev:all": "pnpm --parallel --filter @gwent/web --filter @gwent/server dev",
     "build": "pnpm -r build",

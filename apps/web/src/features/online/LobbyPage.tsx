@@ -5,8 +5,9 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useShallow } from 'zustand/react/shallow';
 import { selectCurrentDeck, useDecksStore } from '@/features/deck-builder';
-import { useServerStatus } from '@/features/account';
+import { ServerOffline, useServerStatus } from '@/features/account';
 import { ROUTES } from '@/shared/constants/routes';
+import { isDemo } from '@/shared/lib/demo';
 import { LoadingState } from '@/shared/ui/LoadingState';
 import { PageHeader } from '@/shared/ui/PageHeader';
 import { Button } from '@/shared/ui/Button';
@@ -41,6 +42,7 @@ export const LobbyPage = () => {
 
   const content = () => {
     if (checking) return <LoadingState />;
+    if (!online && isDemo()) return <ServerOffline message={translate('online.offline')} />;
     if (!online) {
       return (
         <div className="lobby-card w-[40cqw]">

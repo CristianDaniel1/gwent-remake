@@ -8,7 +8,7 @@ import { LoadingState } from '@/shared/ui/LoadingState';
 import { PageHeader } from '@/shared/ui/PageHeader';
 import { FileButton } from '@/shared/ui/FileButton';
 import { Stage } from '@/shared/ui/Stage';
-import { AccountForm, useAccount } from '@/features/account';
+import { AccountForm, ServerOffline, useAccount } from '@/features/account';
 import { useMatchHistory } from './api/queries';
 import { MatchHistory } from './components/MatchHistory';
 
@@ -27,7 +27,7 @@ export const HistoryPage = () => {
 
   const content = () => {
     if (checking) return <LoadingState />;
-    if (!online) return <p className="max-w-[40cqw] text-center">{translate('server.offline')}</p>;
+    if (!online) return <ServerOffline message={translate('server.offline')} />;
     if (failed)
       return (
         <p role="alert" className="text-danger-light">

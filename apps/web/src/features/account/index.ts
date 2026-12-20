@@ -3,4 +3,5 @@ export { useAccount, useProfile, useServerStatus, useSession } from './api/accou
 export { AccountBenefits } from './components/AccountBenefits';
 export { AccountForm } from './components/AccountForm';
 export { AccountStatus } from './components/AccountStatus';
+export { ServerOffline } from './components/ServerOffline';
 export { ACCOUNT_QUERY_KEYS } from './constants/query-keys';

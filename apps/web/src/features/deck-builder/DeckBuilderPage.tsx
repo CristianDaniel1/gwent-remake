@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router';
 import { useShallow } from 'zustand/react/shallow';
 import { sfx } from '@/shared/audio/audio-manager';
 import { assets } from '@/shared/lib/assets';
+import { isDemo } from '@/shared/lib/demo';
 import { HeaderAction } from '@/shared/ui/HeaderAction';
 import { PageHeader } from '@/shared/ui/PageHeader';
 import { Stage } from '@/shared/ui/Stage';
@@ -74,13 +75,15 @@ export const DeckBuilderPage = () => {
         <PageHeader
           onBack={() => void navigate(campaignOpponent ? ROUTES.campaign : ROUTES.menu)}
           {...(campaignOpponent && { backLabel: translate('campaign.back') })}
-          action={
-            <HeaderAction
-              icon={Server}
-              label={translate('server.button')}
-              onClick={() => setServerOpen(true)}
-            />
-          }
+          {...(!isDemo() && {
+            action: (
+              <HeaderAction
+                icon={Server}
+                label={translate('server.button')}
+                onClick={() => setServerOpen(true)}
+              />
+            ),
+          })}
         />
 
         <div className="col-span-3">

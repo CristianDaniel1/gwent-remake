@@ -410,18 +410,36 @@ textarea {
     right: 3cqw;
     transform: translateX(0.8cqw) rotate(45deg);
   }
-  .menu-item:hover,
+  .menu-item:hover:not(:disabled),
   .menu-item:focus-visible {
     @apply text-gold-light;
     letter-spacing: 0.11em;
     background: linear-gradient(90deg, transparent, rgba(255, 180, 70, 0.16), transparent);
   }
-  .menu-item:hover::before,
-  .menu-item:hover::after,
+  .menu-item:hover:not(:disabled)::before,
+  .menu-item:hover:not(:disabled)::after,
   .menu-item:focus-visible::before,
   .menu-item:focus-visible::after {
     opacity: 1;
     transform: translateX(0) rotate(45deg);
+  }
+
+  .menu-item:disabled {
+    @apply cursor-default text-tan/40;
+  }
+  .menu-item-note {
+    @apply mt-[0.15cqw] block font-game text-caption font-medium tracking-[0.2em] text-ember/80 uppercase;
+  }
+
+  .demo-notice {
+    @apply flex max-w-[66cqw] items-center gap-[0.9cqw] rounded-full py-[0.55cqw] pr-[1.6cqw] pl-[0.6cqw] text-small leading-snug text-parchment-dark;
+    border: 0.08cqw solid var(--color-edge);
+    background: rgba(5, 5, 5, 0.78);
+    box-shadow: 0 0.4cqw 1.2cqw rgba(0, 0, 0, 0.55);
+  }
+  .demo-notice-badge {
+    @apply shrink-0 rounded-full px-[0.7cqw] py-[0.15cqw] font-display text-caption font-bold tracking-[0.18em] text-ink uppercase;
+    background: var(--color-ember);
   }
 
   .menu-item-back {

@@ -2,6 +2,7 @@ import { dailyScore } from '@gwent/shared';
 import { useEffect } from 'react';
 import { useProfile, useServerStatus } from '@/features/account';
 import type { RequestState } from '@/shared/interfaces/request-state';
+import { isDemo } from '@/shared/lib/demo';
 import { useSubmitDaily } from '../api/queries';
 import type { DailyAttempt, DailySubmissionStatus } from '../interfaces/progress';
 import { useDailyProgressStore } from '../store/daily-progress.store';
@@ -26,7 +27,7 @@ const submissionStatus = ({
 }: SubmissionInput): DailySubmissionStatus => {
   if (!finished) return 'idle';
   if (!won) return 'lost';
-  if (!online) return 'offline';
+  if (!online) return isDemo() ? 'local' : 'offline';
   if (!hasProfile) return 'noProfile';
   if (submit.isError) return 'error';
   return submit.isSuccess ? 'saved' : 'saving';

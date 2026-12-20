@@ -9,6 +9,14 @@
     "label": "Menú principal",
     "backToMenu": "Volver al menú"
   },
+  "demo": {
+    "badge": "Demo",
+    "notice": "Versión de demostración, sin servidor: juega contra la computadora, la campaña y el desafío diario. Tu progreso se guarda en este navegador.",
+    "onlineUnavailable": "No disponible en la demo",
+    "unavailableTitle": "No disponible en esta demo",
+    "unavailableHint": "Esta parte del juego necesita el servidor, que no forma parte de esta demo. Las partidas contra la computadora, la campaña y el desafío diario funcionan con normalidad.",
+    "dailyLocal": "Tus resultados se guardan en este navegador. El ranking y las recompensas no forman parte de la demo."
+  },
   "language": "Idioma",
   "loading": "Cargando…",
   "clipboard": {
@@ -435,6 +443,7 @@
     "status": {
       "lost": "Solo las victorias entran en el ranking.",
       "offline": "Servidor sin conexión: el resultado quedó solo en este navegador.",
+      "local": "Resultado guardado en este navegador.",
       "noProfile": "Sin cuenta: el resultado quedó solo en este navegador.",
       "saving": "Enviando al ranking…",
       "saved": "¡Resultado en el ranking!",

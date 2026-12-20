@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Trophy } from 'lucide-react';
 import { useNavigate } from 'react-router';
 import { ROUTES } from '@/shared/constants/routes';
+import { isDemo } from '@/shared/lib/demo';
 import { useDailyLeaderboard } from './api/queries';
 import { HeaderAction } from '@/shared/ui/HeaderAction';
 import { Button } from '@/shared/ui/Button';
@@ -31,6 +32,7 @@ export const DailyPage = () => {
   const today = progress?.date === challenge.date ? progress : null;
   const bestScore = today?.bestScore ?? null;
   const rank = board.data?.you?.rank;
+  const demo = isDemo();
 
   return (
     <Stage scene="history">
@@ -41,13 +43,15 @@ export const DailyPage = () => {
       <div className="absolute inset-0 flex flex-col items-center px-[4cqw] pt-[2cqw] pb-[2.2cqw]">
         <PageHeader
           onBack={() => void navigate(ROUTES.menu)}
-          action={
-            <HeaderAction
-              icon={Trophy}
-              label={translate('daily.leaderboard')}
-              onClick={() => setRankingOpen(true)}
-            />
-          }
+          {...(!demo && {
+            action: (
+              <HeaderAction
+                icon={Trophy}
+                label={translate('daily.leaderboard')}
+                onClick={() => setRankingOpen(true)}
+              />
+            ),
+          })}
         />
         <DailyHeader date={challenge.date} />
 
@@ -64,10 +68,16 @@ export const DailyPage = () => {
           <DailyStats
             attempts={today?.attempts ?? 0}
             bestScore={bestScore}
-            position={rank ? translate('daily.rank', { rank }) : translate('daily.noBest')}
+            {...(!demo && {
+              position: rank ? translate('daily.rank', { rank }) : translate('daily.noBest'),
+            })}
             streak={winStreak(winDates, challenge.date)}
           />
-          <DailyReward faction={challenge.decks.p1.faction} wonToday={bestScore !== null} />
+          {demo ? (
+            <p className="max-w-[22cqw] text-body text-tan">{translate('demo.dailyLocal')}</p>
+          ) : (
+            <DailyReward faction={challenge.decks.p1.faction} wonToday={bestScore !== null} />
+          )}
           <Button
             variant="primary"
             className="px-[2.4cqw] text-[1.4cqw] whitespace-nowrap"

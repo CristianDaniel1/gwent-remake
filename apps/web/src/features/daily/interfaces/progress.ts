@@ -30,4 +30,4 @@ export interface DailyAttempt {
 }
 
 export type DailySubmissionStatus =
-  'idle' | 'lost' | 'offline' | 'noProfile' | 'saving' | 'saved' | 'error';
+  'idle' | 'lost' | 'offline' | 'local' | 'noProfile' | 'saving' | 'saved' | 'error';

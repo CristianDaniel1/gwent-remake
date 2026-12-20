@@ -5,17 +5,28 @@ interface MenuItemProps {
   label: string;
   onClick: () => void;
   autoFocus?: boolean;
+  disabled?: boolean;
+  note?: string;
   className?: string;
 }
 
-export const MenuItem = ({ label, onClick, autoFocus, className }: MenuItemProps) => (
+export const MenuItem = ({
+  label,
+  onClick,
+  autoFocus,
+  disabled = false,
+  note,
+  className,
+}: MenuItemProps) => (
   <button
     type="button"
     onClick={onClick}
-    onMouseEnter={() => sfx.play('ui_card')}
+    onMouseEnter={disabled ? undefined : () => sfx.play('ui_card')}
     autoFocus={autoFocus}
+    disabled={disabled}
     className={cn('menu-item', className)}
   >
     {label}
+    {note && <span className="menu-item-note">{note}</span>}
   </button>
 );

@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useProfile, useServerStatus } from '@/features/account';
 import type { RequestState } from '@/shared/interfaces/request-state';
+import { isDemo } from '@/shared/lib/demo';
 import { useRecordMatch } from '../api/queries';
 import type { BoardMatch } from '../interfaces/match';
 import type { MatchSetup } from '../interfaces/setup';
@@ -25,7 +26,7 @@ const recordingStatus = ({
   wasRecorded,
 }: RecordingInput): RecordingStatus => {
   if (!finished) return 'idle';
-  if (!online) return 'offline';
+  if (!online) return isDemo() ? 'idle' : 'offline';
   if (!hasProfile) return 'noProfile';
   if (request.isPending) return 'saving';
   if (request.isError) return 'error';

@@ -1,12 +1,13 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useSettingsStore } from '@/features/settings';
 import i18n from '@/shared/i18n';
 import { renderWithProviders } from '@/test/render';
 import { MenuPage } from './MenuPage';
 
 afterEach(async () => {
+  vi.unstubAllEnvs();
   useSettingsStore.setState({ language: null });
   await i18n.changeLanguage('pt-BR');
 });
@@ -71,5 +72,33 @@ describe('MenuPage', () => {
       screen.getByRole('checkbox', { name: 'Mostrar notificações na partida' }),
     );
     expect(useSettingsStore.getState().notifications).toBe(false);
+  });
+
+  describe('in the demo build', () => {
+    it('disables the online section and says what the demo has', () => {
+      vi.stubEnv('MODE', 'demo');
+      renderWithProviders(<MenuPage />);
+
+      expect(screen.getByRole('button', { name: /Jogar online/ })).toBeDisabled();
+      expect(screen.getByText('Indisponível na demo')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Jogar contra o computador' })).toBeEnabled();
+      expect(screen.getByRole('complementary', { name: 'Demo' })).toHaveTextContent(
+        /progresso fica salvo neste navegador/,
+      );
+    });
+
+    it('stays on the main section when the address asks for the online one', () => {
+      vi.stubEnv('MODE', 'demo');
+      renderWithProviders(<MenuPage />, { route: { path: '/', entry: '/?menu=online' } });
+      expect(screen.queryByRole('button', { name: 'Partida online' })).not.toBeInTheDocument();
+    });
+
+    it('skips the disabled option with the arrow keys', async () => {
+      vi.stubEnv('MODE', 'demo');
+      renderWithProviders(<MenuPage />);
+      screen.getByRole('button', { name: 'Desafio diário' }).focus();
+      await userEvent.keyboard('{ArrowDown}');
+      expect(screen.getByRole('button', { name: 'Configurações' })).toHaveFocus();
+    });
   });
 });

@@ -9,6 +9,14 @@
     "label": "Main menu",
     "backToMenu": "Back to menu"
   },
+  "demo": {
+    "badge": "Demo",
+    "notice": "Demo version, no server: play against the computer, the campaign and the daily challenge. Your progress is saved in this browser.",
+    "onlineUnavailable": "Not available in the demo",
+    "unavailableTitle": "Not available in this demo",
+    "unavailableHint": "This part of the game needs the server, which is not part of this demo. Matches against the computer, the campaign and the daily challenge work as usual.",
+    "dailyLocal": "Your results are saved in this browser. The ranking and the rewards are not part of the demo."
+  },
   "language": "Language",
   "loading": "Loading…",
   "clipboard": {
@@ -435,6 +443,7 @@
     "status": {
       "lost": "Only wins enter the ranking.",
       "offline": "Server offline: the result stayed in this browser.",
+      "local": "Result saved in this browser.",
       "noProfile": "No account: the result stayed in this browser.",
       "saving": "Sending to the ranking…",
       "saved": "Result in the ranking!",

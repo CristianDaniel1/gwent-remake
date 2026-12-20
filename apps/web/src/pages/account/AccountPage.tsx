@@ -4,7 +4,13 @@ import { ROUTES } from '@/shared/constants/routes';
 import { LoadingState } from '@/shared/ui/LoadingState';
 import { PageHeader } from '@/shared/ui/PageHeader';
 import { Stage } from '@/shared/ui/Stage';
-import { AccountBenefits, AccountForm, AccountStatus, useAccount } from '@/features/account';
+import {
+  AccountBenefits,
+  AccountForm,
+  AccountStatus,
+  ServerOffline,
+  useAccount,
+} from '@/features/account';
 import { AccountStats } from './AccountStats';
 
 export const AccountPage = () => {
@@ -14,7 +20,7 @@ export const AccountPage = () => {
 
   const content = () => {
     if (checking) return <LoadingState />;
-    if (!online) return <p className="max-w-[40cqw] text-center">{translate('server.offline')}</p>;
+    if (!online) return <ServerOffline message={translate('server.offline')} />;
     if (failed)
       return (
         <p role="alert" className="text-danger-light">

@@ -6,7 +6,7 @@ interface DailyStatsProps {
   attempts: number;
   bestScore: number | null;
   streak: number;
-  position: string;
+  position?: string;
 }
 
 export const DailyStats = ({ attempts, bestScore, streak, position }: DailyStatsProps) => {
@@ -18,7 +18,9 @@ export const DailyStats = ({ attempts, bestScore, streak, position }: DailyStats
       value: bestScore === null ? translate('daily.noBest') : formatScore(bestScore),
       hint: translate('daily.scoreHint'),
     },
-    { label: translate('daily.positionLabel'), value: position },
+    ...(position === undefined
+      ? []
+      : [{ label: translate('daily.positionLabel'), value: position }]),
     {
       label: translate('daily.streakLabel'),
       value: translate('daily.streakDays', { count: streak }),

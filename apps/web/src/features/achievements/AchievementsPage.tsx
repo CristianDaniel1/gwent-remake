@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { AccountForm, useAccount } from '@/features/account';
+import { AccountForm, ServerOffline, useAccount } from '@/features/account';
 import { ROUTES } from '@/shared/constants/routes';
 import { LoadingState } from '@/shared/ui/LoadingState';
 import { PageHeader } from '@/shared/ui/PageHeader';
@@ -18,7 +18,7 @@ export const AchievementsPage = () => {
 
   const content = () => {
     if (checking) return <LoadingState />;
-    if (!online) return <p className="max-w-[40cqw] text-center">{translate('server.offline')}</p>;
+    if (!online) return <ServerOffline message={translate('server.offline')} />;
     if (failed)
       return (
         <p role="alert" className="text-danger-light">

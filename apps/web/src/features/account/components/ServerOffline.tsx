@@ -1,0 +1,30 @@
+import { CloudOff } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
+import { ROUTES } from '@/shared/constants/routes';
+import { isDemo } from '@/shared/lib/demo';
+import { Button } from '@/shared/ui/Button';
+import { LobbyCard } from '@/shared/ui/LobbyCard';
+
+interface ServerOfflineProps {
+  message: string;
+}
+
+export const ServerOffline = ({ message }: ServerOfflineProps) => {
+  const { t: translate } = useTranslation();
+  const navigate = useNavigate();
+  if (!isDemo()) return <p className="max-w-[40cqw] text-center">{message}</p>;
+  return (
+    <div className="w-[34cqw]">
+      <LobbyCard
+        icon={CloudOff}
+        title={translate('demo.unavailableTitle')}
+        hint={translate('demo.unavailableHint')}
+      >
+        <Button variant="primary" onClick={() => void navigate(ROUTES.deckBuilder)}>
+          {translate('menu.playVsBot')}
+        </Button>
+      </LobbyCard>
+    </div>
+  );
+};
