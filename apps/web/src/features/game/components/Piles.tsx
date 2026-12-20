@@ -47,7 +47,7 @@ export const Piles = ({ state, player, position }: PilesProps) => {
             aria-hidden
             className="absolute inset-[6%] bg-cover bg-center shadow-md"
             style={{
-              backgroundImage: `url(${assets.icon(`deck_back_${me.faction}`, 'jpg')})`,
+              backgroundImage: `url(${assets.icon(`deck_back_${me.faction}`)})`,
               transform: `translate(${-index * 0.04}cqw, ${-index * 0.04}cqw)`,
             }}
           />

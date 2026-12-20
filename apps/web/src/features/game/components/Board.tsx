@@ -6,6 +6,7 @@ import { assets } from '@/shared/lib/assets';
 import { Stage } from '@/shared/ui/Stage';
 import { useHumanControls } from '../hooks/useHumanControls';
 import { useKeyboardControls } from '../hooks/useKeyboardControls';
+import { useMatchImagePreload } from '../hooks/useMatchImagePreload';
 import { currentTurn, showsHoveredCard, weatherOverlays } from '../lib/board';
 import { ROW_COINS, ROWS } from '../data/layout';
 import type { BoardMatch } from '../interfaces/match';
@@ -59,6 +60,8 @@ export const Board = ({
   const turn = currentTurn(state);
   const noticesPending = useGameStore(selectNoticesPending);
   const gameOver = state.phase === 'gameOver' && !noticesPending && !readOnly;
+
+  useMatchImagePreload(state);
 
   useGamepadKeyMode();
   useKeyboardControls({

@@ -38,7 +38,7 @@ export const Hand = ({ state, player, playable }: HandProps) => {
             <div
               aria-hidden
               className="h-[6.35cqw] w-[4.45cqw] shrink-0 bg-cover bg-center shadow-[0_0_0.4cqw_rgba(0,0,0,0.6)]"
-              style={{ backgroundImage: `url(${assets.icon(`deck_back_${faction}`, 'jpg')})` }}
+              style={{ backgroundImage: `url(${assets.icon(`deck_back_${faction}`)})` }}
             />
           ) : (
             <BoardCard
