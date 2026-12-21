@@ -19,7 +19,7 @@ export const SpotlightCard = () => {
           aria-hidden
           className="absolute -inset-[6%] animate-turn-pulse rounded-[1cqw] bg-[radial-gradient(closest-side,rgba(255,200,100,0.45),transparent)] motion-reduce:animate-none"
         />
-        <BoardCard state={spotlight.state} id={spotlight.cardId} size="fill" lift={false} />
+        <BoardCard state={spotlight.state} id={spotlight.cardId} size="fill" />
       </m.div>
     </div>
   );

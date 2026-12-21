@@ -22,9 +22,7 @@ export const CardViewer = ({ title, cards, start, onClose }: CardViewerProps) =>
     return {
       key: String(def.id),
       label: name,
-      content: (
-        <GameCard def={def} size="fill" lift={false} label={name} className="rounded-[1.5cqw]" />
-      ),
+      content: <GameCard def={def} size="fill" label={name} className="rounded-[1.5cqw]" />,
     };
   });
 

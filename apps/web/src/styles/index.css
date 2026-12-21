@@ -6,12 +6,16 @@
   --font-serif: 'Cinzel', Georgia, serif;
 
   --color-gold: #ffd864;
+  --color-gold-soft: #ebc573;
   --color-gold-light: #f3dfae;
   --color-parchment: #fff6dc;
   --color-parchment-dark: #e8d8b0;
   --color-ink: #1b1b1b;
   --color-ink-soft: #242424;
   --color-ember: #f0a030;
+  --color-panel: #0b0b0d;
+  --color-control: #18181b;
+  --color-control-danger: #1f1315;
   --color-success: #a8d07a;
   --color-danger: #d4553f;
   --color-danger-light: #ec8a74;
@@ -248,11 +252,10 @@ textarea {
   .pass-button {
     @apply rounded-[0.3cqw] font-display text-body-lg font-bold tracking-[0.1em] whitespace-nowrap text-gold-light uppercase;
     border: 0.08cqw solid #b8924f;
-    background: linear-gradient(180deg, #3b2c1c 0%, #241a10 55%, #17100a 100%);
+    background: var(--color-control);
     box-shadow:
       inset 0 0 0 0.12cqw rgba(0, 0, 0, 0.55),
       inset 0 0 0 0.18cqw rgba(214, 178, 110, 0.35),
-      inset 0 0.1cqw 0 rgba(255, 230, 170, 0.18),
       0 0.15cqw 0.5cqw rgba(0, 0, 0, 0.75);
     text-shadow: 0 0.08cqw 0.15cqw black;
     transition:
@@ -270,7 +273,6 @@ textarea {
     box-shadow:
       inset 0 0 0 0.12cqw rgba(0, 0, 0, 0.5),
       inset 0 0 0 0.18cqw rgba(255, 216, 100, 0.55),
-      inset 0 0.1cqw 0 rgba(255, 230, 170, 0.25),
       0 0 0.9cqw rgba(255, 190, 80, 0.45);
   }
   .pass-button:enabled:active {
@@ -283,12 +285,11 @@ textarea {
 
   .game-button {
     @apply relative rounded-[0.25cqw] px-[1.8cqw] py-[0.55cqw] font-display text-lead leading-tight font-medium tracking-wide text-parchment-dark;
-    border: 0.1cqw solid var(--color-frame);
-    background: linear-gradient(180deg, #3a2a19 0%, #24190e 52%, #160f08 100%);
+    border: 0.1cqw solid --alpha(var(--color-tan) / 50%);
+    background: var(--color-control);
     box-shadow:
       inset 0 0 0 0.1cqw rgba(0, 0, 0, 0.6),
-      inset 0 0 0 0.17cqw rgba(255, 255, 255, 0.12),
-      inset 0 0.12cqw 0 rgba(255, 255, 255, 0.1),
+      inset 0 0 0 0.17cqw --alpha(var(--color-tan) / 16%),
       0 0.15cqw 0.5cqw rgba(0, 0, 0, 0.75);
     text-shadow: 0 0.08cqw 0.15cqw #000;
     transition:
@@ -301,8 +302,8 @@ textarea {
   .game-button::after {
     @apply absolute top-1/2 size-[0.5cqw] rotate-45 content-[''];
     margin-top: -0.25cqw;
-    border: 0.08cqw solid var(--color-frame);
-    background: #1c130b;
+    border: 0.08cqw solid --alpha(var(--color-tan) / 50%);
+    background: var(--color-control);
     transition:
       border-color 0.2s,
       background-color 0.2s;
@@ -318,16 +319,15 @@ textarea {
   }
   .game-button:enabled:hover {
     color: var(--color-parchment);
-    border-color: var(--color-frame-bright);
+    border-color: var(--color-gold-light);
     box-shadow:
       inset 0 0 0 0.1cqw rgba(0, 0, 0, 0.55),
-      inset 0 0 0 0.17cqw rgba(255, 255, 255, 0.25),
-      inset 0 0.12cqw 0 rgba(255, 255, 255, 0.16),
+      inset 0 0 0 0.17cqw --alpha(var(--color-tan) / 32%),
       0 0 0.9cqw rgba(255, 170, 60, 0.4);
   }
   .game-button:enabled:hover::before,
   .game-button:enabled:hover::after {
-    border-color: var(--color-frame-bright);
+    border-color: var(--color-gold-light);
     background-color: var(--color-ember);
   }
   .game-button:enabled:active {
@@ -346,18 +346,15 @@ textarea {
   .game-button-primary {
     @apply text-gold-light;
     border-color: --alpha(var(--color-gold) / 70%);
-    background: linear-gradient(180deg, #5a3d1c 0%, #3a2610 52%, #22160a 100%);
     box-shadow:
       inset 0 0 0 0.1cqw rgba(0, 0, 0, 0.55),
       inset 0 0 0 0.17cqw --alpha(var(--color-gold) / 22%),
-      inset 0 0.12cqw 0 rgba(255, 230, 170, 0.18),
       0 0 0.8cqw --alpha(var(--color-ember) / 25%),
       0 0.15cqw 0.5cqw rgba(0, 0, 0, 0.75);
   }
   .game-button-primary::before,
   .game-button-primary::after {
     border-color: --alpha(var(--color-gold) / 70%);
-    background: #3a2610;
   }
   .game-button-primary:enabled:hover {
     @apply text-gold;
@@ -365,7 +362,6 @@ textarea {
     box-shadow:
       inset 0 0 0 0.1cqw rgba(0, 0, 0, 0.5),
       inset 0 0 0 0.17cqw --alpha(var(--color-gold) / 40%),
-      inset 0 0.12cqw 0 rgba(255, 230, 170, 0.25),
       0 0 1.2cqw --alpha(var(--color-ember) / 55%);
   }
   .game-button-primary:enabled:hover::before,
@@ -377,11 +373,12 @@ textarea {
   .game-button-danger {
     @apply text-danger-light;
     border-color: --alpha(var(--color-danger) / 60%);
-    background: linear-gradient(180deg, #3d1f17 0%, #26130d 52%, #170b07 100%);
+    background: var(--color-control-danger);
   }
   .game-button-danger::before,
   .game-button-danger::after {
     border-color: --alpha(var(--color-danger) / 60%);
+    background: var(--color-control-danger);
   }
   .game-button-danger:enabled:hover {
     color: #ffc2b5;
@@ -417,10 +414,8 @@ textarea {
   .modal-panel {
     @apply relative flex max-h-full max-w-full min-w-[28cqw] flex-col items-center gap-[1.4cqw] rounded-[0.3cqw] px-[3cqw] py-[2cqw] outline-none;
     border: 0.08cqw solid var(--color-edge);
-    background: linear-gradient(180deg, rgba(22, 21, 19, 0.97), rgba(6, 6, 6, 0.98));
-    box-shadow:
-      inset 0 0.06cqw 0 rgba(255, 230, 180, 0.08),
-      0 1cqw 3cqw rgba(0, 0, 0, 0.85);
+    background: var(--color-panel);
+    box-shadow: 0 1cqw 3cqw rgba(0, 0, 0, 0.85);
   }
   .modal-panel::before {
     @apply absolute inset-x-[18%] top-0 h-[0.12cqw] content-[''];
@@ -477,11 +472,12 @@ textarea {
   }
 
   .menu-title {
-    @apply font-serif text-[6.5cqw] leading-none font-bold tracking-[0.16em] uppercase;
-    background: linear-gradient(180deg, #fff1c2 0%, #f0c060 45%, #b07a2a 100%);
-    background-clip: text;
-    color: transparent;
-    filter: drop-shadow(0 0.25cqw 0.6cqw rgba(0, 0, 0, 0.9));
+    @apply font-serif text-[6.5cqw] leading-none font-bold tracking-[0.16em] text-gold-soft uppercase;
+    margin-right: -0.16em;
+    text-shadow:
+      0 0.12cqw 0 rgba(0, 0, 0, 0.85),
+      0 0.3cqw 0.8cqw rgba(0, 0, 0, 0.9),
+      0 0 2.4cqw --alpha(var(--color-ember) / 35%);
   }
 
   .menu-panel {
@@ -1323,6 +1319,20 @@ textarea {
       0 0.3cqw 1cqw rgba(0, 0, 0, 0.7);
   }
 
+  .card-mark::after {
+    @apply pointer-events-none absolute inset-0 z-20 rounded-[inherit] opacity-0 content-[''];
+    box-shadow:
+      inset 0 0 0 0.14cqw var(--color-gold),
+      inset 0 0 0.7cqw --alpha(var(--color-ember) / 55%),
+      0 0 0.8cqw --alpha(var(--color-ember) / 70%);
+    transition: opacity 0.15s;
+  }
+  @media (hover: hover) {
+    .card-mark:hover::after {
+      @apply opacity-100;
+    }
+  }
+
   .score-number {
     @apply leading-none font-bold text-black;
     text-shadow:
@@ -1335,7 +1345,7 @@ textarea {
     @apply absolute top-[44%] z-10 flex size-[4cqw] -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-[0.12cqw] border-gold/70 bg-[rgba(10,10,10,0.55)] text-gold shadow-[0_0_1cqw_rgba(0,0,0,0.6)] transition;
   }
   .carousel-arrow:hover:enabled {
-    @apply bg-[rgba(35,30,15,0.9)] text-gold-light shadow-[0_0_1.4cqw_var(--color-ember)];
+    @apply bg-control text-gold-light shadow-[0_0_1.4cqw_var(--color-ember)];
   }
   .carousel-arrow:active:enabled {
     @apply scale-90;

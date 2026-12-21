@@ -42,7 +42,7 @@ export const CardPreview = ({ state, primaryAction, showHovered }: CardPreviewPr
               transition={{ duration: 0.15 }}
               className="h-full w-full"
             >
-              <GameCard def={def} size="fill" label={cardText(def).name} lift={false} />
+              <GameCard def={def} size="fill" label={cardText(def).name} />
             </m.div>
           )}
         </AnimatePresence>

@@ -40,9 +40,7 @@ export const CardCarousel = ({
       key: id,
       label: name,
       marked: marked?.has(id) ?? false,
-      content: (
-        <GameCard def={def} size="fill" lift={false} label={name} className="rounded-[1.5cqw]" />
-      ),
+      content: <GameCard def={def} size="fill" label={name} className="rounded-[1.5cqw]" />,
     };
   });
 

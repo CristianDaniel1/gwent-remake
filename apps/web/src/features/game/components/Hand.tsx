@@ -47,6 +47,7 @@ export const Hand = ({ state, player, playable }: HandProps) => {
               selected={selected === id}
               focused={!selected && focusIndex !== null && hand[focusIndex] === id}
               hoverSound
+              lift
               details={{
                 title: translate('match.cardsInHand', { count: hand.length }),
                 cardIds: known,

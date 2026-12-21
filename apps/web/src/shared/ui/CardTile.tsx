@@ -19,10 +19,9 @@ export const CardTile = ({ def, count, label, onClick, className }: CardTileProp
     title={label}
     disabled={!onClick}
     onClick={onClick}
-    {...(onClick ? { whileHover: { scale: 1.04 } } : {})}
     className={cn(
-      'relative aspect-[410/775] w-full bg-contain bg-center bg-no-repeat shadow-md',
-      onClick ? 'cursor-pointer' : 'cursor-default opacity-50',
+      'relative aspect-[410/775] w-full rounded-[7%/3.7%] bg-contain bg-center bg-no-repeat shadow-md',
+      onClick ? 'card-mark cursor-pointer' : 'cursor-default opacity-50',
       className,
     )}
     style={{ backgroundImage: `url(${assets.cardLg(def.image)})` }}

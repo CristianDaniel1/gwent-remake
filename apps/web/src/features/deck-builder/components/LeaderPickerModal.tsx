@@ -29,13 +29,7 @@ export const LeaderPickerModal = ({
     label: cardText(def).name,
     marked: def.id === current,
     content: (
-      <GameCard
-        def={def}
-        size="fill"
-        lift={false}
-        label={cardText(def).name}
-        className="rounded-[1.5cqw]"
-      />
+      <GameCard def={def} size="fill" label={cardText(def).name} className="rounded-[1.5cqw]" />
     ),
   }));
   const currentIndex = leaders.findIndex((def) => def.id === current);

@@ -46,7 +46,7 @@ export const DailyReward = ({ faction, wonToday }: DailyRewardProps) => {
       <div className="flex items-center gap-[0.8cqw]">
         <div className="relative h-[7.2cqw] w-[3.8cqw] shrink-0">
           <span aria-hidden className="reward-glow animate-turn-pulse" />
-          <GameCard def={next} size="fill" lift={false} label={cardText(next).name} />
+          <GameCard def={next} size="fill" label={cardText(next).name} />
         </div>
         <div className="flex flex-col gap-[0.2cqw]">
           <p className="text-small text-tan">{translate('daily.rewardNext')}</p>

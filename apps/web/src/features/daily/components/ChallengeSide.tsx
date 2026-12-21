@@ -32,7 +32,7 @@ export const ChallengeSide = ({ title, deck, isOpponent }: ChallengeSideProps) =
           isOpponent ? 'rotate-2' : '-rotate-2',
         )}
       >
-        {leader && <GameCard def={leader} size="fill" lift={false} label={cardText(leader).name} />}
+        {leader && <GameCard def={leader} size="fill" label={cardText(leader).name} />}
       </div>
       <div
         className={cn(

@@ -37,7 +37,7 @@ export const GameCard = ({
   onHoverChange,
   onContextMenu,
   className,
-  lift = true,
+  lift = false,
   overlay,
 }: GameCardProps) => {
   const image = size === 'fill' ? assets.cardLg(def.image) : assets.cardSm(def.image);
@@ -51,8 +51,9 @@ export const GameCard = ({
     ...(onContextMenu ? { onContextMenu } : {}),
     className: cn(
       'relative shrink-0 bg-contain bg-center bg-no-repeat shadow-[0_0_0.4cqw_rgba(0,0,0,0.6)]',
-      size === 'board' ? 'h-[6.35cqw] w-[4.45cqw]' : 'h-full w-full',
+      size === 'board' ? 'h-[6.35cqw] w-[4.45cqw]' : 'h-full w-full rounded-[7%/3.7%]',
       onClick ? 'cursor-pointer' : 'cursor-default',
+      onClick && !lift && 'card-mark',
       selected &&
         'z-10 -translate-y-[0.6cqw] shadow-[0_0_1.2cqw_rgba(240,160,48,0.85)] outline-[0.2cqw] outline-[#f0b040]',
       highlighted && 'outline-[0.15cqw] outline-lime-300',

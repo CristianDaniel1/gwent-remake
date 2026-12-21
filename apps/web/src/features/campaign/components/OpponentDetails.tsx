@@ -49,9 +49,7 @@ export const OpponentDetails = ({ opponent, status }: OpponentDetailsProps) => {
             status === 'locked' && 'brightness-75 grayscale-[0.6]',
           )}
         >
-          {leader && (
-            <GameCard def={leader} size="fill" lift={false} label={cardText(leader).name} />
-          )}
+          {leader && <GameCard def={leader} size="fill" label={cardText(leader).name} />}
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-[0.9cqw]">
           <p className="eyebrow">

@@ -24,7 +24,7 @@ export const OpponentReward = ({ opponent, status }: OpponentRewardProps) => {
       <p className="eyebrow">{translate('campaign.rewardTitle')}</p>
       <div className="relative h-[15.5cqw] w-[8.3cqw]">
         {status !== 'beaten' && <span aria-hidden className="reward-glow animate-turn-pulse" />}
-        <GameCard def={hero} size="fill" lift={false} label={heroName} />
+        <GameCard def={hero} size="fill" label={heroName} />
       </div>
       <p className="text-center text-body leading-tight text-gold-light">{heroName}</p>
       {status === 'beaten' && !!profile && (

@@ -28,7 +28,7 @@ export const TrackCard = ({ faction, track }: TrackCardProps) => {
           <p className="eyebrow">{translate('collection.next')}</p>
           <div className="relative h-[11.5cqw] w-[6.1cqw]">
             <span aria-hidden className="reward-glow animate-turn-pulse" />
-            <GameCard def={next} size="fill" lift={false} label={cardText(next).name} />
+            <GameCard def={next} size="fill" label={cardText(next).name} />
           </div>
           <p className="text-body text-parchment-dark">{cardText(next).name}</p>
           <p className="text-small text-tan">
