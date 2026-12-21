@@ -1,10 +1,12 @@
 import { createBrowserRouter } from 'react-router';
 import { ROUTE_PATTERNS, ROUTES } from '@/shared/constants/routes';
 import { ErrorBoundary } from './ErrorBoundary';
+import { RootLayout } from './RootLayout';
 
 export const router = createBrowserRouter([
   {
     path: ROUTES.menu,
+    Component: RootLayout,
     ErrorBoundary,
     children: [
       {
