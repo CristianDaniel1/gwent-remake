@@ -42,7 +42,7 @@ export const FactionSwitcher = ({ faction, onFaction, onPick }: FactionSwitcherP
           <span className="absolute bottom-full left-1/2 mb-[0.35cqw] -translate-x-1/2 eyebrow leading-none">
             {translate('deck.faction')}
           </span>
-          <h1 className="text-[2.1cqw] leading-none whitespace-nowrap text-gold">
+          <h1 className="page-title text-[2.1cqw] leading-none whitespace-nowrap">
             {factionText(faction)}
           </h1>
         </div>

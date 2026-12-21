@@ -18,7 +18,7 @@ export const ErrorBoundary = () => {
 
   return (
     <main role="alert" className="flex h-full flex-col items-center justify-center gap-4 p-4">
-      <h1 className="text-3xl text-gold">
+      <h1 className="text-3xl text-gold-soft">
         {translate(notFound ? 'error.notFound' : 'error.title')}
       </h1>
       {!notFound && <p className="text-parchment-dark">{translate('error.description')}</p>}

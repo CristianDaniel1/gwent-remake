@@ -55,8 +55,8 @@ export const OpponentDetails = ({ opponent, status }: OpponentDetailsProps) => {
           <p className="eyebrow">
             {translate('campaign.chapter', { number: CHALLENGE_NUMERALS[index] ?? index + 1 })}
           </p>
-          <h2 className="flex items-center gap-[0.8cqw] text-[3cqw] leading-none font-medium text-gold-light [text-shadow:0_0.15cqw_0.4cqw_#000]">
-            <FactionShield faction={opponent.deck.faction} className="size-[3cqw]" />
+          <h2 className="flex items-center gap-[0.8cqw] text-[2.4cqw] leading-none font-medium text-gold-light [text-shadow:0_0.15cqw_0.4cqw_#000]">
+            <FactionShield faction={opponent.deck.faction} className="size-[2.6cqw]" />
             {name}
           </h2>
           <p className="border-l-[0.15cqw] border-frame pl-[1cqw] text-lead text-parchment-dark italic">

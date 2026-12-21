@@ -60,7 +60,7 @@ export const EndScreen = ({
         className="h-[14cqw] w-[30cqw] bg-contain bg-center bg-no-repeat"
         style={{ backgroundImage: `url(${assets.icon(`end_${outcome}`)})` }}
       />
-      <h2 className="text-[3cqw] text-gold">{translate(`match.end.${outcome}`)}</h2>
+      <h2 className="page-title text-[3cqw]">{translate(`match.end.${outcome}`)}</h2>
       <RoundScores
         history={state.roundHistory}
         players={[

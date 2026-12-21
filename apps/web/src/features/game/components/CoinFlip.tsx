@@ -9,7 +9,7 @@ interface CoinFlipProps {
 }
 
 export const CoinFlip = ({ faces }: CoinFlipProps) => (
-  <div aria-hidden className="relative mr-[1.5cqw] aspect-square h-[110%] shrink-0">
+  <div aria-hidden className="relative -my-[1.2cqw] mr-[1.5cqw] size-[8.65cqw] shrink-0">
     <m.span
       initial={{ opacity: 0, scaleX: 0.4 }}
       animate={{ opacity: [0, 0.5, 0.15, 0.6], scaleX: [0.4, 0.9, 0.4, 0.9] }}

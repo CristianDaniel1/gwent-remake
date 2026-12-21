@@ -40,7 +40,7 @@ export const NoticeBanner = () => {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
             onClick={dismiss}
-            className="pointer-events-auto absolute inset-0 flex items-center justify-center gap-0 bg-[linear-gradient(90deg,transparent,rgba(10,10,10,0.9)_15%,rgba(10,10,10,0.9)_85%,transparent)]"
+            className="pointer-events-auto absolute inset-x-0 top-1/2 flex min-h-full -translate-y-1/2 items-center justify-center bg-[linear-gradient(90deg,transparent,rgba(10,10,10,0.9)_15%,rgba(10,10,10,0.9)_85%,transparent)] py-[0.8cqw]"
           >
             {flips && coin ? (
               <CoinFlip faces={coin} />
@@ -50,7 +50,7 @@ export const NoticeBanner = () => {
                 initial={{ scale: 0.6, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ type: 'spring', stiffness: 260, damping: 18, delay: 0.05 }}
-                className="aspect-square h-[240%] shrink-0 bg-contain bg-center bg-no-repeat"
+                className="-my-[6cqw] size-[18.9cqw] shrink-0 bg-contain bg-center bg-no-repeat"
                 style={{ backgroundImage: `url(${assets.icon(notice.icon)})` }}
               />
             )}
@@ -58,7 +58,7 @@ export const NoticeBanner = () => {
               initial={{ x: '-1cqw', opacity: 0 }}
               animate={{ x: 0, opacity: 1 }}
               transition={{ duration: 0.35, delay: flips ? COIN_FLIP_SECONDS : 0.1 }}
-              className="max-w-[50%] font-display text-[2.4cqw] font-medium text-gold-light [text-shadow:0_0_0.5cqw_black]"
+              className="max-w-[50%] font-display text-[2.4cqw] leading-tight font-medium text-balance text-gold-light [text-shadow:0_0_0.5cqw_black]"
             >
               {translateKey(translate, `notif.${notice.key}`)}
             </m.p>

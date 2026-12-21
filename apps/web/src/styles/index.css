@@ -696,7 +696,7 @@ textarea {
   }
 
   .daily-versus {
-    @apply font-serif text-[4cqw] leading-none font-bold tracking-[0.1em] text-gold;
+    @apply font-serif text-[4cqw] leading-none font-bold tracking-[0.1em] text-gold-soft;
     text-shadow: 0 0.2cqw 0.5cqw rgba(0, 0, 0, 0.9);
   }
 
@@ -896,7 +896,7 @@ textarea {
     box-shadow: 0 0 1cqw --alpha(var(--color-ember) / 25%);
   }
   .lobby-card-title {
-    @apply font-display text-[1.5cqw] leading-tight text-gold;
+    @apply font-display text-[1.5cqw] leading-tight text-gold-light;
   }
   .lobby-card-hint {
     @apply text-small leading-snug text-tan/90;
@@ -1004,7 +1004,7 @@ textarea {
       0 0 2cqw --alpha(var(--color-ember) / 65%);
   }
   .champion-name {
-    @apply font-display text-[2.6cqw] leading-none font-bold text-gold;
+    @apply font-display text-[2.6cqw] leading-none font-bold text-gold-soft;
     text-shadow: 0 0.15cqw 0.4cqw rgba(0, 0, 0, 0.9);
   }
 
@@ -1212,7 +1212,8 @@ textarea {
     @apply pointer-events-auto;
   }
   .page-title {
-    @apply text-[2.4cqw] leading-tight text-gold;
+    @apply text-[2.8cqw] leading-tight font-bold tracking-[0.04em] text-gold-soft;
+    text-shadow: 0 0.15cqw 0.4cqw rgba(0, 0, 0, 0.9);
   }
   .header-action {
     @apply flex cursor-pointer items-center gap-[0.4cqw] text-body text-parchment transition-colors hover:text-gold focus-visible:text-gold focus-visible:outline-none;

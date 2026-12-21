@@ -21,7 +21,7 @@ export const DailyHeader = ({ date }: DailyHeaderProps) => {
       transition={{ duration: 0.8, ease: 'easeOut' }}
       className="flex flex-col items-center gap-[0.4cqw] text-center [text-shadow:0_0.1cqw_0.3cqw_#000]"
     >
-      <h1 className="text-[2.4cqw] text-gold">{translate('daily.title')}</h1>
+      <h1 className="page-title">{translate('daily.title')}</h1>
       <p className="flex items-center gap-[1cqw] text-body-lg tracking-[0.3em] text-gold-light uppercase">
         <span aria-hidden className="h-px w-[5cqw] bg-gradient-to-r from-transparent to-frame" />
         {day}

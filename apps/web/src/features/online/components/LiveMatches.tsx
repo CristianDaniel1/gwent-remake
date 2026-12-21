@@ -32,7 +32,7 @@ export const LiveMatches = ({ disabled }: LiveMatchesProps) => {
           aria-hidden
           className={rooms?.length ? 'live-dot' : 'size-[0.6cqw] rounded-full bg-tan/40'}
         />
-        <h2 id="live-matches" className="font-display text-lead text-gold">
+        <h2 id="live-matches" className="font-display text-lead text-gold-light">
           {translate('online.live')}
         </h2>
         {!!rooms?.length && <span className="round-chip text-tan">{rooms.length}</span>}
