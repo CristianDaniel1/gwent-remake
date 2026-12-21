@@ -6,6 +6,7 @@ import { box } from '../lib/layout';
 import { LAYOUT } from '../data/layout';
 import { useUiStore } from '../store/ui.store';
 import { BoardCard } from './BoardCard';
+import { GraveAnimation } from './animations/GraveAnimation';
 
 interface PilesProps {
   state: GameState;
@@ -34,6 +35,7 @@ export const Piles = ({ state, player, position }: PilesProps) => {
         className="flex cursor-pointer items-center justify-center"
       >
         {top && <BoardCard state={state} id={top} previewOnHover={false} />}
+        <GraveAnimation player={player} />
       </button>
 
       <div

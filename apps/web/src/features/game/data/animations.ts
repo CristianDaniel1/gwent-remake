@@ -2,4 +2,4 @@
 export const ENTERS_BOARD = new Set(['play', 'muster', 'revive', 'summon']);
 
 /** Abilities animated over the card that triggered them. */
-export const CARD_ANIMATIONS = new Set<string>(['medic', 'morale', 'muster', 'spy']);
+export const CARD_ANIMATIONS = new Set<string>(['morale', 'muster', 'spy']);

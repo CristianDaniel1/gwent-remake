@@ -1,8 +1,14 @@
 import type { Transition } from 'motion/react';
 
+/** Time a card takes to move between zones, in seconds. */
+export const CARD_LAYOUT_SECONDS = 0.55;
+
+/** Easing of a card moving between zones: fast, then a long settle. */
+export const CARD_LAYOUT_EASE = [0.25, 0.8, 0.3, 1] as const;
+
 /** Transition of a card moving between zones. */
 export const CARD_LAYOUT_TRANSITION: Transition = {
-  layout: { duration: 0.55, ease: [0.25, 0.8, 0.3, 1] },
+  layout: { duration: CARD_LAYOUT_SECONDS, ease: CARD_LAYOUT_EASE },
 };
 
 /** Loop timing of the selected card wave. */

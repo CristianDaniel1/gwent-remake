@@ -98,3 +98,6 @@ export const HAND_WIDTH_CQW = LAYOUT.hand[2] / 19.2;
 
 /** Width of the weather area, in container width units. */
 export const WEATHER_WIDTH_CQW = LAYOUT.weather[2] / 19.2;
+
+/** Part of the board the Clear Weather sunlight shines on. */
+export const SUNLIGHT_AREA: Rect = [300, 0, 1200, 860];

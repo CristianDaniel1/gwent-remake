@@ -8,7 +8,15 @@ import {
   type Zone,
 } from '@gwent/engine';
 import { describe, expect, it } from 'vitest';
-import { animationsFrom, arrivals, burnedCards, departures, opponentReveal } from './animations';
+import {
+  animationsFrom,
+  arrivals,
+  burnedCards,
+  departures,
+  hasAbilityAnimations,
+  hasAnimations,
+  opponentReveal,
+} from './animations';
 
 const { state: initial } = createGame({
   seed: 1,
@@ -32,11 +40,57 @@ describe('move animations', () => {
   it('shows the ability icon over the card that triggered it', () => {
     const { state, a: action } = board();
     const result = animationsFrom(
+      [{ type: 'ABILITY_TRIGGERED', ability: 'spy', player: 'p1', cardId: action }],
+      state,
+    );
+    expect(result.cards).toEqual({ [action]: 'spy' });
+    expect(result.rows).toEqual([]);
+  });
+
+  it("raises the medic smoke from its side's grave, not over the card", () => {
+    const { state, a: action } = board();
+    const result = animationsFrom(
       [{ type: 'ABILITY_TRIGGERED', ability: 'medic', player: 'p1', cardId: action }],
       state,
     );
-    expect(result.cards).toEqual({ [action]: 'medic' });
-    expect(result.rows).toEqual([]);
+    expect(result.graves).toEqual(['p1']);
+    expect(result.cards).toEqual({});
+  });
+
+  it('lets the sun shine when the weather is cleared', () => {
+    const { state, c: card } = board();
+    const result = animationsFrom(
+      [{ type: 'ABILITY_TRIGGERED', ability: 'clear', player: 'p1', cardId: card }],
+      state,
+    );
+    expect(result.sunlight).toBe(true);
+    expect(hasAbilityAnimations(result)).toBe(true);
+  });
+
+  it('kicks up dust for every unit landing but heroes and spies, without holding the notices', () => {
+    const ids = Object.keys(initial.cards) as CardInstanceId[];
+    const unitWith = (matches: (abilities: readonly string[], hero: boolean) => boolean) =>
+      ids.find((id) => {
+        const def = defOf(initial, id);
+        return def.type === 'unit' && matches(def.abilities, def.hero);
+      }) as CardInstanceId;
+    const plain = unitWith((abilities, hero) => !hero && !abilities.length);
+    const bond = unitWith((abilities, hero) => !hero && abilities.includes('bond'));
+    const spy = unitWith((abilities, hero) => !hero && abilities.includes('spy'));
+    const hero = unitWith((_, isHero) => isHero);
+    expect([plain, bond, spy, hero].every(Boolean)).toBe(true);
+    const played = (cardId: CardInstanceId): GameEvent => ({
+      type: 'CARD_MOVED',
+      cardId,
+      from: { kind: 'hand', player: 'p1' },
+      to: { kind: 'row', side: 'p1', row: 'close' },
+      reason: 'play',
+    });
+    const result = animationsFrom([plain, bond, spy].map(played), initial);
+    expect(result.landings).toEqual([plain, bond]);
+    expect(hasAnimations(result)).toBe(true);
+    expect(hasAbilityAnimations(result)).toBe(false);
+    expect(animationsFrom([played(hero)], initial).landings).toEqual([]);
   });
 
   it("lights the whole row for the Commander's Horn, also from the special slot", () => {
@@ -54,7 +108,7 @@ describe('move animations', () => {
       [{ type: 'ABILITY_TRIGGERED', ability: 'decoy', player: 'p1', cardId: action }],
       state,
     );
-    expect(result).toEqual({ cards: {}, rows: [], heroes: [] });
+    expect(hasAnimations(result)).toBe(false);
   });
 
   it('burns only units destroyed on the board', () => {

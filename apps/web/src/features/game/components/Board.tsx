@@ -27,6 +27,7 @@ import { Piles } from './Piles';
 import { PlayerStats } from './PlayerStats';
 import { SpotlightCard } from './SpotlightCard';
 import { WeatherZone } from './WeatherZone';
+import { SunlightAnimation } from './animations/SunlightAnimation';
 
 interface BoardProps {
   match: BoardMatch;
@@ -131,6 +132,7 @@ export const Board = ({
       <Piles state={state} player={human} position="bottom" />
       <Hand state={state} player={human} playable={controls.playable} />
       <FlyingCards human={human} />
+      <SunlightAnimation />
       <PassButton disabled={!controls.canPass} onPass={controls.pass} />
 
       <MutatorBadges mutators={state.mutators} />

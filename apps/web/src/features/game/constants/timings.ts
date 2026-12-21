@@ -1,3 +1,6 @@
+import { CARD_LAYOUT_EASE, CARD_LAYOUT_SECONDS } from '@/shared/constants/motion';
+import { easedTimeAt } from '@/shared/lib/motion';
+
 /** Time the opponent's played card stays enlarged, in milliseconds. */
 export const SPOTLIGHT_MS = 1100;
 
@@ -48,3 +51,22 @@ export const HERO_SMOKE_SECONDS = 0.8;
 
 /** Time each hero ember flies, in seconds. */
 export const HERO_EMBER_SECONDS = 0.55;
+
+/** Share of its flight a played card covers before it looks like it touches the board. */
+export const CARD_TOUCHDOWN_PROGRESS = 0.95;
+
+/** Wait before the dust flies: the moment the played card touches the board, in seconds. */
+export const DUST_DELAY_SECONDS =
+  CARD_LAYOUT_SECONDS * easedTimeAt(CARD_LAYOUT_EASE, CARD_TOUCHDOWN_PROGRESS);
+
+/** Time each dust gust of a landing card spreads over the board, in seconds. */
+export const DUST_SECONDS = 0.95;
+
+/** Wait before the spy smoke billows, in seconds. */
+export const SPY_SMOKE_DELAY_SECONDS = 0.1;
+
+/** Time each spy smoke puff billows, in seconds. */
+export const SPY_SMOKE_SECONDS = 1.7;
+
+/** Time each medic smoke puff rises from the grave, in seconds. */
+export const MEDIC_SMOKE_SECONDS = 1.8;

@@ -46,19 +46,37 @@ export const burnedCards = (events: readonly GameEvent[]): CardInstanceId[] =>
   );
 
 /**
+ * Checks whether a move has an animation the next notices should wait for.
+ *
+ * @param animations - Animations of a move.
+ * @returns True when an ability, hero, grave or weather animation exists.
+ */
+export const hasAbilityAnimations = ({
+  cards,
+  rows,
+  heroes,
+  graves,
+  sunlight,
+}: MoveAnimations): boolean =>
+  sunlight || !!rows.length || !!heroes.length || !!graves.length || !!Object.keys(cards).length;
+
+/**
  * Checks whether there is any animation to play.
  *
  * @param animations - Animations of a move.
  * @returns True when at least one animation exists.
  */
-export const hasAnimations = ({ cards, rows, heroes }: MoveAnimations): boolean =>
-  !!rows.length || !!heroes.length || !!Object.keys(cards).length;
+export const hasAnimations = (animations: MoveAnimations): boolean =>
+  hasAbilityAnimations(animations) || !!animations.landings.length;
 
-const isHeroEntering = (event: CardMovedEvent, state: GameState) =>
-  event.to.kind === 'row' &&
-  ENTERS_BOARD.has(event.reason) &&
-  !!state.cards[event.cardId] &&
-  defOf(state, event.cardId).hero;
+const isEnteringBoard = (event: CardMovedEvent, state: GameState) =>
+  event.to.kind === 'row' && ENTERS_BOARD.has(event.reason) && !!state.cards[event.cardId];
+
+const addEntering = (animations: MoveAnimations, event: CardMovedEvent, state: GameState) => {
+  const def = defOf(state, event.cardId);
+  if (def.hero) animations.heroes.push(event.cardId);
+  else if (!def.abilities.includes('spy')) animations.landings.push(event.cardId);
+};
 
 const isCardAnimation = (ability: string): ability is AbilityAnimation =>
   CARD_ANIMATIONS.has(ability);
@@ -78,6 +96,15 @@ const addAbility = (animations: MoveAnimations, event: AbilityTriggeredEvent, st
       animations.rows.push({ side, row, anim: 'horn' });
     return;
   }
+  if (event.ability === 'clear') {
+    animations.sunlight = true;
+    return;
+  }
+  if (event.ability === 'medic') {
+    const side = zone?.kind === 'row' ? zone.side : event.player;
+    if (!animations.graves.includes(side)) animations.graves.push(side);
+    return;
+  }
   if (event.ability === 'bond') {
     if (zone?.kind !== 'row') return;
     const name = defOf(state, event.cardId).name;
@@ -89,17 +116,24 @@ const addAbility = (animations: MoveAnimations, event: AbilityTriggeredEvent, st
 };
 
 /**
- * Collects the card, row and hero animations of a move.
+ * Collects the card, row, hero, landing, grave and weather animations of a move.
  *
  * @param events - Events of the move.
  * @param state - State after the move.
  * @returns The animations to play.
  */
 export const animationsFrom = (events: readonly GameEvent[], state: GameState): MoveAnimations => {
-  const animations: MoveAnimations = { cards: {}, rows: [], heroes: [] };
+  const animations: MoveAnimations = {
+    cards: {},
+    rows: [],
+    heroes: [],
+    landings: [],
+    graves: [],
+    sunlight: false,
+  };
   for (const event of events) {
-    if (event.type === 'CARD_MOVED' && isHeroEntering(event, state))
-      animations.heroes.push(event.cardId);
+    if (event.type === 'CARD_MOVED' && isEnteringBoard(event, state))
+      addEntering(animations, event, state);
     else if (event.type === 'MUTATOR_TRIGGERED' && event.mutator === 'inspiration' && event.cardId)
       animations.cards[event.cardId] = 'morale';
     else if (event.type === 'ABILITY_TRIGGERED') addAbility(animations, event, state);

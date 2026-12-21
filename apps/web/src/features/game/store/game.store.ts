@@ -13,7 +13,7 @@ import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 import { prefersReducedMotion } from '@/shared/lib/motion';
 import { reportError, reportWarning } from '@/shared/lib/report-error';
-import { animationsFrom, hasAnimations } from '../lib/animations';
+import { animationsFrom, hasAbilityAnimations, hasAnimations } from '../lib/animations';
 import { planMove, settleDelay } from '../lib/move-plan';
 import { noticesFrom } from '../lib/notices';
 import type { Notice } from '../interfaces/notices';
@@ -84,7 +84,8 @@ export const useGameStore = create<GameStore>()(
         const match = get().match;
         const animations = match ? animationsFrom(events, match.state) : null;
         const animated = !!animations && hasAnimations(animations);
-        const delay = settleDelay(events, animated, prefersReducedMotion());
+        const abilityAnimated = !!animations && hasAbilityAnimations(animations);
+        const delay = settleDelay(events, abilityAnimated, prefersReducedMotion());
         const hold = !!notices.length && (delay > 0 || noticeHold.holding());
         if (hold) noticeHold.add(notices, delay);
 

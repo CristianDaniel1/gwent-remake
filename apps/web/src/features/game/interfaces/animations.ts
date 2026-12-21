@@ -12,9 +12,26 @@ export interface MoveAnimations {
   cards: Partial<Record<CardInstanceId, AbilityAnimation>>;
   rows: RowAnimation[];
   heroes: CardInstanceId[];
+  landings: CardInstanceId[];
+  graves: PlayerId[];
+  sunlight: boolean;
 }
 
 export interface Flight {
   cardId: CardInstanceId;
   zone: Zone;
 }
+
+export interface Puff {
+  left: number;
+  top: number;
+  size: number;
+  aspect?: number;
+  rotate: number;
+  spin: number;
+  driftX: number;
+  driftY: number;
+  delay: number;
+}
+
+export type SmokeTexture = 'smoke-a' | 'smoke-b';

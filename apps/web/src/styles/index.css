@@ -60,6 +60,22 @@
     }
   }
 
+  --animate-sun-glow: sun-glow 1.2s ease-out both;
+  @keyframes sun-glow {
+    0% {
+      opacity: 0;
+    }
+    30% {
+      opacity: 1;
+    }
+    65% {
+      opacity: 0.85;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
   --animate-scene-drift: scene-drift 30s ease-in-out infinite alternate;
   @keyframes scene-drift {
     from {
@@ -77,6 +93,83 @@
 
 @utility gold-coin {
   background: radial-gradient(circle at 35% 30%, #fff1c2, #d9a441 60%, #8a6220);
+}
+
+@keyframes puff {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(var(--puff-rotate)) scale(var(--puff-from));
+  }
+  12% {
+    opacity: var(--puff-opacity);
+  }
+  45% {
+    opacity: calc(var(--puff-opacity) * 0.8);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--puff-x), var(--puff-y))
+      rotate(calc(var(--puff-rotate) + var(--puff-spin))) scale(var(--puff-scale));
+  }
+}
+
+@keyframes puff-burst {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(var(--puff-rotate)) scale(var(--puff-from));
+  }
+  5% {
+    opacity: var(--puff-opacity);
+  }
+  40% {
+    opacity: calc(var(--puff-opacity) * 0.8);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--puff-x), var(--puff-y))
+      rotate(calc(var(--puff-rotate) + var(--puff-spin))) scale(var(--puff-scale));
+  }
+}
+
+@utility animate-puff-burst {
+  animation: puff-burst var(--puff-duration) cubic-bezier(0.15, 0.75, 0.3, 1) var(--puff-delay) both;
+}
+
+@utility animate-puff {
+  animation: puff var(--puff-duration) cubic-bezier(0.15, 0.75, 0.3, 1) var(--puff-delay) both;
+}
+
+@utility mask-outside {
+  mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000);
+  mask-clip: content-box, border-box;
+  mask-composite: exclude;
+}
+
+@utility sun-rays {
+  background: conic-gradient(
+    at 30% 0%,
+    transparent 0deg 96deg,
+    rgb(255 228 150 / 0.4) 100deg,
+    transparent 106deg 112deg,
+    rgb(255 214 120 / 0.3) 118deg,
+    transparent 126deg 131deg,
+    rgb(255 236 170 / 0.45) 135deg,
+    transparent 141deg 150deg,
+    rgb(255 220 130 / 0.35) 158deg,
+    transparent 166deg 171deg,
+    rgb(255 232 160 / 0.4) 176deg,
+    transparent 183deg 192deg,
+    rgb(255 214 120 / 0.3) 199deg,
+    transparent 206deg 214deg,
+    rgb(255 228 150 / 0.35) 220deg,
+    transparent 228deg 360deg
+  );
+  mask-image: radial-gradient(
+    circle 45cqw at 30% 0%,
+    black 6%,
+    rgb(0 0 0 / 0.6) 45%,
+    transparent 100%
+  );
 }
 
 @layer base {
