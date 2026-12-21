@@ -6,7 +6,6 @@ interface MenuItemProps {
   onClick: () => void;
   autoFocus?: boolean;
   disabled?: boolean;
-  note?: string;
   className?: string;
 }
 
@@ -15,7 +14,6 @@ export const MenuItem = ({
   onClick,
   autoFocus,
   disabled = false,
-  note,
   className,
 }: MenuItemProps) => (
   <button
@@ -27,6 +25,5 @@ export const MenuItem = ({
     className={cn('menu-item', className)}
   >
     {label}
-    {note && <span className="menu-item-note">{note}</span>}
   </button>
 );

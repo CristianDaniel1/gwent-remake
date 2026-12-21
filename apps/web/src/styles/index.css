@@ -457,10 +457,6 @@ textarea {
   .menu-item:disabled {
     @apply cursor-default text-tan/40;
   }
-  .menu-item-note {
-    @apply mt-[0.15cqw] block font-game text-caption font-medium tracking-[0.2em] text-ember/80 uppercase;
-  }
-
   .music-controls {
     @apply flex items-center gap-[0.6cqw] rounded-full p-[0.3cqw];
     border: 0.08cqw solid var(--color-edge);

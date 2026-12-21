@@ -79,8 +79,8 @@ describe('MenuPage', () => {
       vi.stubEnv('MODE', 'demo');
       renderWithProviders(<MenuPage />);
 
-      expect(screen.getByRole('button', { name: /Jogar online/ })).toBeDisabled();
-      expect(screen.getByText('Indisponível na demo')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Jogar online' })).toBeDisabled();
+      expect(screen.queryByText('Indisponível na demo')).not.toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Jogar contra o computador' })).toBeEnabled();
       expect(screen.getByRole('complementary', { name: 'Demo' })).toHaveTextContent(
         /progresso fica salvo neste navegador/,

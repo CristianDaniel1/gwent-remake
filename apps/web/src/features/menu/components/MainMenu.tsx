@@ -23,12 +23,7 @@ export const MainMenu = ({ focusOnline, onOpenOnline, onOpenSettings }: MainMenu
         />
       ))}
       {isDemo() ? (
-        <MenuItem
-          label={translate('online.menu')}
-          note={translate('demo.onlineUnavailable')}
-          onClick={onOpenOnline}
-          disabled
-        />
+        <MenuItem label={translate('online.menu')} onClick={onOpenOnline} disabled />
       ) : (
         <MenuItem label={translate('online.menu')} onClick={onOpenOnline} autoFocus={focusOnline} />
       )}
