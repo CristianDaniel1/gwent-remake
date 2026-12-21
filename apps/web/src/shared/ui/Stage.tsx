@@ -20,7 +20,7 @@ const backdropOf = (background: string | undefined, scene: StageProps['scene']) 
 export const Stage = ({ children, background, scene, className }: StageProps) => {
   const [frame, setFrame] = useState<HTMLDivElement | null>(null);
   return (
-    <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-black">
+    <div className="relative flex h-full w-full items-center justify-center overflow-clip bg-black">
       <div
         aria-hidden
 
