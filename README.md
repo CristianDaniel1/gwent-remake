@@ -4,13 +4,13 @@ Remake do Gwent do The Witcher 3 em React + TypeScript: partidas contra o comput
 dificuldade e regras especiais), campanha, desafio diário, multiplayer com espectadores, torneios
 entre amigos, coleção de cartas, conquistas, replays e histórico.
 
-![Partida em andamento contra o computador, com geada nas fileiras e a carta Geralt de Rívia ampliada com a descrição das habilidades dela](docs/images/board.jpg)
+[![Partida disputada contra o computador, 60 a 56, com a carta Olgierd von Everec ampliada e a descrição das habilidades dela](docs/images/board.jpg)](https://gwent-remake.vercel.app)
 
 <table>
   <tr>
     <td width="33%"><img src="docs/images/menu.jpg" alt="Menu inicial" /></td>
     <td width="33%"><img src="docs/images/deck-builder.jpg" alt="Montador de baralho dos Reinos do Norte" /></td>
-    <td width="33%"><img src="docs/images/card-details.jpg" alt="Carrossel de detalhes das cartas da mão" /></td>
+    <td width="33%"><img src="docs/images/card-details.jpg" alt="Carrossel de detalhes das cartas da mão, com Ciri no centro" /></td>
   </tr>
   <tr>
     <td align="center">Menu</td>
@@ -18,8 +18,8 @@ entre amigos, coleção de cartas, conquistas, replays e histórico.
     <td align="center">Detalhes das cartas</td>
   </tr>
   <tr>
-    <td width="33%"><img src="docs/images/campaign.jpg" alt="Campanha da taverna com 3 de 8 oponentes vencidos" /></td>
-    <td width="33%"><img src="docs/images/daily.jpg" alt="Desafio diário com os baralhos do dia, tentativas e melhor margem" /></td>
+    <td width="33%"><img src="docs/images/campaign.jpg" alt="Campanha da taverna com 3 de 8 oponentes vencidos e os próximos como cartas viradas para baixo" /></td>
+    <td width="33%"><img src="docs/images/daily.jpg" alt="Desafio diário com a comparação dos dois baralhos, tentativas e melhor margem" /></td>
     <td width="33%"><img src="docs/images/replay.jpg" alt="Replay com linha do tempo, marcas das rodadas e a sugestão do bot" /></td>
   </tr>
   <tr>
@@ -38,6 +38,11 @@ entre amigos, coleção de cartas, conquistas, replays e histórico.
     <td align="center">Conquistas</td>
   </tr>
 </table>
+
+**[Jogar a demo no navegador](https://gwent-remake.vercel.app)**: sem cadastro nem instalação, com as
+partidas contra o computador, a campanha e o desafio diário. O que precisa do servidor (contas,
+online, torneios, coleção, conquistas e histórico) fica de fora da demo; para ter tudo, veja
+[Começando](#começando).
 
 ## Recursos
 
