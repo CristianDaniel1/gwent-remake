@@ -1,5 +1,5 @@
 import { Check } from 'lucide-react';
-import { m, type Variants } from 'motion/react';
+import { m, useTransform, type MotionValue, type Variants } from 'motion/react';
 import type { ReactNode } from 'react';
 import { cn } from '@/shared/lib/cn';
 import {
@@ -9,21 +9,19 @@ import {
   CAROUSEL_LEAVE_EXIT,
   CAROUSEL_NO_GLOW,
   CAROUSEL_SLIDE_TRANSITION,
-  CAROUSEL_TOP_CQW,
-  UPRIGHT_CAROUSEL_TOP_CQW,
 } from '../../constants/carousel';
-import { HIDDEN_SLOT, SLOTS, UPRIGHT_SLOTS, VISIBLE_DISTANCE } from '../../data/carousel';
-import { useUpright } from '../../hooks/useUpright';
+import { HIDDEN_SLOT } from '../../data/carousel';
+import { useSettlingValue } from '../../hooks/useSettlingValue';
 import type { Slot } from '../../interfaces/carousel';
-
-const slotAt = (slots: readonly Slot[], center: Slot, offset: number): Slot => {
-  const slot = slots[Math.abs(offset)] ?? HIDDEN_SLOT;
-  return { ...slot, x: offset < 0 ? 2 * center.x - slot.x : slot.x };
-};
+import { slotAt } from '../../lib/carousel';
 
 interface CarouselSlideProps {
   itemKey: string;
-  offset: number;
+  index: number;
+  isCenter: boolean;
+  position: MotionValue<number>;
+  slots: readonly Slot[];
+  top: number;
   aspect: number;
   label: string;
   marked: boolean;
@@ -33,20 +31,24 @@ interface CarouselSlideProps {
 
 export const CarouselSlide = ({
   itemKey,
-  offset,
+  index,
+  isCenter,
+  position,
+  slots,
+  top,
   aspect,
   label,
   marked,
   onClick,
   children,
 }: CarouselSlideProps) => {
-  const upright = useUpright();
-  const slots = upright ? UPRIGHT_SLOTS : SLOTS;
+  const place = useSettlingValue(index);
   const center = slots[0] ?? HIDDEN_SLOT;
-  const slot = slotAt(slots, center, offset);
-  const top = upright ? UPRIGHT_CAROUSEL_TOP_CQW : CAROUSEL_TOP_CQW;
-  const scale = slot.w / center.w;
-  const isCenter = offset === 0;
+  const slot = useTransform(() => slotAt(slots, place.get() - position.get()));
+  const x = useTransform(() => `${slot.get().x - center.x}cqw`);
+  const scale = useTransform(() => slot.get().w / center.w);
+  const opacity = useTransform(() => slot.get().opacity);
+  const pointerEvents = useTransform(() => (slot.get().opacity ? 'auto' : 'none'));
   const canHover = !isCenter && !!onClick;
   const variants: Variants = {
     exit: (itemKeys: ReadonlySet<string>) =>
@@ -55,65 +57,58 @@ export const CarouselSlide = ({
 
   return (
     <m.div
-      initial={{
-        opacity: 0,
-        x: `${slot.x - center.x}cqw`,
-        scale: scale * 0.78,
-      }}
-      animate={{
-        x: `${slot.x - center.x}cqw`,
-        y: 0,
-        rotate: 0,
-        opacity: slot.opacity,
-        scale,
-        filter: 'none',
-      }}
-      {...(canHover ? { whileHover: { boxShadow: CAROUSEL_HOVER_GLOW } } : {})}
-      variants={variants}
-      exit="exit"
-      transition={CAROUSEL_SLIDE_TRANSITION}
       style={{
+        x,
+        scale,
+        opacity,
+        pointerEvents,
         top: `${top}cqw`,
         left: `${center.x - center.w / 2}cqw`,
         width: `${center.w}cqw`,
         height: `${center.w / aspect}cqw`,
         transformOrigin: 'top center',
-        boxShadow: CAROUSEL_NO_GLOW,
       }}
-      className={cn(
-        'absolute rounded-[1.5cqw] will-change-[transform,opacity]',
-        isCenter && 'z-10',
-        Math.abs(offset) === VISIBLE_DISTANCE && 'pointer-events-none',
-      )}
+      className={cn('absolute will-change-[transform,opacity]', isCenter && 'z-10')}
     >
-      {onClick ? (
-        <button
-          type="button"
-          aria-label={label}
-          onClick={onClick}
-          className="block size-full cursor-pointer rounded-[1.5cqw]"
-        >
-          {children}
-        </button>
-      ) : (
-        <div className="size-full rounded-[1.5cqw]">{children}</div>
-      )}
-      <m.span
-        aria-hidden
-        initial={false}
-        animate={{ opacity: isCenter ? 1 : 0 }}
+      <m.div
+        initial={{ opacity: 0, scale: 0.78 }}
+        animate={{ opacity: 1, y: 0, rotate: 0, scale: 1, filter: 'none' }}
+        {...(canHover ? { whileHover: { boxShadow: CAROUSEL_HOVER_GLOW } } : {})}
+        variants={variants}
+        exit="exit"
         transition={CAROUSEL_SLIDE_TRANSITION}
-        style={{ boxShadow: CAROUSEL_CENTER_GLOW }}
-        className="pointer-events-none absolute -inset-[0.3cqw] rounded-[1.7cqw] border-[0.3cqw] border-gold"
-      />
-      {marked && (
-        <span
+        style={{ transformOrigin: 'top center', boxShadow: CAROUSEL_NO_GLOW }}
+        className="size-full rounded-[1.5cqw]"
+      >
+        {onClick ? (
+          <button
+            type="button"
+            aria-label={label}
+            onClick={onClick}
+            className="block size-full cursor-pointer rounded-[1.5cqw]"
+          >
+            {children}
+          </button>
+        ) : (
+          <div className="size-full rounded-[1.5cqw]">{children}</div>
+        )}
+        <m.span
           aria-hidden
-          className="pointer-events-none absolute top-[3%] right-[5%] flex size-[2.4cqw] items-center justify-center rounded-full border-[0.15cqw] border-gold bg-ink/90 text-gold-light"
-        >
-          <Check className="size-[70%]" />
-        </span>
-      )}
+          initial={false}
+          animate={{ opacity: isCenter ? 1 : 0 }}
+          transition={CAROUSEL_SLIDE_TRANSITION}
+          style={{ boxShadow: CAROUSEL_CENTER_GLOW }}
+          className="pointer-events-none absolute -inset-[0.3cqw] rounded-[1.7cqw] border-[0.3cqw] border-gold"
+        />
+        {marked && (
+          <span
+            aria-hidden
+            className="pointer-events-none absolute top-[3%] right-[5%] flex size-[2.4cqw] items-center justify-center rounded-full border-[0.15cqw] border-gold bg-ink/90 text-gold-light"
+          >
+            <Check className="size-[70%]" />
+          </span>
+        )}
+      </m.div>
     </m.div>
   );
 };

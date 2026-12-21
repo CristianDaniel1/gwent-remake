@@ -3,10 +3,13 @@ import { AnimatePresence, m, useIsPresent } from 'motion/react';
 import { useId, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { sfx } from '@/shared/audio/audio-manager';
-import { CARD_ASPECT } from '../../constants/carousel';
-import { VISIBLE_DISTANCE } from '../../data/carousel';
+import { CARD_ASPECT, CAROUSEL_TOP_CQW, UPRIGHT_CAROUSEL_TOP_CQW } from '../../constants/carousel';
+import { SLOTS, UPRIGHT_SLOTS, VISIBLE_DISTANCE } from '../../data/carousel';
+import { useCarouselDrag } from '../../hooks/useCarouselDrag';
 import { useCarouselKeys } from '../../hooks/useCarouselKeys';
+import { useUpright } from '../../hooks/useUpright';
 import { useWheelStep } from '../../hooks/useWheelStep';
+import { cn } from '../../lib/cn';
 import { CloseButton } from '../CloseButton';
 import type { CarouselItem } from '../../interfaces/carousel';
 import { CarouselProgress } from './CarouselProgress';
@@ -46,21 +49,30 @@ export const Carousel = ({
   const isPresent = useIsPresent();
   const dialogRef = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(() => Math.max(0, startIndex));
-  const current = Math.min(index, Math.max(0, items.length - 1));
+  const upright = useUpright();
+  const slots = upright ? UPRIGHT_SLOTS : SLOTS;
+  const lastIndex = Math.max(0, items.length - 1);
+  const current = Math.min(index, lastIndex);
   const hasItems = !!items.length;
   const itemKeys = new Set(items.map((item) => item.key));
 
-  const shift = (step: number) => {
-    const next = Math.max(0, Math.min(items.length - 1, current + step));
+  const moveTo = (next: number) => {
     if (next === current) return;
     setIndex(next);
     sfx.play('ui_card');
   };
+  const shift = (step: number) => moveTo(Math.max(0, Math.min(lastIndex, current + step)));
   const select = () => {
     if (hasItems && onSelect) onSelect(current);
   };
   useCarouselKeys(dialogRef, isPresent, { shift, select, onClose });
   const onWheel = useWheelStep(shift);
+  const { position, isDragging, dragHandlers } = useCarouselDrag({
+    current,
+    lastIndex,
+    slots,
+    onMove: moveTo,
+  });
 
   const slideClick = (offset: number) => {
     if (offset) return () => shift(offset);
@@ -87,7 +99,8 @@ export const Carousel = ({
         aria-modal="true"
         aria-labelledby={titleId}
         data-carousel
-        className="absolute inset-0"
+        {...dragHandlers}
+        className={cn('absolute inset-0 touch-pan-y select-none', isDragging && 'cursor-grabbing')}
       >
         {progress && <CarouselProgress used={progress.used} total={progress.total} />}
 
@@ -107,7 +120,11 @@ export const Carousel = ({
               <CarouselSlide
                 key={item.key}
                 itemKey={item.key}
-                offset={offset}
+                index={itemIndex}
+                isCenter={isCenter}
+                position={position}
+                slots={slots}
+                top={upright ? UPRIGHT_CAROUSEL_TOP_CQW : CAROUSEL_TOP_CQW}
                 aspect={aspect}
                 label={slideLabel(item, isCenter)}
                 marked={!!item.marked}

@@ -49,4 +49,16 @@ export const CAROUSEL_NO_GLOW = '0 0 0cqw 0cqw rgba(255, 196, 70, 0)';
 
 /** Classes that place the details box under the center slide. */
 export const CAROUSEL_DETAILS =
-  'absolute top-[77%] left-[35.35%] w-[29.12cqw] upright:top-[33.5cqw] upright:left-[3%] upright:w-[94%] upright:max-h-[calc(92cqh-35cqw)] upright:overflow-y-auto';
+  'absolute touch-pan-y top-[77%] left-[35.35%] w-[29.12cqw] upright:top-[33.5cqw] upright:left-[3%] upright:w-[94%] upright:max-h-[calc(92cqh-35cqw)] upright:overflow-y-auto';
+
+/** Pointer travel that turns a press into a drag, in pixels. */
+export const CAROUSEL_DRAG_THRESHOLD_PX = 8;
+
+/** Share of the pointer travel that still moves the slides past the first or last one. */
+export const CAROUSEL_EDGE_RESISTANCE = 0.3;
+
+/** How far ahead a flick carries the slides, in seconds of its release speed. */
+export const CAROUSEL_FLICK_SECONDS = 0.15;
+
+/** Most slides a flick adds after the release. */
+export const CAROUSEL_FLICK_MAX_SLIDES = 1;

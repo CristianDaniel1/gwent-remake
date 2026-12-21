@@ -34,6 +34,29 @@ test.describe('Phone held upright', () => {
     await expect(panel).toBeHidden();
   });
 
+  test('swipes the card carousel with a finger without picking a card', async ({ page }) => {
+    const match = new MatchPage(page);
+    await match.open();
+    const dialog = page.getByRole('dialog');
+    const centerCard = dialog.getByRole('button', { name: /^Trocar: / });
+    const title = await dialog.getByRole('heading').innerText();
+    await expect(dialog.getByRole('button', { name: 'Carta anterior' })).toBeDisabled();
+
+    const touch = await page.context().newCDPSession(page);
+    const y = 220;
+    await touch.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [{ x: 260, y }],
+    });
+    for (let x = 250; x >= 110; x -= 10)
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y }] });
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+
+    await expect(dialog.getByRole('button', { name: 'Carta anterior' })).toBeEnabled();
+    await expect(centerCard).toBeInViewport({ ratio: 0.99 });
+    await expect(dialog.getByRole('heading')).toHaveText(title);
+  });
+
   test('fits the pages to the width of the screen', async ({ page }) => {
     for (const path of PAGES) {
       await page.goto(path);
