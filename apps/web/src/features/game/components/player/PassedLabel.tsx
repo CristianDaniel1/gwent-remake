@@ -16,6 +16,7 @@ export const PassedLabel = ({ position }: PassedLabelProps) => {
       className={cn(
         'absolute left-[26%] text-[1.5cqw] font-bold text-gold uppercase [text-shadow:0_0_0.4cqw_black]',
         position === 'top' ? 'top-[102%]' : '-top-[28%]',
+        'upright:top-[34%] upright:left-[25%] upright:text-[1.2cqw] upright:leading-none',
       )}
     >
       {translate('match.passed')}

@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router';
 import { useShallow } from 'zustand/react/shallow';
 import { sfx } from '@/shared/audio/audio-manager';
 import { assets } from '@/shared/lib/assets';
+import { cn } from '@/shared/lib/cn';
 import { isDemo } from '@/shared/lib/demo';
 import { HeaderAction } from '@/shared/ui/HeaderAction';
 import { PageHeader } from '@/shared/ui/PageHeader';
@@ -15,6 +16,7 @@ import { ROUTES } from '@/shared/constants/routes';
 import { CampaignDeckNote } from './components/CampaignDeckNote';
 import { CardPanel } from './components/CardPanel';
 import { DeckActions } from './components/DeckActions';
+import { DeckPanelTabs } from './components/DeckPanelTabs';
 import { DeckSummary } from './components/DeckSummary';
 import { FactionHeader } from './components/FactionHeader';
 import { OpponentPicker } from './components/OpponentPicker';
@@ -24,6 +26,7 @@ import { useCardPool } from './hooks/useCardPool';
 import { useDeckPool } from './hooks/useDeckPool';
 import { useDeckFileReader } from './hooks/useDeckFileReader';
 import { collectionCards, deckCards } from './lib/panel-cards';
+import type { DeckPanel } from './interfaces/panels';
 import { selectCurrentDeck, useDecksStore } from './store/decks.store';
 
 export const DeckBuilderPage = () => {
@@ -43,6 +46,7 @@ export const DeckBuilderPage = () => {
     })),
   );
   const { message, setMessage, readDeck } = useDeckFileReader();
+  const [panel, setPanel] = useState<DeckPanel>('match');
   const [serverOpen, setServerOpen] = useState(false);
   const campaignOpponent = useCampaignOpponentParam();
   const { owned, hasAccount, usesCollection, loading } = useCardPool(!!campaignOpponent);
@@ -71,7 +75,7 @@ export const DeckBuilderPage = () => {
 
   return (
     <Stage background={assets.board()}>
-      <div className="absolute inset-0 grid grid-cols-[1fr_0.55fr_1fr] grid-rows-[auto_1fr] gap-x-[2cqw] gap-y-[1cqw] bg-black/80 px-[6cqw] pt-[1.5cqw] pb-[1.2cqw]">
+      <div className="absolute inset-0 grid grid-cols-[1fr_0.55fr_1fr] grid-rows-[auto_1fr] gap-x-[2cqw] gap-y-[1cqw] bg-black/80 px-[6cqw] pt-[1.5cqw] pb-[1.2cqw] upright:grid-cols-1 upright:grid-rows-[auto_auto_1fr] upright:px-[1.2cqw]">
         <PageHeader
           onBack={() => void navigate(campaignOpponent ? ROUTES.campaign : ROUTES.menu)}
           {...(campaignOpponent && { backLabel: translate('campaign.back') })}
@@ -86,7 +90,7 @@ export const DeckBuilderPage = () => {
           })}
         />
 
-        <div className="col-span-3">
+        <div className="col-span-3 upright:col-span-1">
           <FactionHeader deck={deck} onFaction={setFaction} />
           {message && (
             <p role="status" className="mt-[0.4cqw] text-center text-body text-gold-light">
@@ -95,7 +99,10 @@ export const DeckBuilderPage = () => {
           )}
         </div>
 
+        <DeckPanelTabs current={panel} onChange={setPanel} />
+
         <CardPanel
+          className={cn(panel !== 'collection' && 'upright:hidden')}
           title={translateGame('deck.cardCollection')}
           cards={loading ? [] : collectionCards(deck, owned)}
           actionLabel={(name) => translate('deckBuilder.addCard', { card: name })}
@@ -105,7 +112,12 @@ export const DeckBuilderPage = () => {
           }}
         />
 
-        <div className="flex min-h-0 flex-col items-center justify-center gap-[1.2cqw] overflow-y-auto">
+        <div
+          className={cn(
+            'flex min-h-0 flex-col items-center justify-center gap-[1.2cqw] overflow-y-auto upright:justify-start upright:px-[2cqw]',
+            panel !== 'match' && 'upright:hidden',
+          )}
+        >
           {campaignOpponent && (
             <CampaignDeckNote opponentId={campaignOpponent} hasAccount={hasAccount} />
           )}
@@ -131,6 +143,7 @@ export const DeckBuilderPage = () => {
         </div>
 
         <CardPanel
+          className={cn(panel !== 'deck' && 'upright:hidden')}
           title={translateGame('deck.cardsInDeck')}
           actions={<DeckActions deck={deck} onImport={importOwnDeck} onLoadCode={loadDeckCode} />}
           cards={deckCards(deck)}

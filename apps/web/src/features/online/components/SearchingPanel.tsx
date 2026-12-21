@@ -11,7 +11,7 @@ interface SearchingPanelProps {
 export const SearchingPanel = ({ onCancel }: SearchingPanelProps) => {
   const { t: translate } = useTranslation();
   return (
-    <div className="w-[34cqw]">
+    <div className="w-[34cqw] max-w-full">
       <LobbyCard
         icon={Swords}
         title={translate('online.quickMatch')}

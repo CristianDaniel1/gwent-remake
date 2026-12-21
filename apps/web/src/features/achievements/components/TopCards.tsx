@@ -20,7 +20,7 @@ export const TopCards = ({ cards }: TopCardsProps) => {
       <h2 id={titleId} className="page-shelf-title">
         {translate('stats.topCards')}
       </h2>
-      <ol className="flex gap-[1cqw]">
+      <ol className="flex gap-[1cqw] upright:flex-wrap">
         {cards.slice(0, TOP_CARDS_SHOWN).map(([cardId, times], index) => {
           const def = findCardDef(cardId);
           const name = def ? cardText(def).name : String(cardId);

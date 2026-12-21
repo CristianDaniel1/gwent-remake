@@ -53,7 +53,7 @@ export const CreateTournamentForm = () => {
           required
           maxLength={TOURNAMENT_NAME_MAX_LENGTH}
           onChange={(event) => setName(event.target.value)}
-          className="w-[24cqw]"
+          className="w-[24cqw] max-w-full"
         />
         <div className="option-group">
           <h3 id={slotsId} className="option-title">

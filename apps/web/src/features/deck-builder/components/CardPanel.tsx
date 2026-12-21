@@ -3,6 +3,7 @@ import { AnimatePresence } from 'motion/react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCardText } from '@/shared/i18n/useCardText';
+import { cn } from '@/shared/lib/cn';
 import { matchesFilter } from '../lib/filters';
 import type { CardFilter } from '../interfaces/filters';
 import { FILTER_LABELS } from '../data/filters';
@@ -17,16 +18,24 @@ interface CardPanelProps {
   actionLabel: (name: string) => string;
   onCardClick: (def: CardDef) => void;
   actions?: ReactNode;
+  className?: string;
 }
 
-export const CardPanel = ({ title, cards, actionLabel, onCardClick, actions }: CardPanelProps) => {
+export const CardPanel = ({
+  title,
+  cards,
+  actionLabel,
+  onCardClick,
+  actions,
+  className,
+}: CardPanelProps) => {
   const { t: translate } = useTranslation('game');
   const cardText = useCardText();
   const [filter, setFilter] = useState<CardFilter>('all');
   const visible = cards.filter((card) => matchesFilter(card.def, filter));
 
   return (
-    <section aria-label={title} className="flex min-h-0 flex-col gap-[0.6cqw]">
+    <section aria-label={title} className={cn('flex min-h-0 flex-col gap-[0.6cqw]', className)}>
       <header>
         <div className="flex items-center justify-between gap-[1cqw]">
           <h2 className="text-[1.6cqw] text-gold-light">{title}</h2>

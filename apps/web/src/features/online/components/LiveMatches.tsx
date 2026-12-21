@@ -25,7 +25,7 @@ export const LiveMatches = ({ disabled }: LiveMatchesProps) => {
   return (
     <section
       aria-labelledby="live-matches"
-      className="lobby-card w-[72cqw] items-stretch gap-[0.6cqw] px-[1.6cqw] pt-[1.1cqw] pb-[1.1cqw] text-left"
+      className="lobby-card w-[72cqw] items-stretch gap-[0.6cqw] px-[1.6cqw] pt-[1.1cqw] pb-[1.1cqw] text-left upright:w-full"
     >
       <header className="flex items-center gap-[0.7cqw]">
         <span

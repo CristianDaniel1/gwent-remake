@@ -10,13 +10,15 @@ import {
   CAROUSEL_NO_GLOW,
   CAROUSEL_SLIDE_TRANSITION,
   CAROUSEL_TOP_CQW,
+  UPRIGHT_CAROUSEL_TOP_CQW,
 } from '../../constants/carousel';
-import { CENTER_SLOT, HIDDEN_SLOT, SLOTS, VISIBLE_DISTANCE } from '../../data/carousel';
+import { HIDDEN_SLOT, SLOTS, UPRIGHT_SLOTS, VISIBLE_DISTANCE } from '../../data/carousel';
+import { useUpright } from '../../hooks/useUpright';
 import type { Slot } from '../../interfaces/carousel';
 
-const slotAt = (offset: number): Slot => {
-  const slot = SLOTS[Math.abs(offset)] ?? HIDDEN_SLOT;
-  return { ...slot, x: offset < 0 ? 100 - slot.x : slot.x };
+const slotAt = (slots: readonly Slot[], center: Slot, offset: number): Slot => {
+  const slot = slots[Math.abs(offset)] ?? HIDDEN_SLOT;
+  return { ...slot, x: offset < 0 ? 2 * center.x - slot.x : slot.x };
 };
 
 interface CarouselSlideProps {
@@ -38,8 +40,12 @@ export const CarouselSlide = ({
   onClick,
   children,
 }: CarouselSlideProps) => {
-  const slot = slotAt(offset);
-  const scale = slot.w / CENTER_SLOT.w;
+  const upright = useUpright();
+  const slots = upright ? UPRIGHT_SLOTS : SLOTS;
+  const center = slots[0] ?? HIDDEN_SLOT;
+  const slot = slotAt(slots, center, offset);
+  const top = upright ? UPRIGHT_CAROUSEL_TOP_CQW : CAROUSEL_TOP_CQW;
+  const scale = slot.w / center.w;
   const isCenter = offset === 0;
   const canHover = !isCenter && !!onClick;
   const variants: Variants = {
@@ -51,11 +57,11 @@ export const CarouselSlide = ({
     <m.div
       initial={{
         opacity: 0,
-        x: `${slot.x - CENTER_SLOT.x}cqw`,
+        x: `${slot.x - center.x}cqw`,
         scale: scale * 0.78,
       }}
       animate={{
-        x: `${slot.x - CENTER_SLOT.x}cqw`,
+        x: `${slot.x - center.x}cqw`,
         y: 0,
         rotate: 0,
         opacity: slot.opacity,
@@ -67,10 +73,10 @@ export const CarouselSlide = ({
       exit="exit"
       transition={CAROUSEL_SLIDE_TRANSITION}
       style={{
-        top: `${CAROUSEL_TOP_CQW}cqw`,
-        left: `${CENTER_SLOT.x - CENTER_SLOT.w / 2}cqw`,
-        width: `${CENTER_SLOT.w}cqw`,
-        height: `${CENTER_SLOT.w / aspect}cqw`,
+        top: `${top}cqw`,
+        left: `${center.x - center.w / 2}cqw`,
+        width: `${center.w}cqw`,
+        height: `${center.w / aspect}cqw`,
         transformOrigin: 'top center',
         boxShadow: CAROUSEL_NO_GLOW,
       }}

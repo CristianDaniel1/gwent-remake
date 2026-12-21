@@ -18,14 +18,20 @@ const trailProgress = (beaten: ReadonlySet<string>) => {
 export const CampaignTrail = ({ beaten, selectedId, onSelect }: CampaignTrailProps) => {
   const { t: translate } = useTranslation();
   return (
-    <div className="relative my-auto w-[86cqw]">
-      <div aria-hidden className="campaign-trail-line absolute inset-x-[5cqw] top-[4.6cqw]">
+    <div className="relative my-auto w-[86cqw] upright:my-[0.8cqw] upright:w-full">
+      <div
+        aria-hidden
+        className="campaign-trail-line absolute inset-x-[5cqw] top-[4.6cqw] upright:hidden"
+      >
         <div
           className="campaign-trail-progress h-full"
           style={{ width: `${trailProgress(beaten) * 100}%` }}
         />
       </div>
-      <ol aria-label={translate('campaign.trail')} className="relative flex justify-between">
+      <ol
+        aria-label={translate('campaign.trail')}
+        className="relative flex justify-between upright:flex-wrap upright:justify-center upright:gap-y-[1cqw]"
+      >
         {CAMPAIGN_OPPONENTS.map((opponent, index) => (
           <OpponentCard
             key={opponent.id}

@@ -6,7 +6,10 @@ import { ACCOUNT_SHORTCUTS } from '../data/account';
 export const AccountShortcuts = () => {
   const { t: translate } = useTranslation();
   return (
-    <nav aria-label={translate('account.shortcuts')} className="flex gap-[1.4cqw]">
+    <nav
+      aria-label={translate('account.shortcuts')}
+      className="flex gap-[1.4cqw] upright:flex-col upright:gap-[0.8cqw]"
+    >
       {ACCOUNT_SHORTCUTS.map(({ path, label, icon: Icon }) => (
         <Link key={path} to={path} className="account-shortcut group">
           <Icon aria-hidden className="size-[1.6cqw] text-gold-light" />

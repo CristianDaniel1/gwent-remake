@@ -5,7 +5,7 @@ import { useFactionText } from '@/shared/i18n/useFactionText';
 import { assets } from '@/shared/lib/assets';
 import { cn } from '@/shared/lib/cn';
 import { box, boxIn } from '../lib/layout';
-import { STATS_PARTS, LAYOUT } from '../data/layout';
+import { useBoardLayout } from '../hooks/useBoardLayout';
 import { PassedLabel } from './player/PassedLabel';
 import { PlayerPortrait } from './player/PlayerPortrait';
 import { RoundTotal } from './player/RoundTotal';
@@ -32,8 +32,9 @@ export const PlayerStats = ({
 }: PlayerStatsProps) => {
   const { t: translate } = useTranslation();
   const factionText = useFactionText();
-  const frame = LAYOUT.stats[position];
-  const parts = STATS_PARTS[position];
+  const { areas, statsParts } = useBoardLayout();
+  const frame = areas.stats[position];
+  const parts = statsParts[position];
   const factionName = factionText(player.faction);
   const handLabel = translate('match.cardsInHand', { count: player.hand.length });
 
@@ -56,13 +57,19 @@ export const PlayerStats = ({
       <div
         style={boxIn(frame, parts.name)}
         className={cn(
-          'truncate text-body-lg font-bold transition-colors duration-500',
+          'truncate text-body-lg font-bold transition-colors duration-500 upright:leading-tight',
           active ? 'text-gold' : 'text-gold-light',
         )}
       >
         {name}
       </div>
-      <div style={boxIn(frame, parts.faction)} className="truncate text-body text-tan">
+      <div
+        style={boxIn(frame, parts.faction)}
+        className={cn(
+          'truncate text-body text-tan upright:text-small upright:leading-none',
+          player.passed && 'upright:invisible',
+        )}
+      >
         {factionName}
       </div>
       <div

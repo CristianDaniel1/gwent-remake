@@ -3,12 +3,12 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useGamepadKeyMode } from '@/shared/input/useGamepad';
 import { assets } from '@/shared/lib/assets';
+import { cn } from '@/shared/lib/cn';
 import { Stage } from '@/shared/ui/Stage';
 import { useHumanControls } from '../hooks/useHumanControls';
 import { useKeyboardControls } from '../hooks/useKeyboardControls';
 import { useMatchImagePreload } from '../hooks/useMatchImagePreload';
 import { currentTurn, showsHoveredCard, weatherOverlays } from '../lib/board';
-import { ROW_COINS, ROWS } from '../data/layout';
 import type { BoardMatch } from '../interfaces/match';
 import { useGameStore } from '../store/game.store';
 import { selectNoticesPending } from '../store/selectors';
@@ -26,6 +26,8 @@ import { PassButton } from './PassButton';
 import { Piles } from './Piles';
 import { PlayerStats } from './PlayerStats';
 import { SpotlightCard } from './SpotlightCard';
+import { UprightCardPreview } from './UprightCardPreview';
+import { UprightTable } from './UprightTable';
 import { WeatherZone } from './WeatherZone';
 import { SunlightAnimation } from './animations/SunlightAnimation';
 
@@ -79,85 +81,88 @@ export const Board = ({
 
   return (
     <Stage background={assets.board()}>
-      {(['top', 'bottom'] as const).map((position) => {
-        const side = position === 'bottom' ? human : opponentOf(human);
-        return COMBAT_ROWS.map((row) => (
-          <BoardRow
-            key={`${side}-${row}`}
-            state={state}
-            side={side}
-            row={row}
-            rect={ROWS[position][row]}
-            coin={ROW_COINS[position][row]}
-            score={score[side].rows[row]}
-            weather={weather[row]}
-            targets={controls.targets}
-            focusedKey={controls.focusedKey}
-            onPlayRow={controls.playOnRow}
-            onPlayCard={controls.playOnCard}
-          />
-        ));
-      })}
+      <div className={cn('board-surface', readOnly && 'board-surface-short')}>
+        <UprightTable />
+        {(['top', 'bottom'] as const).map((position) => {
+          const side = position === 'bottom' ? human : opponentOf(human);
+          return COMBAT_ROWS.map((row) => (
+            <BoardRow
+              key={`${side}-${row}`}
+              state={state}
+              side={side}
+              row={row}
+              position={position}
+              score={score[side].rows[row]}
+              weather={weather[row]}
+              targets={controls.targets}
+              focusedKey={controls.focusedKey}
+              onPlayRow={controls.playOnRow}
+              onPlayCard={controls.playOnCard}
+            />
+          ));
+        })}
 
-      <WeatherZone
-        state={state}
-        onPlay={controls.weatherTarget ? () => controls.act(controls.targets.free) : null}
-        focused={controls.weatherTarget && controls.focusedKey === 'free'}
-      />
-
-      <PlayerStats
-        player={state.players[opponent]}
-        position="top"
-        name={opponentName}
-        total={score[opponent].total}
-        leading={score[opponent].total > score[human].total}
-        active={turn === opponent}
-      />
-      <PlayerStats
-        player={state.players[human]}
-        position="bottom"
-        name={humanName}
-        total={score[human].total}
-        leading={score[human].total > score[opponent].total}
-        active={turn === human}
-      />
-      <LeaderSlot state={state} player={opponent} position="top" selectable={false} />
-      <LeaderSlot
-        state={state}
-        player={human}
-        position="bottom"
-        selectable={controls.canUseLeader}
-      />
-      <Piles state={state} player={opponent} position="top" />
-      <Piles state={state} player={human} position="bottom" />
-      <Hand state={state} player={human} playable={controls.playable} />
-      <FlyingCards human={human} />
-      <SunlightAnimation />
-      <PassButton disabled={!controls.canPass} onPass={controls.pass} />
-
-      <MutatorBadges mutators={state.mutators} />
-      <CardPreview
-        state={state}
-        primaryAction={controls.primaryAction}
-        showHovered={showsHoveredCard(readOnly, turn, opponent)}
-      />
-      <SpotlightCard />
-      <NoticeBanner />
-      <MatchDialogs state={state} human={human} readOnly={readOnly} />
-      <BoardMenu mode={match.mode} onExit={onExit} />
-
-      {gameOver && (
-        <EndScreen
-          match={match}
-          opponentName={opponentName}
-          note={endNote ?? null}
-          playAgainLabel={playAgainLabel ?? translate('match.end.playAgain')}
-          menuLabel={menuLabel ?? translate('match.end.menu')}
-          onPlayAgain={onPlayAgain}
-          onMenu={onExit}
-          onWatchReplay={onWatchReplay}
+        <WeatherZone
+          state={state}
+          onPlay={controls.weatherTarget ? () => controls.act(controls.targets.free) : null}
+          focused={controls.weatherTarget && controls.focusedKey === 'free'}
         />
-      )}
+
+        <PlayerStats
+          player={state.players[opponent]}
+          position="top"
+          name={opponentName}
+          total={score[opponent].total}
+          leading={score[opponent].total > score[human].total}
+          active={turn === opponent}
+        />
+        <PlayerStats
+          player={state.players[human]}
+          position="bottom"
+          name={humanName}
+          total={score[human].total}
+          leading={score[human].total > score[opponent].total}
+          active={turn === human}
+        />
+        <LeaderSlot state={state} player={opponent} position="top" selectable={false} />
+        <LeaderSlot
+          state={state}
+          player={human}
+          position="bottom"
+          selectable={controls.canUseLeader}
+        />
+        <Piles state={state} player={opponent} position="top" />
+        <Piles state={state} player={human} position="bottom" />
+        <Hand state={state} player={human} playable={controls.playable} />
+        <FlyingCards human={human} />
+        <SunlightAnimation />
+        <PassButton disabled={!controls.canPass} onPass={controls.pass} />
+
+        <MutatorBadges mutators={state.mutators} />
+        <CardPreview
+          state={state}
+          primaryAction={controls.primaryAction}
+          showHovered={showsHoveredCard(readOnly, turn, opponent)}
+        />
+        <UprightCardPreview state={state} primaryAction={controls.primaryAction} />
+        <SpotlightCard />
+        <NoticeBanner />
+        <MatchDialogs state={state} human={human} readOnly={readOnly} />
+        <BoardMenu mode={match.mode} onExit={onExit} />
+
+        {gameOver && (
+          <EndScreen
+            match={match}
+            opponentName={opponentName}
+            note={endNote ?? null}
+            playAgainLabel={playAgainLabel ?? translate('match.end.playAgain')}
+            menuLabel={menuLabel ?? translate('match.end.menu')}
+            onPlayAgain={onPlayAgain}
+            onMenu={onExit}
+            onWatchReplay={onWatchReplay}
+          />
+        )}
+      </div>
       {overlay}
     </Stage>
   );

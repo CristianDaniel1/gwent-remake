@@ -30,7 +30,7 @@ export const AchievementShelf = ({ shelf }: AchievementShelfProps) => {
           {unlocked}/{total}
         </span>
       </h2>
-      <ul className="grid grid-cols-2 gap-[0.8cqw]">
+      <ul className="grid grid-cols-2 gap-[0.8cqw] upright:grid-cols-1">
         {achievements.map((achievement) => (
           <AchievementCard key={achievement.id} achievement={achievement} />
         ))}

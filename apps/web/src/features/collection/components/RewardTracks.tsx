@@ -26,7 +26,7 @@ export const RewardTracks = ({ owned, tracks }: RewardTracksProps) => {
         <p className="mx-auto max-w-[60cqw] text-center text-body text-tan">
           {translate('collection.intro')}
         </p>
-        <div className="flex justify-center gap-[1.2cqw]">
+        <div className="flex justify-center gap-[1.2cqw] upright:flex-wrap">
           {FACTIONS.map((faction) => {
             const track = tracks[faction];
             return track && <TrackCard key={faction} faction={faction} track={track} />;
@@ -42,7 +42,7 @@ export const RewardTracks = ({ owned, tracks }: RewardTracksProps) => {
               <span className="text-body text-tan/70">{missing.length}</span>
             </h2>
             <p className="text-body text-tan">{translate('collection.lockedHint')}</p>
-            <ul className="grid grid-cols-[repeat(auto-fill,6.6cqw)] gap-[1cqw]">
+            <ul className="grid grid-cols-[repeat(auto-fill,6.6cqw)] gap-[1cqw] upright:justify-center">
               {missing.map(({ def }) => (
                 <li key={def.id}>
                   <CardTile

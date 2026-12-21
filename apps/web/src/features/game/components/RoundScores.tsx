@@ -11,12 +11,12 @@ interface RoundScoresProps {
 export const RoundScores = ({ history, players }: RoundScoresProps) => {
   const { t: translate } = useTranslation();
   return (
-    <table className="text-[1.6cqw]">
+    <table className="text-[1.6cqw] upright:text-body-lg">
       <thead>
         <tr>
           <th />
           {ROUND_INDEXES.map((index) => (
-            <th key={index} className="px-[2cqw] font-normal text-tan">
+            <th key={index} className="px-[2cqw] font-normal text-tan upright:px-[1cqw]">
               {translate('match.end.round', { n: index + 1 })}
             </th>
           ))}

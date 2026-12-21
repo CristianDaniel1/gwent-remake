@@ -93,7 +93,7 @@ export const Carousel = ({
 
         <h2
           id={titleId}
-          className="overlay-title absolute top-[12%] flex h-[7.5%] w-full items-center justify-center"
+          className="overlay-title absolute top-[12%] flex h-[7.5%] w-full items-center justify-center upright:top-[4cqw] upright:h-[4cqw] upright:px-[4cqw] upright:text-center upright:text-[1.6cqw] upright:leading-tight"
         >
           {title}
         </h2>
@@ -143,12 +143,12 @@ export const Carousel = ({
         {onClose && (
           <CloseButton
             onClick={onClose}
-            className="absolute top-[13%] right-[2%] z-10 size-[3cqw]"
+            className="absolute top-[13%] right-[2%] z-10 size-[3cqw] upright:top-[1cqw]"
           />
         )}
 
         {footer && (
-          <footer className="absolute top-[92%] left-1/2 flex -translate-x-1/2 gap-[1.4cqw]">
+          <footer className="absolute top-[92%] left-1/2 flex w-max -translate-x-1/2 gap-[1.4cqw]">
             {footer}
           </footer>
         )}

@@ -20,10 +20,9 @@ const backdropOf = (background: string | undefined, scene: StageProps['scene']) 
 export const Stage = ({ children, background, scene, className }: StageProps) => {
   const [frame, setFrame] = useState<HTMLDivElement | null>(null);
   return (
-    <div className="relative flex h-full w-full items-center justify-center overflow-clip bg-black">
+    <div className="screen">
       <div
         aria-hidden
-
         className="absolute -inset-[6%] bg-cover bg-center blur-2xl brightness-[0.32] saturate-[0.8]"
         style={{ backgroundImage: `url(${backdropOf(background, scene)})` }}
       />
@@ -31,20 +30,16 @@ export const Stage = ({ children, background, scene, className }: StageProps) =>
         aria-hidden
         className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_35%,rgba(0,0,0,0.75)_100%)]"
       />
-      <div
-        ref={setFrame}
-        data-stage
-        className={cn(
-          'relative aspect-video w-[min(100vw,177.78vh)] bg-ink bg-cover bg-center shadow-[0_0_5vmin_rgba(0,0,0,0.95)]',
-          className,
-        )}
-        style={{
-          containerType: 'size',
-          ...(background ? { backgroundImage: `url(${background})` } : {}),
-        }}
-      >
-        {scene && <SceneBackground screen={scene} />}
-        <StageElementContext value={frame}>{children}</StageElementContext>
+      <div className="stage-units">
+        <div
+          ref={setFrame}
+          data-stage
+          className={cn('stage-frame', className)}
+          {...(background && { style: { backgroundImage: `url(${background})` } })}
+        >
+          {scene && <SceneBackground screen={scene} />}
+          <StageElementContext value={frame}>{children}</StageElementContext>
+        </div>
       </div>
     </div>
   );

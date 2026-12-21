@@ -45,7 +45,7 @@ export const LobbyPage = () => {
     if (!online && isDemo()) return <ServerOffline message={translate('online.offline')} />;
     if (!online) {
       return (
-        <div className="lobby-card w-[40cqw]">
+        <div className="lobby-card w-[40cqw] max-w-full">
           <span aria-hidden className="lobby-card-icon">
             <WifiOff className="size-[1.6cqw]" />
           </span>
@@ -55,7 +55,7 @@ export const LobbyPage = () => {
     }
     if (validateDeck(deck).length) {
       return (
-        <div className="lobby-card w-[34cqw]">
+        <div className="lobby-card w-[34cqw] max-w-full">
           <span aria-hidden className="lobby-card-icon">
             <Layers className="size-[1.6cqw]" />
           </span>
@@ -85,7 +85,7 @@ export const LobbyPage = () => {
         aria-hidden
         className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_35%,rgba(0,0,0,0.5),rgba(0,0,0,0.9)_80%)]"
       />
-      <div className="absolute inset-0 flex flex-col items-center justify-center gap-[1.8cqw] px-[4cqw] py-[2cqw]">
+      <div className="absolute inset-0 flex flex-col items-center justify-center gap-[1.8cqw] px-[4cqw] py-[2cqw] upright:justify-start upright:overflow-x-hidden upright:overflow-y-auto upright:px-[1.2cqw] upright:pt-[4.2cqw]">
         <PageHeader
           onBack={() => void navigate(ROUTES.onlineMenu)}
           title={translate('online.title')}

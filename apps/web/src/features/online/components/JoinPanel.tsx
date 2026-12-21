@@ -44,14 +44,14 @@ export const JoinPanel = ({ deck }: JoinPanelProps) => {
   }, [accountId, syncAccount]);
 
   return (
-    <div className="flex flex-col items-center gap-[1.6cqw]">
+    <div className="flex flex-col items-center gap-[1.6cqw] upright:w-full">
       <PlayerStrip
         faction={deck.faction}
         profileName={profile?.name}
         name={name}
         onName={setName}
       />
-      <div className="grid w-[72cqw] grid-cols-3 gap-[1.6cqw]">
+      <div className="grid w-[72cqw] grid-cols-3 gap-[1.6cqw] upright:w-full upright:grid-cols-1">
         <LobbyCard
           icon={Swords}
           title={translate('online.quickMatch')}

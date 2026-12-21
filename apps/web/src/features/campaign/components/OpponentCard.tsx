@@ -32,7 +32,7 @@ export const OpponentCard = ({
     : assets.icon(`deck_back_${opponent.deck.faction}`);
 
   return (
-    <li className="flex w-[10cqw] flex-col items-center">
+    <li className="flex w-[10cqw] flex-col items-center upright:w-1/4">
       <button
         type="button"
         aria-label={name}

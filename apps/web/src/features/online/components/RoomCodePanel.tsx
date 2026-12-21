@@ -18,7 +18,7 @@ export const RoomCodePanel = ({ code, mutators, cardMode, onCancel }: RoomCodePa
   const { t: translate } = useTranslation();
 
   return (
-    <div className="w-[40cqw]">
+    <div className="w-[40cqw] max-w-full">
       <LobbyCard
         icon={DoorOpen}
         title={translate('online.roomCreated')}

@@ -4,9 +4,10 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MusicToggle, SettingsModal } from '@/features/settings';
 import { sfx } from '@/shared/audio/audio-manager';
+import { FullscreenToggle } from '@/shared/ui/FullscreenToggle';
 import { cn } from '@/shared/lib/cn';
 import { box } from '../lib/layout';
-import { LAYOUT } from '../data/layout';
+import { useBoardLayout } from '../hooks/useBoardLayout';
 import type { BoardMatch } from '../interfaces/match';
 import { EXIT_LABELS } from '../data/menu';
 import { useUiStore } from '../store/ui.store';
@@ -20,6 +21,7 @@ interface BoardMenuProps {
 }
 
 export const BoardMenu = ({ mode, onExit }: BoardMenuProps) => {
+  const { areas } = useBoardLayout();
   const { t: translate } = useTranslation();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [confirmingExit, setConfirmingExit] = useState(false);
@@ -40,7 +42,7 @@ export const BoardMenu = ({ mode, onExit }: BoardMenuProps) => {
         aria-label={exitLabel}
         title={exitLabel}
         onClick={requestExit}
-        style={box(LAYOUT.exit)}
+        style={box(areas.exit)}
         className={cn(MENU_ICON_BUTTON, 'touch-target')}
       >
         <LogOut aria-hidden className="size-full -scale-x-100" />
@@ -50,13 +52,18 @@ export const BoardMenu = ({ mode, onExit }: BoardMenuProps) => {
         aria-label={translate('settings.open')}
         title={translate('settings.open')}
         onClick={() => setSettingsOpen(true)}
-        style={box(LAYOUT.settings)}
+        style={box(areas.settings)}
         className={cn(MENU_ICON_BUTTON, 'touch-target')}
       >
         <Settings aria-hidden className="size-full" />
       </button>
       <MusicToggle
-        style={box(LAYOUT.music)}
+        style={box(areas.music)}
+        className={cn(MENU_ICON_BUTTON, 'touch-target')}
+        iconClassName="size-full"
+      />
+      <FullscreenToggle
+        style={box(areas.fullscreen)}
         className={cn(MENU_ICON_BUTTON, 'touch-target')}
         iconClassName="size-full"
       />
@@ -65,7 +72,7 @@ export const BoardMenu = ({ mode, onExit }: BoardMenuProps) => {
         aria-label={translate('match.shortcuts')}
         title={translate('match.shortcuts')}
         onClick={() => setHelpOpen(true)}
-        style={box(LAYOUT.help)}
+        style={box(areas.help)}
         className={cn(MENU_ICON_BUTTON, 'pointer-coarse:hidden')}
       >
         <Keyboard aria-hidden className="size-full" />

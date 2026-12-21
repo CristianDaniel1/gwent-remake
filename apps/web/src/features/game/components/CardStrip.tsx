@@ -1,18 +1,15 @@
 import type { ReactNode } from 'react';
-import { CARD_W_CQW, CARD_GAP_CQW } from '../constants/layout';
+import { CARD_GAP, CARD_W } from '../constants/layout';
 
 interface CardStripProps<T> {
   items: readonly T[];
-  widthCqw: number;
   getKey: (item: T) => string;
   renderItem: (item: T) => ReactNode;
 }
 
-export const CardStrip = <T,>({ items, widthCqw, getKey, renderItem }: CardStripProps<T>) => {
+export const CardStrip = <T,>({ items, getKey, renderItem }: CardStripProps<T>) => {
   const count = items.length;
-  const natural = count * CARD_W_CQW + (count - 1) * CARD_GAP_CQW;
-  const spacing =
-    count > 1 && natural > widthCqw ? (widthCqw - count * CARD_W_CQW) / (count - 1) : CARD_GAP_CQW;
+  const spacing = `min(${CARD_GAP}, (100% - ${count} * ${CARD_W}) / ${Math.max(1, count - 1)})`;
 
   return (
     <div className="flex h-full w-full items-center justify-center">
@@ -20,7 +17,7 @@ export const CardStrip = <T,>({ items, widthCqw, getKey, renderItem }: CardStrip
         <div
           key={getKey(item)}
           className="relative"
-          style={{ marginLeft: index === 0 ? 0 : `${spacing}cqw`, zIndex: index }}
+          style={{ marginLeft: index === 0 ? 0 : spacing, zIndex: index }}
         >
           {renderItem(item)}
         </div>

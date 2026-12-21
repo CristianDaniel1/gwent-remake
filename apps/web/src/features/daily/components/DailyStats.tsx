@@ -29,14 +29,16 @@ export const DailyStats = ({ attempts, bestScore, streak, position }: DailyStats
 
   return (
     <div role="status">
-      <dl className="flex gap-[1.8cqw]">
+      <dl className="flex gap-[1.8cqw] upright:flex-wrap upright:justify-center">
         {stats.map((stat) => (
           <div key={stat.label} className="flex flex-col-reverse items-center gap-[0.2cqw]">
             <dt className="flex items-center gap-[0.3cqw] eyebrow">
               {stat.label}
               {stat.hint && <InfoTip text={stat.hint} />}
             </dt>
-            <dd className="font-display text-[2cqw] leading-none text-gold-light">{stat.value}</dd>
+            <dd className="font-display text-[2cqw] leading-none text-gold-light upright:text-[1.6cqw]">
+              {stat.value}
+            </dd>
           </div>
         ))}
       </dl>

@@ -53,11 +53,11 @@ export const EndScreen = ({
       transition={{ duration: 0.4 }}
       role="dialog"
       aria-label={translate(`match.end.${outcome}`)}
-      className="absolute inset-0 z-50 flex flex-col items-center justify-center gap-[1.5cqw] bg-black/85"
+      className="absolute inset-0 z-50 flex flex-col items-center justify-center gap-[1.5cqw] bg-black/85 upright:px-[1.5cqw] upright:text-center"
     >
       <div
         aria-hidden
-        className="h-[14cqw] w-[30cqw] bg-contain bg-center bg-no-repeat"
+        className="h-[14cqw] w-[30cqw] max-w-full bg-contain bg-center bg-no-repeat"
         style={{ backgroundImage: `url(${assets.icon(`end_${outcome}`)})` }}
       />
       <h2 className="page-title text-[3cqw]">{translate(`match.end.${outcome}`)}</h2>
@@ -96,7 +96,7 @@ export const EndScreen = ({
           {note}
         </p>
       )}
-      <div className="flex gap-[1.4cqw]">
+      <div className="flex gap-[1.4cqw] upright:flex-col upright:items-stretch upright:gap-[1cqw]">
         <Button variant="primary" onClick={onPlayAgain}>
           {playAgainLabel}
         </Button>

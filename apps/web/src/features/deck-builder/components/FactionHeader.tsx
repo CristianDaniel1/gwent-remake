@@ -21,7 +21,7 @@ export const FactionHeader = ({ deck, onFaction }: FactionHeaderProps) => {
         onFaction={onFaction}
         onPick={() => setPicking(true)}
       />
-      <p className="text-body-lg">{factionText(deck.faction, 'description')}</p>
+      <p className="text-body-lg upright:text-small">{factionText(deck.faction, 'description')}</p>
 
       <AnimatePresence>
         {picking && (

@@ -1,5 +1,7 @@
 @import 'tailwindcss';
 
+@custom-variant upright (@media (max-aspect-ratio: 4/5));
+
 @theme {
   --font-game: 'Alegreya Sans', 'Arial Narrow', sans-serif;
   --font-display: 'Alegreya Sans SC', 'Alegreya Sans', sans-serif;
@@ -177,10 +179,13 @@
 }
 
 @layer base {
-  html,
+  html {
+    @apply h-full;
+  }
+
   body,
   #root {
-    @apply h-full;
+    @apply h-dvh;
   }
 
   body {
@@ -200,6 +205,72 @@
 }
 
 @layer components {
+  .screen {
+    @apply relative flex h-full w-full items-center justify-center overflow-clip bg-black;
+    container-type: size;
+  }
+  .stage-units {
+    @apply relative aspect-video w-[min(100cqw,177.78cqh)] shrink-0 upright:aspect-auto upright:h-full upright:w-[calc(min(100cqw,62cqh)/0.3)];
+    container-type: size;
+  }
+  .stage-frame {
+    @apply relative mx-auto size-full bg-ink bg-cover bg-center upright:w-[30%];
+    --card-h: 6.35cqw;
+    box-shadow: 0 0 5vmin rgba(0, 0, 0, 0.95);
+  }
+
+  .board-surface {
+    @apply absolute inset-0;
+    @variant upright {
+      --card-h: min(6.35cqw, 9.6cqh);
+    }
+  }
+  .board-surface .small-cards {
+    @variant upright {
+      --card-h: min(4.25cqw, 7.6cqh);
+    }
+  }
+  .board-surface .hand-cards {
+    @variant upright {
+      --card-h: min(7cqw, 11cqh);
+    }
+  }
+  .board-surface-short {
+    @variant upright {
+      --card-h: min(6.35cqw, 8.6cqh);
+      bottom: 10%;
+    }
+  }
+  .board-surface-short .small-cards {
+    @variant upright {
+      --card-h: min(4.25cqw, 6.8cqh);
+    }
+  }
+  .board-surface-short .hand-cards {
+    @variant upright {
+      --card-h: min(7cqw, 9.9cqh);
+    }
+  }
+
+  .upright-slot {
+    border: 0.06cqw solid --alpha(var(--color-tan) / 22%);
+    box-shadow: inset 0 0 1.2cqw rgba(0, 0, 0, 0.7);
+  }
+  .upright-preview {
+    @apply absolute inset-x-[0.4cqw] bottom-[12.4%] z-30 flex min-h-[8.4%] items-center gap-[0.9cqw] rounded-[0.3cqw] px-[0.6cqw] py-[0.4cqw];
+    max-height: 11%;
+    border: 0.08cqw solid --alpha(var(--color-gold) / 55%);
+    background: var(--color-panel);
+    box-shadow: 0 0 1.4cqw rgba(0, 0, 0, 0.9);
+  }
+
+  .upright-preview-card {
+    @apply w-[3.8cqw] shrink-0 self-stretch overflow-hidden rounded-[0.3cqw];
+  }
+  .upright-preview-card > * {
+    @apply aspect-[410/775] h-auto;
+  }
+
   .overlay-title {
     @apply font-display text-[2cqw] font-medium tracking-wide text-gold-light;
     text-shadow:
@@ -1374,6 +1445,192 @@ textarea {
   }
   .carousel-arrow:disabled {
     @apply pointer-events-none opacity-20;
+  }
+}
+
+@layer components {
+  .page-title {
+    @variant upright {
+      @apply text-[2.2cqw] text-balance;
+    }
+  }
+
+  .menu-title {
+    @variant upright {
+      @apply text-[5cqw] tracking-[0.12em];
+    }
+  }
+
+  .menu-panel {
+    @variant upright {
+      @apply w-full;
+    }
+  }
+
+  .page-tab {
+    @variant upright {
+      @apply text-[1.2cqw] tracking-[0.04em] whitespace-nowrap;
+    }
+  }
+
+  .menu-item-back {
+    @variant upright {
+      @apply py-[1cqw];
+    }
+  }
+
+  .modal-backdrop {
+    @variant upright {
+      @apply px-[1cqw] py-[1.5cqw];
+    }
+  }
+
+  .modal-panel {
+    @variant upright {
+      @apply w-full min-w-0 px-[1.2cqw];
+    }
+  }
+
+  .modal-footer {
+    @variant upright {
+      @apply flex-wrap justify-center gap-[1cqw];
+    }
+  }
+
+  .settings-row {
+    @variant upright {
+      @apply gap-[1cqw];
+    }
+  }
+
+  .demo-notice {
+    @variant upright {
+      @apply rounded-[0.8cqw] px-[1cqw];
+    }
+  }
+
+  .page-band {
+    @variant upright {
+      @apply w-full flex-col gap-[1.2cqw] px-[1cqw] py-[1.2cqw];
+    }
+  }
+
+  .band-divider {
+    @variant upright {
+      @apply h-[0.08cqw] w-full;
+      background: linear-gradient(90deg, transparent, var(--color-frame), transparent);
+    }
+  }
+
+  .campaign-card {
+    @variant upright {
+      @apply h-[7.2cqw] w-[5cqw];
+    }
+  }
+
+  .duel-panel {
+    @variant upright {
+      @apply w-full px-0;
+    }
+  }
+
+  .daily-versus {
+    @variant upright {
+      @apply text-[2.4cqw];
+    }
+  }
+
+  .account-panel {
+    @variant upright {
+      @apply w-full max-w-[28cqw] px-[2cqw];
+    }
+  }
+
+  .account-shortcut {
+    @variant upright {
+      @apply w-[24cqw];
+    }
+  }
+
+  .page-shelves {
+    @variant upright {
+      @apply px-[1cqw];
+    }
+  }
+
+  .option-choices {
+    @variant upright {
+      @apply flex-wrap justify-center;
+    }
+  }
+
+  .collection-track {
+    @variant upright {
+      @apply w-[11.4cqw];
+    }
+  }
+
+  .info-tip {
+    @variant upright {
+      @apply w-[14cqw];
+    }
+  }
+
+  .bracket-round {
+    @variant upright {
+      @apply shrink-0;
+    }
+  }
+
+  .game-button {
+    @variant upright {
+      @apply px-[1.4cqw];
+    }
+  }
+
+  .champion-banner {
+    @variant upright {
+      @apply w-full justify-center px-[1cqw];
+    }
+  }
+
+  .history-table,
+  .history-table tbody {
+    @variant upright {
+      @apply block;
+    }
+  }
+
+  .history-table thead {
+    @variant upright {
+      @apply sr-only;
+    }
+  }
+
+  .history-row {
+    @variant upright {
+      @apply mb-[0.8cqw] flex flex-wrap items-center gap-x-[1cqw] gap-y-[0.5cqw] px-[0.9cqw] py-[0.7cqw];
+      border: 0.06cqw solid rgba(255, 255, 255, 0.08);
+      border-left: 0.2cqw solid var(--history-accent);
+      background: rgba(255, 255, 255, 0.04);
+    }
+  }
+
+  .history-row > td,
+  .history-row > td:first-child,
+  .history-row > td:last-child,
+  .history-row:hover > td {
+    @variant upright {
+      @apply p-0;
+      border: 0;
+      background: none;
+    }
+  }
+
+  .history-row > td:last-child {
+    @variant upright {
+      @apply ml-auto;
+    }
   }
 }
 

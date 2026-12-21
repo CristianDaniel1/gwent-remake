@@ -31,7 +31,7 @@ export const AchievementList = ({ achievements }: AchievementListProps) => {
 
   return (
     <>
-      <div className="flex items-center gap-[1cqw]">
+      <div className="flex items-center gap-[1cqw] upright:flex-col">
         <ProgressMeter label={label} value={unlocked} max={total} />
         <p className="text-body-lg tracking-[0.15em] text-gold-light">{label}</p>
       </div>

@@ -104,6 +104,12 @@
     "nextTrack": "Siguiente pista"
   },
   "deckBuilder": {
+    "panels": {
+      "label": "Paneles del mazo",
+      "match": "Partida",
+      "collection": "Colección",
+      "deck": "Mazo"
+    },
     "chooseLeader": "Elige tu líder",
     "chooseFaction": "Elige una facción",
     "previousLeader": "Líder anterior",
@@ -138,7 +144,10 @@
     "codeLoad": "Cargar",
     "codeInvalid": "Código de mazo no válido."
   },
-  "rotateHint": "Gira el dispositivo para jugar mejor",
+  "fullscreen": {
+    "enter": "Pantalla completa",
+    "exit": "Salir de pantalla completa"
+  },
   "server": {
     "button": "Mazos en el servidor",
     "title": "Mazos en el servidor",

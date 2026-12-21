@@ -4,7 +4,7 @@ import { useEffect, useId, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useShallow } from 'zustand/react/shallow';
 import { EMOTE_COOLDOWN_MS } from '../constants/emotes';
-import { EMOTE_BUTTON_POSITION, EMOTE_OPTION } from '../constants/styles';
+import { EMOTE_BUTTON_PLACE, EMOTE_OPTION } from '../constants/styles';
 import { useOnlineStore } from '../store/online.store';
 
 export const EmoteMenu = () => {
@@ -38,7 +38,7 @@ export const EmoteMenu = () => {
   };
 
   return (
-    <div style={EMOTE_BUTTON_POSITION} className="absolute z-30" onKeyDown={keepKeysInMenu}>
+    <div className={`${EMOTE_BUTTON_PLACE} z-30`} onKeyDown={keepKeysInMenu}>
       <button
         type="button"
         aria-label={translate('online.emotes.menu')}

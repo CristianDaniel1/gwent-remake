@@ -57,7 +57,7 @@ export const DailyReward = ({ faction, wonToday }: DailyRewardProps) => {
   };
 
   return (
-    <div className="flex w-[16cqw] flex-col gap-[0.4cqw]">
+    <div className="flex w-[16cqw] flex-col gap-[0.4cqw] upright:w-full upright:items-center upright:text-center">
       <p className="eyebrow">{translate('daily.rewardTitle')}</p>
       {content()}
     </div>

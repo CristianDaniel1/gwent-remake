@@ -26,7 +26,7 @@ export const MutatorPicker = ({ value, hint, onChange }: MutatorPickerProps) => 
       <p id={hintId} className="option-hint">
         {hint}
       </p>
-      <div className="grid w-full grid-cols-2 gap-[0.6cqw]">
+      <div className="grid w-full grid-cols-2 gap-[0.6cqw] upright:grid-cols-1">
         {allMutatorIds().map((id) => {
           const text = mutatorText(translate, id);
           const enabled = value.includes(id);

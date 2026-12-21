@@ -26,8 +26,8 @@ export const FactionSwitcher = ({ faction, onFaction, onPick }: FactionSwitcherP
   };
 
   return (
-    <div className="flex flex-col items-center gap-[0.5cqw] pt-[1.3cqw]">
-      <div className="grid w-[64cqw] grid-cols-[1fr_auto_1fr] items-center gap-[5.5cqw]">
+    <div className="flex flex-col items-center gap-[0.5cqw] pt-[1.3cqw] upright:pt-[4.6cqw]">
+      <div className="grid w-[64cqw] grid-cols-[1fr_auto_1fr] items-center gap-[5.5cqw] upright:w-full upright:gap-[4.4cqw]">
         <FactionStepButton
           direction="previous"
           name={factionText(previous)}

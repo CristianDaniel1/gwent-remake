@@ -67,7 +67,8 @@ Além do jogo original, o projeto tem:
 - **Código de baralho:** compartilhe um baralho como um texto curto (`NR-24-…`).
 - **Histórico** de partidas no servidor, que reproduz cada partida para conferir o resultado.
 - **Teclado, controle de videogame e acessibilidade** (leitores de tela e navegação sem mouse).
-- **Celular:** joga com o aparelho deitado, com áreas de toque maiores nos botões da partida.
+- **Celular:** joga com o aparelho em pé ou deitado; em pé, o tabuleiro e as páginas se reorganizam para
+  a tela alta. Os botões da partida têm áreas de toque maiores.
 - **Três idiomas:** português, inglês e espanhol.
 - **Testes automatizados:** unitários, de API e e2e.
 

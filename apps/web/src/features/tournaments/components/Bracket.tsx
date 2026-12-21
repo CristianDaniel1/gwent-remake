@@ -18,7 +18,7 @@ export const Bracket = ({ tournament, profileId }: BracketProps) => {
   const isHost = !!profileId && profileId === tournament.hostId;
 
   return (
-    <div className="flex flex-col items-center gap-[0.6cqw]">
+    <div className="flex flex-col items-center gap-[0.6cqw] upright:items-start upright:overflow-x-auto upright:pb-[1cqw]">
       {walkover.isError && (
         <p role="alert" className="text-danger-light">
           {translate('server.error')}

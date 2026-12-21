@@ -56,7 +56,7 @@ export const Modal = ({ title, children, footer, onClose }: ModalProps) => {
           {title}
         </h2>
         {children && (
-          <div className="flex min-h-0 max-w-full flex-wrap justify-center gap-[1.2cqw] overflow-x-hidden overflow-y-auto px-[0.6cqw] py-[0.2cqw]">
+          <div className="flex min-h-0 max-w-full flex-wrap justify-center gap-[1.2cqw] overflow-x-hidden overflow-y-auto px-[0.6cqw] py-[0.2cqw] *:max-w-full upright:w-full">
             {children}
           </div>
         )}

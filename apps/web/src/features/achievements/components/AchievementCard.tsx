@@ -51,7 +51,7 @@ export const AchievementCard = ({ achievement }: AchievementCardProps) => {
         )}
       </div>
       {unlockedAt ? (
-        <span className="flex w-[7cqw] shrink-0 flex-col items-end gap-[0.15cqw]">
+        <span className="flex w-[7cqw] shrink-0 flex-col items-end gap-[0.15cqw] upright:w-[5.5cqw]">
           <span className="flex items-center gap-[0.3cqw] text-body text-gold">
             <Check aria-hidden className="size-[1cqw]" />
             {translate('achievements.done')}
@@ -63,7 +63,7 @@ export const AchievementCard = ({ achievement }: AchievementCardProps) => {
           </span>
         </span>
       ) : (
-        <span className="flex w-[7cqw] shrink-0 flex-col items-end gap-[0.35cqw] text-small text-parchment-dark">
+        <span className="flex w-[7cqw] shrink-0 flex-col items-end gap-[0.35cqw] text-small text-parchment-dark upright:w-[5.5cqw]">
           {translate('achievements.progress', { progress, goal })}
           <ProgressMeter
             label={translate('achievements.progressLabel', { name })}

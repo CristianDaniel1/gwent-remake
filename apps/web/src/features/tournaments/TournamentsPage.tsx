@@ -32,11 +32,11 @@ export const TournamentsPage = () => {
       );
     }
     return (
-      <div className="flex items-start gap-[2cqw]">
-        <div className="w-[44cqw]">
+      <div className="flex items-start gap-[2cqw] upright:w-full upright:flex-col upright:items-stretch">
+        <div className="w-[44cqw] upright:w-full">
           <CreateTournamentForm />
         </div>
-        <div className="flex w-[30cqw] flex-col gap-[2cqw]">
+        <div className="flex w-[30cqw] flex-col gap-[2cqw] upright:w-full">
           <JoinTournamentForm />
           <MyTournamentList />
         </div>
@@ -50,7 +50,7 @@ export const TournamentsPage = () => {
         aria-hidden
         className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_25%,rgba(0,0,0,0.5),rgba(0,0,0,0.9)_80%)]"
       />
-      <div className="absolute inset-0 flex flex-col items-center gap-[1.4cqw] overflow-y-auto px-[4cqw] py-[2.4cqw]">
+      <div className="absolute inset-0 flex flex-col items-center gap-[1.4cqw] overflow-y-auto px-[4cqw] py-[2.4cqw] upright:px-[1.2cqw] upright:pt-[4.2cqw]">
         <PageHeader
           onBack={() => void navigate(ROUTES.onlineMenu)}
           title={translate('tournaments.title')}

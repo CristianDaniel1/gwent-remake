@@ -26,7 +26,10 @@ export const CardShelf = ({ group, cards, showTitle, onOpen }: CardShelfProps) =
           <span className="text-body text-tan/70">{cards.length}</span>
         </h2>
       )}
-      <ul aria-label={title} className="grid grid-cols-[repeat(auto-fill,6.6cqw)] gap-[1cqw]">
+      <ul
+        aria-label={title}
+        className="grid grid-cols-[repeat(auto-fill,6.6cqw)] gap-[1cqw] upright:justify-center"
+      >
         {cards.map(({ def, copies }) => (
           <li key={def.id}>
             <CardTile

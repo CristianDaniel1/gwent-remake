@@ -8,7 +8,7 @@ interface CarouselProgressProps {
 export const CarouselProgress = ({ used, total }: CarouselProgressProps) => (
   <div
     aria-hidden
-    className="absolute top-[6%] left-1/2 flex -translate-x-1/2 gap-[1cqw] rounded-[2cqw] bg-ink/70 px-[1.2cqw] py-[0.7cqw]"
+    className="absolute top-[6%] left-1/2 flex -translate-x-1/2 gap-[1cqw] rounded-[2cqw] bg-ink/70 px-[1.2cqw] py-[0.7cqw] upright:top-[1.4cqw]"
   >
     {Array.from({ length: total }, (_, index) => (
       <span

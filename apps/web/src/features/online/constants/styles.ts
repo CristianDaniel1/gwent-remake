@@ -1,10 +1,6 @@
-/** Position of the reactions button on the stage, below the board menu icons. */
-export const EMOTE_BUTTON_POSITION = {
-  left: '0.99%',
-  top: '17.22%',
-  width: '1.98%',
-  height: '3.52%',
-};
+/** Place of the reactions button on the stage, below the board menu icons. */
+export const EMOTE_BUTTON_PLACE =
+  'absolute top-[23.9%] left-[0.99%] h-[3.52%] w-[1.98%] upright:top-[44.6%] upright:left-[37%] upright:h-[3.2%] upright:w-[5.8%]';
 
 /** Classes of the reaction options and the mute toggle. */
 export const EMOTE_OPTION =

@@ -16,14 +16,17 @@ export const ROW_H = 133;
 /** Side of a score coin, in stage pixels. */
 export const COIN_SIZE = 50;
 
-/** Width of a board card, in container width units. */
-export const CARD_W_CQW = 4.45;
+/** Width of a board card. */
+export const CARD_W = 'var(--card-h) * 0.7';
 
-/** Height of a board card, in container width units. */
-export const CARD_H_CQW = 6.35;
+/** Gap between board cards. */
+export const CARD_GAP = '0.15cqw';
 
-/** Gap between board cards, in container width units. */
-export const CARD_GAP_CQW = 0.15;
+/** Width of the grid the upright layout is measured in. */
+export const UPRIGHT_W = 1000;
+
+/** Height of the grid the upright layout is measured in. */
+export const UPRIGHT_H = 1800;
 
 /** Width of the laurels around a total coin, in stage pixels. */
 export const LAUREL_WIDTH = 112;

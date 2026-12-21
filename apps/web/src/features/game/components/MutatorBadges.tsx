@@ -12,7 +12,7 @@ export const MutatorBadges = ({ mutators }: MutatorBadgesProps) => {
   return (
     <ul
       aria-label={translate('mutators.active')}
-      className="absolute top-[0.6%] left-1/2 z-30 flex -translate-x-1/2 gap-[0.4cqw]"
+      className="absolute top-[0.6%] left-1/2 z-30 flex -translate-x-1/2 gap-[0.4cqw] upright:top-[44.8%] upright:left-[37%] upright:max-w-[34%] upright:translate-x-0 upright:overflow-hidden"
     >
       {mutators.map((id) => {
         const text = mutatorText(translate, id);

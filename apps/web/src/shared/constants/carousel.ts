@@ -9,6 +9,9 @@ export const WHEEL_MIN_DELTA = 4;
 /** Top of the carousel slides, in container width units. */
 export const CAROUSEL_TOP_CQW = 11.5;
 
+/** Top of the carousel slides on upright screens, in container width units. */
+export const UPRIGHT_CAROUSEL_TOP_CQW = 9;
+
 /** Width divided by height of a card. */
 export const CARD_ASPECT = 410 / 775;
 
@@ -45,4 +48,5 @@ export const CAROUSEL_HOVER_GLOW = '0 0 1.2cqw 0.1cqw rgba(255, 196, 70, 0.6)';
 export const CAROUSEL_NO_GLOW = '0 0 0cqw 0cqw rgba(255, 196, 70, 0)';
 
 /** Classes that place the details box under the center slide. */
-export const CAROUSEL_DETAILS = 'absolute top-[77%] left-[35.35%] w-[29.12cqw]';
+export const CAROUSEL_DETAILS =
+  'absolute top-[77%] left-[35.35%] w-[29.12cqw] upright:top-[33.5cqw] upright:left-[3%] upright:w-[94%] upright:max-h-[calc(92cqh-35cqw)] upright:overflow-y-auto';

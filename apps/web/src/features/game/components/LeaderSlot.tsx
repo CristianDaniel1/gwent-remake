@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { assets } from '@/shared/lib/assets';
 import { cn } from '@/shared/lib/cn';
 import { box } from '../lib/layout';
-import { LAYOUT } from '../data/layout';
+import { useBoardLayout } from '../hooks/useBoardLayout';
 import { useGameStore } from '../store/game.store';
 import { useUiStore } from '../store/ui.store';
 import { BoardCard } from './BoardCard';
@@ -16,6 +16,7 @@ interface LeaderSlotProps {
 }
 
 export const LeaderSlot = ({ state, player, position, selectable }: LeaderSlotProps) => {
+  const { areas } = useBoardLayout();
   const { t: translate } = useTranslation();
   const me = state.players[player];
   const selected = useUiStore((store) => store.selected);
@@ -26,9 +27,9 @@ export const LeaderSlot = ({ state, player, position, selectable }: LeaderSlotPr
   return (
     <>
       <div
-        style={box(LAYOUT.leader[position])}
+        style={box(areas.leader[position])}
         className={cn(
-          'flex items-center justify-center',
+          'small-cards flex items-center justify-center',
           !available && 'opacity-60 grayscale-[40%]',
         )}
       >
@@ -46,7 +47,7 @@ export const LeaderSlot = ({ state, player, position, selectable }: LeaderSlotPr
         <div
           aria-hidden
           style={{
-            ...box(LAYOUT.leaderActive[position]),
+            ...box(areas.leaderActive[position]),
             backgroundImage: `url(${assets.icon('icon_leader_active')})`,
           }}
           className="bg-contain bg-center bg-no-repeat"

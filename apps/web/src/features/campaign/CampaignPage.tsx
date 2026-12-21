@@ -31,7 +31,7 @@ export const CampaignPage = () => {
         aria-hidden
         className="absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-black via-black/85 to-transparent"
       />
-      <div className="absolute inset-0 flex flex-col items-center px-[4cqw] pt-[2cqw] pb-[2.2cqw]">
+      <div className="absolute inset-0 flex flex-col items-center px-[4cqw] pt-[2cqw] pb-[2.2cqw] upright:overflow-x-hidden upright:overflow-y-auto upright:px-[1.2cqw] upright:pt-[4.2cqw]">
         <PageHeader onBack={() => void navigate(ROUTES.menu)} />
         <CampaignHeader beaten={beaten.size} />
         {loading ? (

@@ -13,9 +13,9 @@ interface ServerOfflineProps {
 export const ServerOffline = ({ message }: ServerOfflineProps) => {
   const { t: translate } = useTranslation();
   const navigate = useNavigate();
-  if (!isDemo()) return <p className="max-w-[40cqw] text-center">{message}</p>;
+  if (!isDemo()) return <p className="max-w-[40cqw] text-center upright:max-w-full">{message}</p>;
   return (
-    <div className="w-[34cqw]">
+    <div className="w-[34cqw] max-w-full">
       <LobbyCard
         icon={CloudOff}
         title={translate('demo.unavailableTitle')}

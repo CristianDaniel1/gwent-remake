@@ -18,11 +18,11 @@ export const FactionStepButton = ({ direction, name, label, onClick }: FactionSt
       direction === 'previous' ? 'justify-self-end' : 'flex-row-reverse justify-self-start',
     )}
   >
-    <span>{name}</span>
+    <span className="upright:hidden">{name}</span>
     <svg
       viewBox="0 0 12 14"
       aria-hidden
-      className={cn('h-[1.3cqw] shrink-0', direction === 'next' && 'rotate-180')}
+      className={cn('h-[1.3cqw] shrink-0 upright:h-[2cqw]', direction === 'next' && 'rotate-180')}
     >
       <path
         d="M11 1 L1 7 L11 13 Z"

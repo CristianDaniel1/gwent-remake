@@ -57,8 +57,8 @@ export const TournamentPage = () => {
         <TournamentHeader tournament={data} />
         {champion && <ChampionBanner name={champion} />}
         {data.matches.length ? (
-          <div className="flex w-full items-start justify-center gap-[2.4cqw]">
-            <aside className="flex w-[21cqw] shrink-0 flex-col gap-[1.2cqw]">
+          <div className="flex w-full items-start justify-center gap-[2.4cqw] upright:flex-col upright:items-stretch">
+            <aside className="flex w-[21cqw] shrink-0 flex-col gap-[1.2cqw] upright:w-full">
               {myMatch && profile && (
                 <MyMatchPanel
                   tournament={data}
@@ -72,7 +72,7 @@ export const TournamentPage = () => {
             <Bracket tournament={data} profileId={profile?.id} />
           </div>
         ) : (
-          <div className="lobby-card w-[36cqw] gap-[1.2cqw]">
+          <div className="lobby-card w-[36cqw] max-w-full gap-[1.2cqw]">
             <PlayerList tournament={data} />
             {actions}
           </div>
@@ -88,7 +88,7 @@ export const TournamentPage = () => {
         aria-hidden
         className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_25%,rgba(0,0,0,0.5),rgba(0,0,0,0.9)_80%)]"
       />
-      <div className="absolute inset-0 flex flex-col items-center gap-[1.4cqw] overflow-y-auto px-[4cqw] py-[2.4cqw]">
+      <div className="absolute inset-0 flex flex-col items-center gap-[1.4cqw] overflow-y-auto px-[4cqw] py-[2.4cqw] upright:px-[1.2cqw] upright:pt-[4.2cqw]">
         <PageHeader
           onBack={() => void navigate(ROUTES.tournaments)}
           backLabel={translate('tournaments.back')}

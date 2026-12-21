@@ -24,9 +24,13 @@ export const FactionRecords = ({ factions }: FactionRecordsProps) => {
         <thead className="eyebrow">
           <tr>
             <th className="pb-[0.4cqw] text-left font-normal">{translate('stats.faction')}</th>
-            <th className="pb-[0.4cqw] text-right font-normal">{translate('stats.played')}</th>
-            <th className="pb-[0.4cqw] text-right font-normal">{translate('stats.wins')}</th>
-            <th className="pb-[0.4cqw] pl-[1.4cqw] text-left font-normal">
+            <th className="pb-[0.4cqw] pl-[0.6cqw] text-right font-normal upright:tracking-normal">
+              {translate('stats.played')}
+            </th>
+            <th className="pb-[0.4cqw] pl-[0.6cqw] text-right font-normal upright:tracking-normal">
+              {translate('stats.wins')}
+            </th>
+            <th className="pb-[0.4cqw] pl-[1.4cqw] text-left font-normal upright:pl-[0.6cqw] upright:text-right upright:tracking-normal">
               {translate('stats.rate')}
             </th>
           </tr>
@@ -46,11 +50,11 @@ export const FactionRecords = ({ factions }: FactionRecordsProps) => {
                 <td className="text-right">{record.played}</td>
                 <td className="text-right">{record.wins}</td>
                 <td className="pl-[1.4cqw]">
-                  <span className="flex items-center gap-[0.6cqw]">
-                    <span aria-hidden className="stats-rate-bar">
+                  <span className="flex items-center gap-[0.6cqw] upright:justify-end">
+                    <span aria-hidden className="stats-rate-bar upright:hidden">
                       <span className="progress-meter-fill block" style={{ width: `${rate}%` }} />
                     </span>
-                    <span className="w-[3cqw] text-right text-gold-light">{rate}%</span>
+                    <span className="w-[3cqw] shrink-0 text-right text-gold-light">{rate}%</span>
                   </span>
                 </td>
               </tr>

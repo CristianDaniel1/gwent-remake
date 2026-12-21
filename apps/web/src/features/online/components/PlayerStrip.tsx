@@ -22,9 +22,9 @@ export const PlayerStrip = ({ faction, profileName, name, onName }: PlayerStripP
   const nameId = useId();
 
   return (
-    <div className="flex items-center gap-[2.4cqw] text-body-lg">
+    <div className="flex items-center gap-[2.4cqw] text-body-lg upright:flex-col upright:gap-[1cqw]">
       {profileName ? (
-        <p className="flex items-center gap-[0.5cqw] text-parchment">
+        <p className="flex items-center gap-[0.5cqw] text-parchment upright:flex-wrap upright:justify-center">
           <UserRound aria-hidden className="size-[1.3cqw] text-gold" />
           {translate('account.signedInAs', { name: profileName })}
         </p>
@@ -41,8 +41,8 @@ export const PlayerStrip = ({ faction, profileName, name, onName }: PlayerStripP
           className="w-[18cqw]"
         />
       )}
-      <span aria-hidden className="h-[1.6cqw] w-[0.08cqw] bg-tan/30" />
-      <p className="flex items-center gap-[0.5cqw]">
+      <span aria-hidden className="h-[1.6cqw] w-[0.08cqw] bg-tan/30 upright:hidden" />
+      <p className="flex items-center gap-[0.5cqw] upright:flex-wrap upright:justify-center">
         <FactionShield faction={faction} className="size-[1.6cqw]" />
         <span className="text-tan">{translate('online.yourDeck')}:</span>
         <span className="text-parchment">{factionText(faction)}</span>

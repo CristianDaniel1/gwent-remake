@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { box } from '../lib/layout';
-import { LAYOUT } from '../data/layout';
+import { useBoardLayout } from '../hooks/useBoardLayout';
 import { PASS_HOLD_MS } from '../constants/timings';
 import { useUiStore } from '../store/ui.store';
 
@@ -10,13 +10,14 @@ interface PassButtonProps {
 }
 
 export const PassButton = ({ disabled, onPass }: PassButtonProps) => {
+  const { areas } = useBoardLayout();
   const { t: translate } = useTranslation('game');
   const holding = useUiStore((store) => store.passHolding);
 
   return (
     <button
       type="button"
-      style={box(LAYOUT.pass)}
+      style={box(areas.pass)}
       disabled={disabled}
       onClick={onPass}
       className="pass-button touch-target relative"

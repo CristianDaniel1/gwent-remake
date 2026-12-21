@@ -104,6 +104,12 @@
     "nextTrack": "Próxima faixa"
   },
   "deckBuilder": {
+    "panels": {
+      "label": "Painéis do baralho",
+      "match": "Partida",
+      "collection": "Coleção",
+      "deck": "Baralho"
+    },
     "chooseLeader": "Escolha o líder",
     "chooseFaction": "Escolha a facção",
     "previousLeader": "Líder anterior",
@@ -138,7 +144,10 @@
     "codeLoad": "Carregar",
     "codeInvalid": "Código de baralho inválido."
   },
-  "rotateHint": "Gire o aparelho para jogar melhor",
+  "fullscreen": {
+    "enter": "Tela inteira",
+    "exit": "Sair da tela inteira"
+  },
   "server": {
     "button": "Baralhos no servidor",
     "title": "Baralhos no servidor",

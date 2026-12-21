@@ -21,11 +21,14 @@ export const AccountStats = () => {
   ] as const;
 
   return (
-    <dl aria-label={translate('account.statsTitle')} className="page-band w-[64cqw] justify-evenly">
+    <dl
+      aria-label={translate('account.statsTitle')}
+      className="page-band w-[64cqw] justify-evenly upright:w-full upright:flex-row upright:flex-wrap"
+    >
       {items.map((item) => (
         <div key={item.key} className="flex flex-col-reverse items-center gap-[0.3cqw]">
           <dt className="eyebrow">{translate(`account.stats.${item.key}`)}</dt>
-          <dd className="font-display text-[2.2cqw] leading-none text-gold-light">
+          <dd className="font-display text-[2.2cqw] leading-none text-gold-light upright:text-[1.7cqw]">
             {item.value ?? '—'}
           </dd>
         </div>

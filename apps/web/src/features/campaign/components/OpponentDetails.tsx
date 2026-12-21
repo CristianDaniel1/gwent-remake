@@ -47,24 +47,24 @@ export const OpponentDetails = ({ opponent, status }: OpponentDetailsProps) => {
       >
         <div
           className={cn(
-            'h-[20.8cqw] w-[11cqw] shrink-0 -rotate-2',
+            'h-[20.8cqw] w-[11cqw] shrink-0 -rotate-2 upright:hidden',
             status === 'locked' && 'brightness-75 grayscale-[0.6]',
           )}
         >
           {leader && <GameCard def={leader} size="fill" label={cardText(leader).name} />}
         </div>
-        <div className="flex min-w-0 flex-1 flex-col gap-[0.9cqw]">
+        <div className="flex min-w-0 flex-1 flex-col gap-[0.9cqw] upright:w-full">
           <p className="eyebrow">
             {translate('campaign.chapter', { number: CHALLENGE_NUMERALS[index] ?? index + 1 })}
           </p>
-          <h2 className="flex items-center gap-[0.8cqw] text-[2.4cqw] leading-none font-medium text-gold-light [text-shadow:0_0.15cqw_0.4cqw_#000]">
+          <h2 className="flex items-center gap-[0.8cqw] text-[2.4cqw] leading-none font-medium text-gold-light [text-shadow:0_0.15cqw_0.4cqw_#000] upright:text-[1.8cqw]">
             <FactionShield faction={opponent.deck.faction} className="size-[2.6cqw]" />
             {name}
           </h2>
-          <p className="border-l-[0.15cqw] border-frame pl-[1cqw] text-lead text-parchment-dark italic">
+          <p className="border-l-[0.15cqw] border-frame pl-[1cqw] text-lead text-parchment-dark italic upright:text-body">
             {opponentText(opponent.id, 'intro')}
           </p>
-          <dl className="flex gap-[3cqw] text-body">
+          <dl className="flex gap-[3cqw] text-body upright:flex-wrap upright:gap-[1.4cqw]">
             <div className="flex flex-col gap-[0.3cqw]">
               <dt className="eyebrow">{translate('campaign.deck')}</dt>
               <dd className="text-body-lg text-parchment">{factionText(opponent.deck.faction)}</dd>

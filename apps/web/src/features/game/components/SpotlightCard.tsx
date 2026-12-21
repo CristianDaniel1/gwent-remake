@@ -1,14 +1,19 @@
 import { m } from 'motion/react';
 import { box } from '../lib/layout';
-import { PREVIEW } from '../data/layout';
+import { useBoardLayout } from '../hooks/useBoardLayout';
 import { useGameStore } from '../store/game.store';
 import { BoardCard } from './BoardCard';
 
 export const SpotlightCard = () => {
   const spotlight = useGameStore((store) => store.spotlight);
+  const { areas } = useBoardLayout();
   if (!spotlight) return null;
   return (
-    <div data-testid="opponent-card" style={box(PREVIEW.card)} className="pointer-events-none z-40">
+    <div
+      data-testid="opponent-card"
+      style={box(areas.spotlight)}
+      className="pointer-events-none z-40"
+    >
       <m.div
         initial={{ opacity: 0, x: '-120%', y: '-30%', scale: 0.35 }}
         animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}

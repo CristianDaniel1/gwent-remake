@@ -20,7 +20,10 @@ export const StatsOverview = ({ stats }: StatsOverviewProps) => {
   ];
 
   return (
-    <dl aria-label={translate('stats.overview')} className="page-band justify-evenly">
+    <dl
+      aria-label={translate('stats.overview')}
+      className="page-band justify-evenly upright:flex-row upright:flex-wrap"
+    >
       {items.map((item) => (
         <div key={item.label} className="flex flex-col-reverse items-center gap-[0.3cqw]">
           <dt className="eyebrow">{item.label}</dt>

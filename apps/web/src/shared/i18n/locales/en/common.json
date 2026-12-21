@@ -104,6 +104,12 @@
     "nextTrack": "Next track"
   },
   "deckBuilder": {
+    "panels": {
+      "label": "Deck panels",
+      "match": "Match",
+      "collection": "Collection",
+      "deck": "Deck"
+    },
     "chooseLeader": "Choose your leader",
     "chooseFaction": "Choose a faction",
     "previousLeader": "Previous leader",
@@ -138,7 +144,10 @@
     "codeLoad": "Load",
     "codeInvalid": "Invalid deck code."
   },
-  "rotateHint": "Rotate your device for a better view",
+  "fullscreen": {
+    "enter": "Full screen",
+    "exit": "Exit full screen"
+  },
   "server": {
     "button": "Server decks",
     "title": "Decks on the server",

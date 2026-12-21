@@ -20,7 +20,9 @@ export const PageHeader = ({ onBack, backLabel, action, title, subtitle }: PageH
     {title && (
       <header className="flex flex-col items-center gap-[0.4cqw] text-center">
         <h1 className="page-title">{title}</h1>
-        {subtitle && <p className="max-w-[55cqw] text-body text-tan">{subtitle}</p>}
+        {subtitle && (
+          <p className="max-w-[55cqw] text-body text-tan upright:max-w-full">{subtitle}</p>
+        )}
       </header>
     )}
   </>

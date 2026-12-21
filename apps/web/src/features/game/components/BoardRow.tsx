@@ -3,9 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { cardKey, targetKey } from '../lib/targets';
 import type { Targets } from '../interfaces/controls';
 import type { WeatherKind } from '../interfaces/board';
-import { boxIn, coinRect, box } from '../lib/layout';
-import { ROW_CARDS_WIDTH_CQW, ROW_FRAME, ROW_PARTS } from '../data/layout';
-import type { Rect } from '../interfaces/layout';
+import { box, boxIn } from '../lib/layout';
+import { useBoardLayout } from '../hooks/useBoardLayout';
+import type { BoardSide } from '../interfaces/layout';
 import { BoardCard } from './BoardCard';
 import { CardStrip } from './CardStrip';
 import { PlayTarget } from './PlayTarget';
@@ -16,8 +16,7 @@ interface BoardRowProps {
   state: GameState;
   side: PlayerId;
   row: CombatRow;
-  rect: Rect;
-  coin: readonly [number, number];
+  position: BoardSide;
   score: RowScore;
   weather: WeatherKind | undefined;
   targets: Targets;
@@ -30,8 +29,7 @@ export const BoardRow = ({
   state,
   side,
   row,
-  rect,
-  coin,
+  position,
   score,
   weather,
   targets,
@@ -40,6 +38,8 @@ export const BoardRow = ({
   onPlayCard,
 }: BoardRowProps) => {
   const { t: translate } = useTranslation();
+  const { rows, rowCoins, rowFrame, rowParts } = useBoardLayout();
+  const rect = rows[position][row];
   const special = state.players[side].rows[row].special;
   const rowName = translate(`match.choice.${row}`);
   const key = targetKey(side, row);
@@ -49,14 +49,14 @@ export const BoardRow = ({
   return (
     <section style={box(rect)} aria-label={rowName} data-side={side} data-row={row}>
       <div
-        style={boxIn(rect, coinRect(coin))}
+        style={boxIn(rect, rowCoins[position][row])}
         className="score-number flex items-center justify-center text-[1.75cqw]"
       >
         <span className="sr-only">{rowName}: </span>
         {score.total}
       </div>
 
-      <div style={boxIn(ROW_FRAME, ROW_PARTS.special)} className="flex items-center justify-center">
+      <div style={boxIn(rowFrame, rowParts.special)} className="flex items-center justify-center">
         {special && (
           <BoardCard state={state} id={special} details={{ title: rowName, cardIds: [special] }} />
         )}
@@ -65,10 +65,9 @@ export const BoardRow = ({
         )}
       </div>
 
-      <div style={boxIn(ROW_FRAME, ROW_PARTS.cards)}>
+      <div style={boxIn(rowFrame, rowParts.cards)}>
         <CardStrip
           items={score.cards}
-          widthCqw={ROW_CARDS_WIDTH_CQW}
           getKey={(card) => card.id}
           renderItem={(card) => (
             <BoardCard

@@ -29,7 +29,7 @@ export const AccountPage = () => {
       );
     if (profile) return <AccountStatus profile={profile} stats={<AccountStats />} />;
     return (
-      <div className="flex flex-1 items-center gap-[5cqw]">
+      <div className="flex flex-1 items-center gap-[5cqw] upright:flex-col upright:gap-[2.4cqw] upright:pt-[1cqw]">
         <AccountBenefits />
         <AccountForm hideIntro />
       </div>
@@ -42,7 +42,7 @@ export const AccountPage = () => {
         aria-hidden
         className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_40%,rgba(0,0,0,0.5),rgba(0,0,0,0.92)_80%)]"
       />
-      <div className="absolute inset-0 flex flex-col items-center gap-[1.5cqw] overflow-y-auto px-[4cqw] py-[2cqw]">
+      <div className="absolute inset-0 flex flex-col items-center gap-[1.5cqw] overflow-y-auto px-[4cqw] py-[2cqw] upright:px-[1.2cqw] upright:pt-[4.2cqw]">
         <PageHeader
           onBack={() => void navigate(ROUTES.onlineMenu)}
           title={translate('account.title')}

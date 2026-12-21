@@ -25,7 +25,7 @@ export const StatsPanel = ({ stats }: StatsPanelProps) => {
   return (
     <>
       <StatsOverview stats={stats} />
-      <div className="page-shelves flex-none flex-row items-start gap-[3cqw]">
+      <div className="page-shelves flex-none flex-row items-start gap-[3cqw] upright:flex-1 upright:flex-col upright:items-stretch">
         <FactionRecords factions={stats.factions} />
         {!!stats.topCards.length && <TopCards cards={stats.topCards} />}
       </div>

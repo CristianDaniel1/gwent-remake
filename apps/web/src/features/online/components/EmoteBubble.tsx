@@ -3,7 +3,7 @@ import { AnimatePresence, m } from 'motion/react';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EMOTE_DISPLAY_MS } from '../constants/emotes';
-import { EMOTE_BUBBLE_POSITIONS } from '../data/emotes';
+import { EMOTE_BUBBLE_PLACES } from '../data/emotes';
 import { useOnlineStore } from '../store/online.store';
 
 interface EmoteBubbleProps {
@@ -27,8 +27,7 @@ export const EmoteBubble = ({ player, position, name }: EmoteBubbleProps) => {
     <div
       aria-live="polite"
       data-testid={`emote-${position}`}
-      style={EMOTE_BUBBLE_POSITIONS[position]}
-      className="pointer-events-none absolute z-40"
+      className={`pointer-events-none absolute z-40 ${EMOTE_BUBBLE_PLACES[position]}`}
     >
       <AnimatePresence>
         {shown && (

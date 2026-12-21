@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { sfx } from '@/shared/audio/audio-manager';
 import { assets } from '@/shared/lib/assets';
 import { box } from '../lib/layout';
-import { LAYOUT } from '../data/layout';
+import { useBoardLayout } from '../hooks/useBoardLayout';
 import { useUiStore } from '../store/ui.store';
 import { BoardCard } from './BoardCard';
 import { GraveAnimation } from './animations/GraveAnimation';
@@ -15,6 +15,7 @@ interface PilesProps {
 }
 
 export const Piles = ({ state, player, position }: PilesProps) => {
+  const { areas } = useBoardLayout();
   const { t: translate } = useTranslation();
   const view = useUiStore((store) => store.view);
   const me = state.players[player];
@@ -25,21 +26,21 @@ export const Piles = ({ state, player, position }: PilesProps) => {
     <>
       <button
         type="button"
-        style={box(LAYOUT.grave[position])}
+        style={box(areas.grave[position])}
         aria-label={`${translate('match.grave')} (${me.grave.length})`}
         onClick={() => {
           if (!me.grave.length) return;
           sfx.play('open');
           view({ title: translate('match.grave'), cardIds: [...me.grave].reverse() });
         }}
-        className="flex cursor-pointer items-center justify-center"
+        className="small-cards flex cursor-pointer items-center justify-center"
       >
         {top && <BoardCard state={state} id={top} previewOnHover={false} />}
         <GraveAnimation player={player} />
       </button>
 
       <div
-        style={box(LAYOUT.deck[position])}
+        style={box(areas.deck[position])}
         title={`${translate('match.deck')}: ${me.deck.length}`}
       >
         <span className="sr-only">{`${translate('match.deck')}: ${me.deck.length}`}</span>

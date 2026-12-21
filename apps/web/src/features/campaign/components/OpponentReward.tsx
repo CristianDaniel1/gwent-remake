@@ -21,8 +21,8 @@ export const OpponentReward = ({ opponent, status }: OpponentRewardProps) => {
   const won = status === 'beaten' && !!profile;
 
   return (
-    <div className="flex w-[21cqw] shrink-0 items-center gap-[1.6cqw]">
-      <div className="relative h-[17cqw] w-[9cqw] shrink-0">
+    <div className="flex w-[21cqw] shrink-0 items-center gap-[1.6cqw] upright:w-full upright:justify-center">
+      <div className="relative h-[17cqw] w-[9cqw] shrink-0 upright:h-[8.5cqw] upright:w-[4.5cqw]">
         {status !== 'beaten' && <span aria-hidden className="reward-glow animate-turn-pulse" />}
         <GameCard def={hero} size="fill" label={heroName} />
       </div>

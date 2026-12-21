@@ -23,7 +23,7 @@ export const CardBadges = ({ def, power }: CardBadgesProps) => {
           {def.type === 'unit' && (
             <span
               className={cn(
-                'absolute top-[13%] left-[7%] w-1/2 text-center text-body leading-none font-bold',
+                'absolute top-[13%] left-[7%] w-1/2 text-center text-[calc(var(--card-h)*0.158)] leading-none font-bold',
                 def.hero ? 'text-white' : 'text-black',
                 !def.hero && power > def.strength && 'text-green-800',
                 !def.hero && power < def.strength && 'text-red-700',

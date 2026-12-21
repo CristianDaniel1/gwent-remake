@@ -42,7 +42,7 @@ export const DailyPage = () => {
         aria-hidden
         className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_35%,rgba(0,0,0,0.6),rgba(0,0,0,0.92)_80%)]"
       />
-      <div className="absolute inset-0 flex flex-col items-center px-[4cqw] pt-[2cqw] pb-[2.2cqw]">
+      <div className="absolute inset-0 flex flex-col items-center px-[4cqw] pt-[2cqw] pb-[2.2cqw] upright:overflow-x-hidden upright:overflow-y-auto upright:px-[1.2cqw] upright:pt-[4.2cqw]">
         <PageHeader
           onBack={() => void navigate(ROUTES.menu)}
           {...(!demo && {
@@ -57,9 +57,9 @@ export const DailyPage = () => {
         />
         <DailyHeader date={challenge.date} />
 
-        <div className="flex flex-1 items-center gap-[1.6cqw]">
+        <div className="flex flex-1 items-center gap-[1.6cqw] upright:w-full upright:flex-wrap upright:justify-evenly upright:gap-y-[0.4cqw] upright:py-[1cqw]">
           <DuelLeader leaderId={challenge.decks.p1.leader} />
-          <div className="duel-panel">
+          <div className="duel-panel upright:order-last">
             <DeckComparison you={challenge.decks.p1} opponent={challenge.decks.p2} />
             <MatchRules mutators={challenge.mutators} difficulty={challenge.difficulty} />
           </div>

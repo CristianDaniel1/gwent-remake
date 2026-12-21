@@ -3,6 +3,7 @@ import { useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MusicControls, SettingsModal } from '@/features/settings';
 import { isDemo } from '@/shared/lib/demo';
+import { FullscreenToggle } from '@/shared/ui/FullscreenToggle';
 import { Stage } from '@/shared/ui/Stage';
 import { DemoNotice } from './components/DemoNotice';
 import { MainMenu } from './components/MainMenu';
@@ -49,7 +50,7 @@ export const MenuPage = () => {
         className="absolute inset-0 bg-gradient-to-b from-black/70 via-transparent to-black/60"
       />
 
-      <div className="absolute inset-0 flex flex-col items-center pt-[4cqw]">
+      <div className="absolute inset-0 flex flex-col items-center pt-[4cqw] upright:pt-[6.4cqw]">
         <MenuTitle />
         <m.nav
           aria-label={translate('menu.label')}
@@ -81,7 +82,10 @@ export const MenuPage = () => {
           </AnimatePresence>
         </m.nav>
       </div>
-      <MusicControls className="absolute top-[1.6cqw] right-[1.6cqw]" />
+      <div className="absolute top-[1.6cqw] right-[1.6cqw] flex items-center gap-[0.8cqw]">
+        <MusicControls />
+        <FullscreenToggle className="icon-button icon-button-md" iconClassName="size-[55%]" />
+      </div>
       {isDemo() && <DemoNotice />}
 
       <AnimatePresence>

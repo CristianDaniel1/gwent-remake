@@ -41,7 +41,7 @@ export const MyTournamentList = () => {
                 slots: tournament.slots,
                 status: translate(`tournaments.status.${tournament.status}`),
               })}
-              className="live-row group border-l-gold/60 text-body hover:text-gold-light"
+              className="live-row group border-l-gold/60 text-body hover:text-gold-light upright:flex-wrap"
             >
               <span className="min-w-0 flex-1 truncate text-parchment">{tournament.name}</span>
               <span className="font-mono text-tan">{tournament.code}</span>

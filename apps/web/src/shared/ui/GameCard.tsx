@@ -51,7 +51,7 @@ export const GameCard = ({
     ...(onContextMenu ? { onContextMenu } : {}),
     className: cn(
       'relative shrink-0 bg-contain bg-center bg-no-repeat shadow-[0_0_0.4cqw_rgba(0,0,0,0.6)]',
-      size === 'board' ? 'h-[6.35cqw] w-[4.45cqw]' : 'h-full w-full rounded-[7%/3.7%]',
+      size === 'board' ? 'aspect-[7/10] h-(--card-h)' : 'h-full w-full rounded-[7%/3.7%]',
       onClick ? 'cursor-pointer' : 'cursor-default',
       onClick && !lift && 'card-mark',
       selected &&

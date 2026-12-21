@@ -30,7 +30,7 @@ export const CardPreview = ({ state, primaryAction, showHovered }: CardPreviewPr
   const def = shown && state.cards[shown] ? defOf(state, shown) : null;
 
   return (
-    <aside className="pointer-events-none contents">
+    <aside className="pointer-events-none contents upright:hidden">
       <div style={box(PREVIEW.card)} className="z-30">
         <AnimatePresence mode="wait">
           {def && (
