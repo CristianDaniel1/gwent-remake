@@ -14,14 +14,6 @@ export const SELECT_WAVE_LOOP: Transition = {
   repeatDelay: 0.2,
 };
 
-/** Slow zoom of the screen background images. */
-export const SCENE_DRIFT: Transition = {
-  duration: 30,
-  ease: 'easeInOut',
-  repeat: Infinity,
-  repeatType: 'mirror',
-};
-
 /** Entrance and exit of a dialog panel: a short rise and grow. */
 export const MODAL_PANEL_ENTER = {
   initial: { opacity: 0, scale: 0.97, y: 8 },

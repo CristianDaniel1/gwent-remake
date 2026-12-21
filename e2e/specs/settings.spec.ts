@@ -13,6 +13,6 @@ test.describe('Settings', () => {
     await page.reload();
     await openSettings();
     await expect(soundEffects).not.toBeChecked();
-    await expect(page.getByRole('slider', { name: 'Volume' })).toBeDisabled();
+    await expect(page.getByRole('slider', { name: 'Volume dos efeitos' })).toBeDisabled();
   });
 });

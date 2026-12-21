@@ -3,9 +3,12 @@ import type { Slot } from '../interfaces/carousel';
 /** Invisible slot where slides wait outside the carousel. */
 export const HIDDEN_SLOT: Slot = { x: 92, w: 9, opacity: 0 };
 
+/** Slot of the slide at the center, the size every slide is drawn at before scaling. */
+export const CENTER_SLOT: Slot = { x: 50, w: 16.1, opacity: 1 };
+
 /** Position and width of the carousel slides by distance to the center. */
 export const SLOTS: readonly Slot[] = [
-  { x: 50, w: 16.1, opacity: 1 },
+  CENTER_SLOT,
   { x: 66.5, w: 13.75, opacity: 1 },
   { x: 81, w: 11.3, opacity: 1 },
   HIDDEN_SLOT,

@@ -48,6 +48,7 @@ export const Carousel = ({
   const [index, setIndex] = useState(() => Math.max(0, startIndex));
   const current = Math.min(index, Math.max(0, items.length - 1));
   const hasItems = !!items.length;
+  const itemKeys = new Set(items.map((item) => item.key));
 
   const shift = (step: number) => {
     const next = Math.max(0, Math.min(items.length - 1, current + step));
@@ -97,7 +98,7 @@ export const Carousel = ({
           {title}
         </h2>
 
-        <AnimatePresence initial={false}>
+        <AnimatePresence initial={false} custom={itemKeys}>
           {items.map((item, itemIndex) => {
             const offset = itemIndex - current;
             if (Math.abs(offset) > VISIBLE_DISTANCE) return null;
@@ -105,6 +106,7 @@ export const Carousel = ({
             return (
               <CarouselSlide
                 key={item.key}
+                itemKey={item.key}
                 offset={offset}
                 aspect={aspect}
                 label={slideLabel(item, isCenter)}

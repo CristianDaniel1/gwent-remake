@@ -33,6 +33,7 @@ export const Stage = ({ children, background, scene, className }: StageProps) =>
       />
       <div
         ref={setFrame}
+        data-stage
         className={cn(
           'relative aspect-video w-[min(100vw,177.78vh)] bg-ink bg-cover bg-center shadow-[0_0_5vmin_rgba(0,0,0,0.95)]',
           className,

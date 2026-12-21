@@ -1,3 +1,5 @@
+import type { TargetAndTransition } from 'motion/react';
+
 /** Minimum time between two wheel steps, in milliseconds. */
 export const WHEEL_STEP_GAP_MS = 120;
 
@@ -12,6 +14,26 @@ export const CARD_ASPECT = 410 / 775;
 
 /** Transition of a slide moving between slots and lighting up at the center. */
 export const CAROUSEL_SLIDE_TRANSITION = { duration: 0.35, ease: [0.25, 0.8, 0.3, 1] } as const;
+
+/** Exit of a slide removed from the carousel: it drops, tilts and fades like a discarded card. */
+export const CAROUSEL_DISCARD_EXIT: TargetAndTransition = {
+  opacity: 0,
+  y: '9cqw',
+  scale: 0.5,
+  rotate: -10,
+  filter: 'grayscale(0.8) brightness(0.5)',
+  transition: {
+    duration: 0.6,
+    ease: [0.55, -0.2, 0.6, 1],
+    opacity: { duration: 0.35, delay: 0.3 },
+  },
+};
+
+/** Exit of a slide that only scrolled out of view: it fades where it is. */
+export const CAROUSEL_LEAVE_EXIT: TargetAndTransition = {
+  opacity: 0,
+  transition: { duration: 0.2, ease: 'easeOut' },
+};
 
 /** Glow around the center slide. */
 export const CAROUSEL_CENTER_GLOW = '0 0 3.5cqw 0.4cqw rgba(255, 196, 70, 0.85)';

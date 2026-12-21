@@ -59,6 +59,16 @@
       transform: translateX(250%);
     }
   }
+
+  --animate-scene-drift: scene-drift 30s ease-in-out infinite alternate;
+  @keyframes scene-drift {
+    from {
+      transform: scale(1);
+    }
+    to {
+      transform: scale(1.06);
+    }
+  }
 }
 
 @utility eyebrow {
@@ -1244,4 +1254,8 @@ textarea {
   .carousel-arrow:disabled {
     @apply pointer-events-none opacity-20;
   }
+}
+
+[data-stage]:has(.modal-backdrop, [data-carousel]) .scene-drift {
+  animation-play-state: paused;
 }
