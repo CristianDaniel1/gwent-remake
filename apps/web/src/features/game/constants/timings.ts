@@ -4,6 +4,9 @@ import { easedTimeAt } from '@/shared/lib/motion';
 /** Time the opponent's played card stays enlarged, in milliseconds. */
 export const SPOTLIGHT_MS = 1100;
 
+/** Longest wait for the art of the opponent's card to be decoded before it is shown, in milliseconds. */
+export const SPOTLIGHT_DECODE_MS = 150;
+
 /** Time destroyed units burn before leaving the board, in milliseconds. */
 export const BURN_MS = 750;
 

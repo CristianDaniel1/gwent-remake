@@ -12,13 +12,13 @@ export const SpotlightCard = () => {
     <div
       data-testid="opponent-card"
       style={box(areas.spotlight)}
-      className="pointer-events-none z-40"
+      className="pointer-events-none z-40 flex items-center"
     >
       <m.div
         initial={{ opacity: 0, x: '-120%', y: '-30%', scale: 0.35 }}
         animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
         transition={{ duration: 0.45, ease: [0.2, 0.8, 0.3, 1] }}
-        className="relative h-full w-full"
+        className="relative aspect-[410/775] w-full will-change-transform"
       >
         <div
           aria-hidden

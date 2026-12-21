@@ -12,7 +12,11 @@ export const UprightTable = () => {
   if (!upright) return null;
 
   return (
-    <div aria-hidden className="absolute inset-0 bg-ink" style={artPiece(BOARD_ART.wood)}>
+    <div
+      aria-hidden
+      className="absolute inset-0 bg-ink will-change-transform"
+      style={artPiece(BOARD_ART.wood)}
+    >
       {(['top', 'bottom'] as const).map((position) => (
         <div key={position} className="contents">
           {COMBAT_ROWS.map((row) => (

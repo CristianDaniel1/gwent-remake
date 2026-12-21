@@ -209,6 +209,12 @@
     @apply relative flex h-full w-full items-center justify-center overflow-clip bg-black;
     container-type: size;
   }
+  .screen-backdrop {
+    @apply absolute inset-0 will-change-transform;
+    @media (max-aspect-ratio: 61/100) {
+      @apply hidden;
+    }
+  }
   .stage-units {
     @apply relative aspect-video w-[min(100cqw,177.78cqh)] shrink-0 upright:aspect-auto upright:h-full upright:w-[calc(min(100cqw,62cqh)/0.3)];
     container-type: size;
@@ -217,6 +223,10 @@
     @apply relative mx-auto size-full bg-ink bg-cover bg-center upright:w-[30%];
     --card-h: 6.35cqw;
     box-shadow: 0 0 5vmin rgba(0, 0, 0, 0.95);
+  }
+
+  .board-surface [data-card] {
+    will-change: transform;
   }
 
   .board-surface {

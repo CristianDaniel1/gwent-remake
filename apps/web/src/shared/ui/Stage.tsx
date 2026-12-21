@@ -21,15 +21,13 @@ export const Stage = ({ children, background, scene, className }: StageProps) =>
   const [frame, setFrame] = useState<HTMLDivElement | null>(null);
   return (
     <div className="screen">
-      <div
-        aria-hidden
-        className="absolute -inset-[6%] bg-cover bg-center blur-2xl brightness-[0.32] saturate-[0.8]"
-        style={{ backgroundImage: `url(${backdropOf(background, scene)})` }}
-      />
-      <div
-        aria-hidden
-        className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_35%,rgba(0,0,0,0.75)_100%)]"
-      />
+      <div aria-hidden className="screen-backdrop">
+        <div
+          className="absolute -inset-[6%] bg-cover bg-center blur-2xl brightness-[0.32] saturate-[0.8]"
+          style={{ backgroundImage: `url(${backdropOf(background, scene)})` }}
+        />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_35%,rgba(0,0,0,0.75)_100%)]" />
+      </div>
       <div className="stage-units">
         <div
           ref={setFrame}

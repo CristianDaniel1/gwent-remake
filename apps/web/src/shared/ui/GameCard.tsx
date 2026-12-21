@@ -43,6 +43,7 @@ export const GameCard = ({
   const image = size === 'fill' ? assets.cardLg(def.image) : assets.cardSm(def.image);
 
   const shared = {
+    ...(layoutId ? { 'data-card': '' } : {}),
     ...(layoutId ? { layoutId, transition: CARD_LAYOUT_TRANSITION } : {}),
     'aria-label': label,
     title: label,
