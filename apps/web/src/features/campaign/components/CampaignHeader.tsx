@@ -21,7 +21,9 @@ export const CampaignHeader = ({ beaten }: CampaignHeaderProps) => {
       className="flex flex-col items-center gap-[0.5cqw] text-center [text-shadow:0_0.1cqw_0.3cqw_#000]"
     >
       <h1 className="page-title">{translate('campaign.title')}</h1>
-      <p className="max-w-[62cqw] text-body-lg text-tan">{translate('campaign.intro')}</p>
+      <p className="max-w-[62cqw] text-body-lg text-balance text-tan">
+        {translate('campaign.intro')}
+      </p>
       {!checking && !profile && (
         <p className="max-w-[62cqw] text-body text-tan/70">{translate('campaign.noAccount')}</p>
       )}

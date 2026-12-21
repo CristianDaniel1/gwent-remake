@@ -1,6 +1,5 @@
 import { m } from 'motion/react';
 import { useTranslation } from 'react-i18next';
-import { useNextChallengeCountdown } from '../hooks/useNextChallengeCountdown';
 
 interface DailyHeaderProps {
   date: string;
@@ -8,7 +7,6 @@ interface DailyHeaderProps {
 
 export const DailyHeader = ({ date }: DailyHeaderProps) => {
   const { t: translate, i18n } = useTranslation();
-  const countdown = useNextChallengeCountdown();
   const day = new Date(`${date}T12:00:00Z`).toLocaleDateString(i18n.language, {
     dateStyle: 'long',
     timeZone: 'UTC',
@@ -27,10 +25,7 @@ export const DailyHeader = ({ date }: DailyHeaderProps) => {
         {day}
         <span aria-hidden className="h-px w-[5cqw] bg-gradient-to-l from-transparent to-frame" />
       </p>
-      <p className="max-w-[62cqw] text-body text-tan">{translate('daily.intro')}</p>
-      <p className="text-body text-tan/80">
-        {translate('daily.nextChallenge', { time: countdown })}
-      </p>
+      <p className="max-w-[62cqw] text-body-lg text-balance text-tan">{translate('daily.intro')}</p>
     </m.header>
   );
 };

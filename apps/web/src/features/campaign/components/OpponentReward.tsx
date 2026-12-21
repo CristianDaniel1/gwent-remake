@@ -18,21 +18,26 @@ export const OpponentReward = ({ opponent, status }: OpponentRewardProps) => {
   const hero = findCardDef(opponent.reward);
   if (!hero) return null;
   const heroName = cardText(hero).name;
+  const won = status === 'beaten' && !!profile;
 
   return (
-    <div className="flex w-[11cqw] flex-col items-center gap-[0.6cqw]">
-      <p className="eyebrow">{translate('campaign.rewardTitle')}</p>
-      <div className="relative h-[15.5cqw] w-[8.3cqw]">
+    <div className="flex w-[21cqw] shrink-0 items-center gap-[1.6cqw]">
+      <div className="relative h-[17cqw] w-[9cqw] shrink-0">
         {status !== 'beaten' && <span aria-hidden className="reward-glow animate-turn-pulse" />}
         <GameCard def={hero} size="fill" label={heroName} />
       </div>
-      <p className="text-center text-body leading-tight text-gold-light">{heroName}</p>
-      {status === 'beaten' && !!profile && (
-        <p className="flex items-center gap-[0.3cqw] text-small text-success">
-          <Check aria-hidden className="size-[1cqw]" />
-          {translate('campaign.rewardWon')}
-        </p>
-      )}
+      <div className="flex min-w-0 flex-col gap-[0.4cqw]">
+        <p className="eyebrow">{translate('campaign.rewardTitle')}</p>
+        <p className="font-display text-[1.5cqw] leading-tight text-gold-light">{heroName}</p>
+        {won ? (
+          <p className="flex items-center gap-[0.3cqw] text-body text-success">
+            <Check aria-hidden className="size-[1cqw]" />
+            {translate('campaign.rewardWon')}
+          </p>
+        ) : (
+          !!profile && <p className="text-body text-tan">{translate('campaign.rewardHint')}</p>
+        )}
+      </div>
     </div>
   );
 };

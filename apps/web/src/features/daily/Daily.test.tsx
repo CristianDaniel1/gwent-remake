@@ -31,8 +31,9 @@ describe('DailyPage', () => {
     expect(screen.getByText('Líder: Emhyr var Emreis - a Chama Branca')).toBeInTheDocument();
     expect(screen.getByText('Clima persistente')).toBeInTheDocument();
     expect(screen.getByText('Novo desafio em 12:00:00')).toBeInTheDocument();
-    const you = screen.getByRole('region', { name: 'Você' });
-    expect(within(you).getByText(/^\d+ unidades$/)).toBeInTheDocument();
+    const decks = screen.getByRole('table', { name: 'Comparação dos baralhos' });
+    expect(within(decks).getByRole('columnheader', { name: /Você/ })).toBeInTheDocument();
+    expect(within(decks).getByRole('row', { name: /^\d+ Unidades \d+$/ })).toBeInTheDocument();
   });
 
   it("shows the player's attempts, best margin and win streak", () => {

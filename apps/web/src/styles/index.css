@@ -586,58 +586,48 @@ textarea {
     box-shadow: 0 0 0.8cqw --alpha(var(--color-ember) / 70%);
   }
 
-  .campaign-medallion {
-    @apply relative size-[5.2cqw] rotate-45 overflow-hidden bg-ink;
-    border: 0.15cqw solid var(--color-frame);
-    box-shadow:
-      0 0 0 0.25cqw rgba(0, 0, 0, 0.8),
-      0 0.3cqw 1cqw rgba(0, 0, 0, 0.9);
+  .campaign-card {
+    @apply block h-[9.2cqw] w-[6.4cqw] rounded-[0.35cqw] bg-ink bg-cover bg-center;
+    border: 0.12cqw solid --alpha(var(--color-tan) / 45%);
+    box-shadow: 0 0.4cqw 1cqw rgba(0, 0, 0, 0.9);
     transition:
-      scale 0.25s,
-      border-color 0.25s,
-      box-shadow 0.25s,
-      filter 0.25s;
+      border-color 0.2s,
+      box-shadow 0.2s,
+      filter 0.2s;
   }
-  .campaign-medallion-portrait {
-    @apply absolute -inset-[35%] -rotate-45 bg-no-repeat;
-    background-size: 185%;
-    background-position: 50% 22%;
-  }
-  .campaign-medallion-beaten {
+  .campaign-card-beaten {
     border-color: #c9a45c;
   }
-  .campaign-medallion-open {
+  .campaign-card-open {
     border-color: var(--color-gold);
   }
-  .campaign-medallion-locked {
-    filter: grayscale(1) brightness(0.4);
+  .campaign-card-locked {
+    filter: brightness(0.5) saturate(0.7);
   }
-  .group:hover .campaign-medallion,
-  .group:focus-visible .campaign-medallion,
-  .campaign-medallion-selected {
-    scale: 1.14;
-    border-color: var(--color-frame-bright);
+  .campaign-card-selected,
+  .group:hover .campaign-card,
+  .group:focus-visible .campaign-card {
+    border-color: var(--color-gold);
     box-shadow:
-      0 0 0 0.25cqw rgba(0, 0, 0, 0.8),
-      0 0 1.4cqw --alpha(var(--color-ember) / 75%);
+      0 0 0 0.08cqw var(--color-gold),
+      0 0 1.2cqw --alpha(var(--color-ember) / 70%),
+      0 0.4cqw 1cqw rgba(0, 0, 0, 0.9);
   }
-  .group:hover .campaign-medallion-locked,
-  .group:focus-visible .campaign-medallion-locked {
-    filter: grayscale(1) brightness(0.6);
+  .campaign-card-locked.campaign-card-selected,
+  .group:hover .campaign-card-locked,
+  .group:focus-visible .campaign-card-locked {
+    filter: brightness(0.85);
   }
-  .campaign-medallion-selected.campaign-medallion-locked {
-    filter: grayscale(0.7) brightness(0.65);
-  }
-  .group:focus-visible .campaign-medallion {
+  .group:focus-visible .campaign-card {
     outline: 0.12cqw solid var(--color-gold);
     outline-offset: 0.3cqw;
   }
-  .campaign-medallion-beacon {
-    @apply absolute size-[6.2cqw] rotate-45;
-    box-shadow: 0 0 1.6cqw 0.3cqw --alpha(var(--color-ember) / 75%);
+  .campaign-card-beacon {
+    @apply absolute inset-0 rounded-[0.35cqw];
+    box-shadow: 0 0 1.8cqw 0.4cqw --alpha(var(--color-ember) / 75%);
   }
-  .campaign-medallion-badge {
-    @apply absolute bottom-[0.2cqw] flex size-[1.6cqw] items-center justify-center rounded-full text-ink gold-coin;
+  .campaign-card-badge {
+    @apply absolute -bottom-[0.8cqw] flex size-[1.7cqw] items-center justify-center rounded-full;
     box-shadow: 0 0 0.5cqw rgba(0, 0, 0, 0.9);
   }
 
@@ -661,6 +651,11 @@ textarea {
   }
   .page-band::after {
     bottom: 0;
+  }
+
+  .band-divider {
+    @apply w-[0.08cqw] shrink-0 self-stretch;
+    background: linear-gradient(180deg, transparent, var(--color-frame), transparent);
   }
 
   .campaign-rule {
@@ -693,6 +688,32 @@ textarea {
   .daily-rank-row-you {
     @apply text-gold-light;
     background: linear-gradient(90deg, transparent, --alpha(var(--color-ember) / 16%), transparent);
+  }
+
+  .duel-panel {
+    @apply flex w-[50cqw] flex-col gap-[1.2cqw] px-[2.4cqw] py-[1cqw];
+    background: radial-gradient(closest-side, rgba(5, 5, 5, 0.9) 45%, transparent);
+  }
+  .duel-table {
+    @apply w-full table-fixed border-collapse text-center;
+  }
+  .duel-table thead th {
+    @apply w-[40%] px-[0.4cqw] pb-[1cqw] align-top font-normal;
+  }
+  .duel-table thead td {
+    @apply pb-[1cqw] align-middle;
+  }
+  .duel-table tbody tr {
+    border-top: 0.06cqw solid --alpha(var(--color-tan) / 18%);
+  }
+  .duel-table tbody th {
+    @apply text-body font-normal text-tan;
+  }
+  .duel-value {
+    @apply py-[0.3cqw] font-display text-[1.6cqw] leading-tight text-parchment-dark/70 tabular-nums;
+  }
+  .duel-value-higher {
+    @apply font-bold text-gold-light;
   }
 
   .daily-versus {

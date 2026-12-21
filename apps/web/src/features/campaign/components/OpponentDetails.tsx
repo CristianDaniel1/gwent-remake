@@ -4,6 +4,7 @@ import { AnimatePresence, m } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { mutatorText } from '@/shared/i18n/mutator-text';
+import { useFactionText } from '@/shared/i18n/useFactionText';
 import { useCardText } from '@/shared/i18n/useCardText';
 import { cn } from '@/shared/lib/cn';
 import { Button } from '@/shared/ui/Button';
@@ -26,6 +27,7 @@ export const OpponentDetails = ({ opponent, status }: OpponentDetailsProps) => {
   const { t: translate } = useTranslation();
   const navigate = useNavigate();
   const cardText = useCardText();
+  const factionText = useFactionText();
   const opponentText = useOpponentText();
   const leader = findCardDef(opponent.leader);
   const name = opponentText(opponent.id, 'name');
@@ -41,11 +43,11 @@ export const OpponentDetails = ({ opponent, status }: OpponentDetailsProps) => {
         animate={{ opacity: 1, x: 0 }}
         exit={{ opacity: 0, x: -OPPONENT_DETAILS_SHIFT_PX }}
         transition={OPPONENT_DETAILS_TRANSITION}
-        className="page-band mt-auto"
+        className="page-band"
       >
         <div
           className={cn(
-            'h-[20cqw] w-[10.8cqw] shrink-0 -rotate-2',
+            'h-[20.8cqw] w-[11cqw] shrink-0 -rotate-2',
             status === 'locked' && 'brightness-75 grayscale-[0.6]',
           )}
         >
@@ -63,6 +65,10 @@ export const OpponentDetails = ({ opponent, status }: OpponentDetailsProps) => {
             {opponentText(opponent.id, 'intro')}
           </p>
           <dl className="flex gap-[3cqw] text-body">
+            <div className="flex flex-col gap-[0.3cqw]">
+              <dt className="eyebrow">{translate('campaign.deck')}</dt>
+              <dd className="text-body-lg text-parchment">{factionText(opponent.deck.faction)}</dd>
+            </div>
             <div className="flex flex-col gap-[0.3cqw]">
               <dt className="eyebrow">{translate('campaign.difficulty')}</dt>
               <dd className="flex items-center gap-[0.6cqw] text-body-lg text-parchment">
@@ -105,6 +111,7 @@ export const OpponentDetails = ({ opponent, status }: OpponentDetailsProps) => {
             )}
           </div>
         </div>
+        <span aria-hidden className="band-divider" />
         <OpponentReward opponent={opponent} status={status} />
       </m.section>
     </AnimatePresence>

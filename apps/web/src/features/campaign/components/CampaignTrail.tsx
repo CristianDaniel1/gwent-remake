@@ -1,7 +1,7 @@
 import { CAMPAIGN_OPPONENTS } from '@gwent/engine';
 import { useTranslation } from 'react-i18next';
 import { nextOpponentId, opponentStatus } from '../lib/campaign-status';
-import { OpponentMedallion } from './OpponentMedallion';
+import { OpponentCard } from './OpponentCard';
 
 interface CampaignTrailProps {
   beaten: ReadonlySet<string>;
@@ -18,8 +18,8 @@ const trailProgress = (beaten: ReadonlySet<string>) => {
 export const CampaignTrail = ({ beaten, selectedId, onSelect }: CampaignTrailProps) => {
   const { t: translate } = useTranslation();
   return (
-    <div className="relative mt-[1.6cqw] w-[84cqw]">
-      <div aria-hidden className="campaign-trail-line absolute inset-x-[4cqw] top-[3.7cqw]">
+    <div className="relative my-auto w-[86cqw]">
+      <div aria-hidden className="campaign-trail-line absolute inset-x-[5cqw] top-[4.6cqw]">
         <div
           className="campaign-trail-progress h-full"
           style={{ width: `${trailProgress(beaten) * 100}%` }}
@@ -27,7 +27,7 @@ export const CampaignTrail = ({ beaten, selectedId, onSelect }: CampaignTrailPro
       </div>
       <ol aria-label={translate('campaign.trail')} className="relative flex justify-between">
         {CAMPAIGN_OPPONENTS.map((opponent, index) => (
-          <OpponentMedallion
+          <OpponentCard
             key={opponent.id}
             opponent={opponent}
             index={index}
