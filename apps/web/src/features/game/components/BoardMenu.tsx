@@ -2,7 +2,7 @@ import { Keyboard, LogOut, Settings } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { SettingsModal } from '@/features/settings';
+import { MusicToggle, SettingsModal } from '@/features/settings';
 import { sfx } from '@/shared/audio/audio-manager';
 import { cn } from '@/shared/lib/cn';
 import { box } from '../lib/layout';
@@ -55,6 +55,11 @@ export const BoardMenu = ({ mode, onExit }: BoardMenuProps) => {
       >
         <Settings aria-hidden className="size-full" />
       </button>
+      <MusicToggle
+        style={box(LAYOUT.music)}
+        className={cn(MENU_ICON_BUTTON, 'touch-target')}
+        iconClassName="size-full"
+      />
       <button
         type="button"
         aria-label={translate('match.shortcuts')}

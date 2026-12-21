@@ -451,6 +451,16 @@ textarea {
     @apply mt-[0.15cqw] block font-game text-caption font-medium tracking-[0.2em] text-ember/80 uppercase;
   }
 
+  .music-controls {
+    @apply flex items-center gap-[0.6cqw] rounded-full p-[0.3cqw];
+    border: 0.08cqw solid var(--color-edge);
+    background: rgba(5, 5, 5, 0.6);
+    box-shadow: 0 0.4cqw 1.2cqw rgba(0, 0, 0, 0.45);
+  }
+  .music-controls-track {
+    @apply max-w-[14cqw] truncate text-small whitespace-nowrap text-parchment-dark;
+  }
+
   .demo-notice {
     @apply flex max-w-[66cqw] items-center gap-[0.9cqw] rounded-full py-[0.55cqw] pr-[1.6cqw] pl-[0.6cqw] text-small leading-snug text-parchment-dark;
     border: 0.08cqw solid var(--color-edge);

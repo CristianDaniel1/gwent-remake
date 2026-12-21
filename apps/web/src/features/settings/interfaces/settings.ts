@@ -8,6 +8,10 @@ export interface Settings {
   sound: boolean;
   soundVolume: number;
   music: boolean;
+  /** Track chosen for the music, or null to shuffle. */
+  musicTrack: string | null;
+  /** Music volume, from 0 to 1. */
+  musicVolume: number;
   botDifficulty: AiDifficulty;
   mutators: string[];
   /** Cards the decks use against the computer: any card or the account's collection. */

@@ -8,24 +8,29 @@ import { isOneOf, isRecord } from '@/shared/lib/guards';
 import { reportError } from '@/shared/lib/report-error';
 import type { SavedSettings, Settings, SettingsState } from '../interfaces/settings';
 import { DEFAULT_SETTINGS } from '../constants/settings';
+import { isMusicTrackId } from '../lib/music-queue';
 
 const savedBoolean = (saved: SavedSettings, key: 'notifications' | 'sound' | 'music'): boolean => {
   const value = saved[key];
   return typeof value === 'boolean' ? value : DEFAULT_SETTINGS[key];
 };
 
+const savedVolume = (saved: SavedSettings, key: 'soundVolume' | 'musicVolume'): number => {
+  const value = saved[key];
+  const isValid = typeof value === 'number' && value >= 0 && value <= 1;
+  return isValid ? value : DEFAULT_SETTINGS[key];
+};
+
 const sanitize = (persisted: unknown): Settings => {
   const saved: SavedSettings = isRecord(persisted) ? persisted : {};
-  const volume = saved.soundVolume;
   return {
     language: isLanguage(saved.language) ? saved.language : null,
     notifications: savedBoolean(saved, 'notifications'),
     sound: savedBoolean(saved, 'sound'),
-    soundVolume:
-      typeof volume === 'number' && volume >= 0 && volume <= 1
-        ? volume
-        : DEFAULT_SETTINGS.soundVolume,
+    soundVolume: savedVolume(saved, 'soundVolume'),
     music: savedBoolean(saved, 'music'),
+    musicTrack: isMusicTrackId(saved.musicTrack) ? saved.musicTrack : DEFAULT_SETTINGS.musicTrack,
+    musicVolume: savedVolume(saved, 'musicVolume'),
     botDifficulty: isOneOf(AI_DIFFICULTIES, saved.botDifficulty)
       ? saved.botDifficulty
       : DEFAULT_SETTINGS.botDifficulty,
@@ -55,6 +60,8 @@ export const useSettingsStore = create<SettingsState>()(
         sound,
         soundVolume,
         music,
+        musicTrack,
+        musicVolume,
         botDifficulty,
         mutators,
         cardMode,
@@ -64,6 +71,8 @@ export const useSettingsStore = create<SettingsState>()(
         sound,
         soundVolume,
         music,
+        musicTrack,
+        musicVolume,
         botDifficulty,
         mutators,
         cardMode,

@@ -12,6 +12,8 @@ describe('saved settings', () => {
           sound: false,
           soundVolume: 7,
           music: true,
+          musicTrack: 'not-a-track',
+          musicVolume: -1,
         },
         version: 2,
       }),
@@ -23,6 +25,8 @@ describe('saved settings', () => {
     expect(settings.sound).toBe(false);
     expect(settings.soundVolume).toBe(0.5);
     expect(settings.music).toBe(true);
+    expect(settings.musicTrack).toBeNull();
+    expect(settings.musicVolume).toBe(0.5);
     localStorage.clear();
   });
 });

@@ -1,7 +1,7 @@
 import { AnimatePresence, m } from 'motion/react';
 import { useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { SettingsModal } from '@/features/settings';
+import { MusicControls, SettingsModal } from '@/features/settings';
 import { isDemo } from '@/shared/lib/demo';
 import { Stage } from '@/shared/ui/Stage';
 import { DemoNotice } from './components/DemoNotice';
@@ -81,6 +81,7 @@ export const MenuPage = () => {
           </AnimatePresence>
         </m.nav>
       </div>
+      <MusicControls className="absolute top-[1.6cqw] right-[1.6cqw]" />
       {isDemo() && <DemoNotice />}
 
       <AnimatePresence>

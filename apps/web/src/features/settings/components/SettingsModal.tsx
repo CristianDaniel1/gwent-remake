@@ -6,6 +6,8 @@ import { Modal } from '@/shared/ui/Modal';
 import { Toggle } from '@/shared/ui/Toggle';
 import { useSettingsStore } from '../store/settings.store';
 import { LanguageSelect } from './LanguageSelect';
+import { MusicTrackSelect } from './MusicTrackSelect';
+import { VolumeRange } from './VolumeRange';
 import { SettingsSection } from './SettingsSection';
 
 interface SettingsModalProps {
@@ -14,13 +16,15 @@ interface SettingsModalProps {
 
 export const SettingsModal = ({ onClose }: SettingsModalProps) => {
   const { t: translate } = useTranslation();
-  const volumeId = useId();
-  const { notifications, sound, soundVolume, music, update } = useSettingsStore(
+  const soundVolumeId = useId();
+  const musicVolumeId = useId();
+  const { notifications, sound, soundVolume, music, musicVolume, update } = useSettingsStore(
     useShallow((store) => ({
       notifications: store.notifications,
       sound: store.sound,
       soundVolume: store.soundVolume,
       music: store.music,
+      musicVolume: store.musicVolume,
       update: store.update,
     })),
   );
@@ -39,20 +43,16 @@ export const SettingsModal = ({ onClose }: SettingsModalProps) => {
             {translate('settings.sound')}
           </Toggle>
           <label
-            htmlFor={volumeId}
+            htmlFor={soundVolumeId}
             className={cn('settings-row transition-opacity', !sound && 'opacity-45')}
           >
             {translate('settings.soundVolume')}
-            <input
-              id={volumeId}
-              type="range"
-              min={0}
-              max={1}
-              step={0.05}
+            <VolumeRange
+              id={soundVolumeId}
               disabled={!sound}
               value={soundVolume}
-              onChange={(event) => update({ soundVolume: Number(event.target.value) })}
-              className="w-[12cqw] cursor-pointer accent-gold disabled:cursor-not-allowed"
+              onChange={(volume) => update({ soundVolume: volume })}
+              className="w-[12cqw]"
             />
           </label>
           <div className="flex flex-col gap-[0.3cqw]">
@@ -61,6 +61,20 @@ export const SettingsModal = ({ onClose }: SettingsModalProps) => {
             </Toggle>
             <p className="text-small text-tan">{translate('settings.musicHint')}</p>
           </div>
+          <label
+            htmlFor={musicVolumeId}
+            className={cn('settings-row transition-opacity', !music && 'opacity-45')}
+          >
+            {translate('settings.musicVolume')}
+            <VolumeRange
+              id={musicVolumeId}
+              disabled={!music}
+              value={musicVolume}
+              onChange={(volume) => update({ musicVolume: volume })}
+              className="w-[12cqw]"
+            />
+          </label>
+          <MusicTrackSelect />
         </SettingsSection>
       </div>
     </Modal>

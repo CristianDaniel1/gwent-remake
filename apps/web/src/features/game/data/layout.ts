@@ -47,7 +47,8 @@ export const LAYOUT = {
   notification: [0, 464, 1920, 151],
   exit: [19, 27, 38, 38],
   settings: [19, 80, 38, 38],
-  help: [19, 133, 38, 38],
+  music: [19, 133, 38, 38],
+  help: [19, 186, 38, 38],
 } as const satisfies Record<string, Rect | Record<string, Rect>>;
 
 /** Center of each player's total score coin. */

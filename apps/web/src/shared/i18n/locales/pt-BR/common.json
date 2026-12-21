@@ -93,9 +93,16 @@
     "notifications": "Mostrar notificações na partida",
     "open": "Configurações",
     "sound": "Efeitos sonoros",
-    "soundVolume": "Volume",
+    "soundVolume": "Volume dos efeitos",
     "music": "Música",
-    "musicHint": "A trilha toca do YouTube (precisa de internet)."
+    "musicHint": "A trilha toca do YouTube (precisa de internet).",
+    "musicTrack": "Faixa",
+    "shuffle": "Aleatória",
+    "musicVolume": "Volume da música",
+    "musicOn": "Ativar música",
+    "musicOff": "Desativar música",
+    "nowPlaying": "Tocando agora:",
+    "nextTrack": "Próxima faixa"
   },
   "deckBuilder": {
     "chooseLeader": "Escolha o líder",

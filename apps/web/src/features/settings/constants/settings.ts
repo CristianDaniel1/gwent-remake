@@ -7,6 +7,8 @@ export const DEFAULT_SETTINGS: Settings = {
   sound: true,
   soundVolume: 0.5,
   music: false,
+  musicTrack: null,
+  musicVolume: 0.5,
   botDifficulty: 'normal',
   mutators: [],
   cardMode: 'free',

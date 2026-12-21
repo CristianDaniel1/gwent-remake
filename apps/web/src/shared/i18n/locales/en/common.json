@@ -93,9 +93,16 @@
     "notifications": "Show in-game notifications",
     "open": "Settings",
     "sound": "Sound effects",
-    "soundVolume": "Volume",
+    "soundVolume": "Effects volume",
     "music": "Music",
-    "musicHint": "The soundtrack streams from YouTube (needs internet)."
+    "musicHint": "The soundtrack streams from YouTube (needs internet).",
+    "musicTrack": "Track",
+    "shuffle": "Shuffle",
+    "musicVolume": "Music volume",
+    "musicOn": "Turn music on",
+    "musicOff": "Turn music off",
+    "nowPlaying": "Now playing:",
+    "nextTrack": "Next track"
   },
   "deckBuilder": {
     "chooseLeader": "Choose your leader",
