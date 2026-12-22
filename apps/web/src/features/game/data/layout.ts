@@ -27,14 +27,14 @@ export const WIDE_LAYOUT: BoardLayout = {
   },
   rows: {
     top: {
-      siege: [ROW_X, 5, ROW_W, ROW_H],
-      ranged: [ROW_X, 138, ROW_W, ROW_H],
-      close: [ROW_X, 271, ROW_W, ROW_H],
+      siege: [ROW_X, 3, ROW_W, ROW_H],
+      ranged: [ROW_X, 135, ROW_W, ROW_H],
+      close: [ROW_X, 272, ROW_W, ROW_H],
     },
     bottom: {
-      close: [ROW_X, 422, ROW_W, ROW_H],
-      ranged: [ROW_X, 555, ROW_W, ROW_H],
-      siege: [ROW_X, 688, ROW_W, ROW_H],
+      close: [ROW_X, 421, ROW_W, ROW_H],
+      ranged: [ROW_X, 554, ROW_W, ROW_H],
+      siege: [ROW_X, 689, ROW_W, ROW_H],
     },
   },
   rowCoins: {

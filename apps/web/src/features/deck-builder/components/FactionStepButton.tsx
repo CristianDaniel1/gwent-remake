@@ -14,7 +14,7 @@ export const FactionStepButton = ({ direction, name, label, onClick }: FactionSt
     title={label}
     onClick={onClick}
     className={cn(
-      'flex cursor-pointer items-center gap-[1cqw] text-body-lg leading-none whitespace-nowrap text-tan/60 transition-colors hover:text-gold-light',
+      'flex cursor-pointer items-center gap-[1cqw] text-body-lg leading-none whitespace-nowrap text-tan/60 transition-colors hover:text-gold-light upright:px-[0.5cqw] upright:py-[0.7cqw]',
       direction === 'previous' ? 'justify-self-end' : 'flex-row-reverse justify-self-start',
     )}
   >

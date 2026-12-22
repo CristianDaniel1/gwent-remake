@@ -1,4 +1,5 @@
 import { defOf, type GameState } from '@gwent/engine';
+import { X } from 'lucide-react';
 import { AnimatePresence, m } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import { useUpright } from '@/shared/hooks/useUpright';
@@ -50,7 +51,10 @@ export const UprightCardPreview = ({ state, primaryAction }: UprightCardPreviewP
               }
             />
           </div>
-          <div aria-live="polite" className="max-h-full min-w-0 flex-1 overflow-y-auto">
+          <div
+            aria-live="polite"
+            className="min-w-0 flex-1 content-center-safe self-stretch overflow-y-auto"
+          >
             <p className="text-body-lg leading-tight text-gold-light">{text.name}</p>
             {text.abilities.map((ability) => (
               <p
@@ -70,8 +74,13 @@ export const UprightCardPreview = ({ state, primaryAction }: UprightCardPreviewP
                 {translate(PRIMARY_ACTION_LABELS[primaryAction.kind])}
               </Button>
             )}
-            <Button className="px-[1cqw] text-body" onClick={clearSelected}>
-              {translate('match.cancel')}
+            <Button
+              aria-label={translate('match.cancel')}
+              title={translate('match.cancel')}
+              className="flex h-[3cqw] min-w-[3.4cqw] items-center justify-center px-0 before:hidden after:hidden"
+              onClick={clearSelected}
+            >
+              <X aria-hidden className="size-[1.7cqw]" />
             </Button>
           </div>
         </m.aside>

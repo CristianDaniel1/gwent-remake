@@ -26,23 +26,23 @@ export const FactionSwitcher = ({ faction, onFaction, onPick }: FactionSwitcherP
   };
 
   return (
-    <div className="flex flex-col items-center gap-[0.5cqw] pt-[1.3cqw] upright:pt-[4.6cqw]">
-      <div className="grid w-[64cqw] grid-cols-[1fr_auto_1fr] items-center gap-[5.5cqw] upright:w-full upright:gap-[4.4cqw]">
+    <div className="flex flex-col items-center gap-[0.5cqw] pt-[1.3cqw] upright:w-full upright:pt-[4.6cqw]">
+      <div className="grid w-[64cqw] grid-cols-[1fr_auto_1fr] items-center gap-[5.5cqw] upright:w-full upright:grid-cols-[auto_1fr_auto] upright:gap-0">
         <FactionStepButton
           direction="previous"
           name={factionText(previous)}
           label={translate('deck.previousFaction', { faction: factionText(previous) })}
           onClick={() => change(previous)}
         />
-        <div className="relative">
+        <div className="relative upright:flex upright:items-center upright:justify-self-center">
           <FactionShield
             faction={faction}
-            className="absolute top-1/2 right-full mr-[0.8cqw] size-[3cqw] -translate-y-1/2"
+            className="absolute top-1/2 right-full mr-[0.8cqw] size-[3cqw] -translate-y-1/2 upright:static upright:size-[2.6cqw] upright:translate-y-0"
           />
           <span className="absolute bottom-full left-1/2 mb-[0.35cqw] -translate-x-1/2 eyebrow leading-none">
             {translate('deck.faction')}
           </span>
-          <h1 className="page-title text-[2.1cqw] leading-none whitespace-nowrap">
+          <h1 className="page-title text-[2.1cqw] leading-none whitespace-nowrap upright:text-[1.8cqw] upright:whitespace-normal">
             {factionText(faction)}
           </h1>
         </div>

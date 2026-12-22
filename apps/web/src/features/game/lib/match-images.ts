@@ -12,13 +12,13 @@ const MATCH_ICONS = [
   'end_draw',
 ];
 
-/** URLs of the card art, the large overlays and the smoke textures a match can show. */
+/** URLs of the notices, the large overlays, the card art and the smoke textures a match can show, the first needed first. */
 export const matchImages = (state: GameState): string[] => {
   const images = new Set(Object.values(state.cards).map((card) => getCardDef(card.defId).image));
   const icons = new Set([...Object.values(NOTICE_ICONS), ...MATCH_ICONS]);
   return [
-    ...[...images].flatMap((image) => [assets.cardSm(image), assets.cardLg(image)]),
     ...[...icons].map((icon) => assets.icon(icon)),
+    ...[...images].flatMap((image) => [assets.cardSm(image), assets.cardLg(image)]),
     ...SMOKE_TEXTURES.map((texture) => assets.fx(texture)),
   ];
 };

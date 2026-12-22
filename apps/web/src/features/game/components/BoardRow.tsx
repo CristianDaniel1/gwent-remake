@@ -56,7 +56,10 @@ export const BoardRow = ({
         {score.total}
       </div>
 
-      <div style={boxIn(rowFrame, rowParts.special)} className="flex items-center justify-center">
+      <div
+        style={boxIn(rowFrame, rowParts.special)}
+        className="flex items-end justify-center upright:items-center"
+      >
         {special && (
           <BoardCard state={state} id={special} details={{ title: rowName, cardIds: [special] }} />
         )}
@@ -67,6 +70,7 @@ export const BoardRow = ({
 
       <div style={boxIn(rowFrame, rowParts.cards)}>
         <CardStrip
+          className="items-end upright:items-center"
           items={score.cards}
           getKey={(card) => card.id}
           renderItem={(card) => (

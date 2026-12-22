@@ -9,6 +9,11 @@ describe('coin toss notices', () => {
     }
   });
 
+  it('flips the coin for every notice of who starts, tossed or chosen', () => {
+    for (const key of ['me-coin', 'op-coin', 'me-first', 'op-first'])
+      expect(COIN_TOSS_FACES[key]).toBeDefined();
+  });
+
   it('crops every coin face', () => {
     for (const faces of Object.values(COIN_TOSS_FACES)) {
       expect(COIN_CROPS[faces?.up ?? '']).toBeDefined();
