@@ -1,19 +1,20 @@
-import { PREMADE_DECKS, type DeckList } from '@gwent/engine';
+import type { DeckList } from '@gwent/engine';
 import type { DeckRecord } from '@gwent/shared';
 import { screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { TEST_DECKS } from '@/test/decks';
 import { mockSignedIn, mockSignedOut, TEST_PROFILE } from '@/test/account';
 import { apiServer, http, HttpResponse } from '@/test/msw';
 import { renderWithProviders } from '@/test/render';
 import { ServerDecksModal } from './ServerDecksModal';
 
 const PASSWORD = 'witcher-password';
-const deck = PREMADE_DECKS[0] as DeckList;
+const deck = TEST_DECKS.p1;
 
-const fillAccountForm = async () => {
-  await userEvent.type(await screen.findByLabelText('Nome de usuário'), 'Ciri');
-  await userEvent.type(screen.getByLabelText('Senha'), PASSWORD);
+const fillAccountForm = async (user: UserEvent) => {
+  await user.type(await screen.findByLabelText('Nome de usuário'), 'Ciri');
+  await user.type(screen.getByLabelText('Senha'), PASSWORD);
 };
 
 describe('server decks', () => {
@@ -23,18 +24,20 @@ describe('server decks', () => {
   });
 
   it('signs in from the decks window when nobody is signed in', async () => {
+    const user = userEvent.setup();
     mockSignedOut();
     apiServer.use(
       http.post('*/api/auth/login', () => HttpResponse.json(TEST_PROFILE)),
       http.get('*/api/profiles/:id/decks', () => HttpResponse.json([])),
     );
     renderWithProviders(<ServerDecksModal current={deck} onLoad={vi.fn()} onClose={vi.fn()} />);
-    await fillAccountForm();
-    await userEvent.click(screen.getByRole('button', { name: 'Entrar' }));
+    await fillAccountForm(user);
+    await user.click(screen.getByRole('button', { name: 'Entrar' }));
     expect(await screen.findByText('Conectado como Ciri')).toBeInTheDocument();
   });
 
   it('saves the current deck and loads a deck from the server', async () => {
+    const user = userEvent.setup();
     mockSignedIn();
     const saved: DeckRecord[] = [];
     apiServer.use(
@@ -53,9 +56,9 @@ describe('server decks', () => {
     const onLoad = vi.fn();
     renderWithProviders(<ServerDecksModal current={deck} onLoad={onLoad} onClose={vi.fn()} />);
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Salvar baralho atual' }));
+    await user.click(await screen.findByRole('button', { name: 'Salvar baralho atual' }));
     expect(await screen.findByText('Baralho salvo no servidor')).toBeInTheDocument();
-    await userEvent.click(await screen.findByRole('button', { name: 'Carregar' }));
+    await user.click(await screen.findByRole('button', { name: 'Carregar' }));
     expect(onLoad).toHaveBeenCalledWith(deck);
   });
 
@@ -67,6 +70,7 @@ describe('server decks', () => {
   });
 
   it('tells when a deck cannot be deleted and keeps it in the list', async () => {
+    const user = userEvent.setup();
     mockSignedIn();
     const record: DeckRecord = {
       id: '22222222-2222-4222-8222-222222222222',
@@ -80,8 +84,8 @@ describe('server decks', () => {
     );
     renderWithProviders(<ServerDecksModal current={deck} onLoad={vi.fn()} onClose={vi.fn()} />);
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Excluir: Meu baralho' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Excluir' }));
+    await user.click(await screen.findByRole('button', { name: 'Excluir: Meu baralho' }));
+    await user.click(screen.getByRole('button', { name: 'Excluir' }));
     expect(await screen.findByRole('alert')).toBeInTheDocument();
     expect(screen.getByText('Excluir "Meu baralho"?')).toBeInTheDocument();
   });

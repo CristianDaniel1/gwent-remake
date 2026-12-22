@@ -1,16 +1,11 @@
-import {
-  createGame,
-  getLegalActions,
-  PREMADE_DECKS,
-  randomFrom,
-  type DeckList,
-} from '@gwent/engine';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createGame, getLegalActions, randomFrom } from '@gwent/engine';
+import { describe, expect, it, vi } from 'vitest';
+import { TEST_DECKS } from '@/test/decks';
 import { thinkBotMove } from './think';
 
 const { state } = createGame({
   seed: 1,
-  decks: { p1: PREMADE_DECKS[0] as DeckList, p2: PREMADE_DECKS[2] as DeckList },
+  decks: TEST_DECKS,
 });
 
 class BrokenWorker {
@@ -20,11 +15,6 @@ class BrokenWorker {
     queueMicrotask(() => this.onerror?.(new ErrorEvent('error', { message: 'worker crashed' })));
   }
 }
-
-afterEach(() => {
-  vi.unstubAllGlobals();
-  vi.restoreAllMocks();
-});
 
 describe('thinkBotMove', () => {
   it('thinks on the main thread when the worker of the hard bot crashes', async () => {

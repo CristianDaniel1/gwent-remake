@@ -41,12 +41,13 @@ describe('HistoryPage', () => {
   });
 
   it('shows an error when the opened replay file is invalid', async () => {
+    const user = userEvent.setup();
     mockSignedIn();
     apiServer.use(http.get('*/api/profiles/:id/matches', () => HttpResponse.json([])));
     const { container } = renderWithProviders(<HistoryPage />);
     const input = container.querySelector<HTMLInputElement>('input[type=file]');
     if (!input) throw new Error('no file input');
-    await userEvent.upload(input, new File(['{}'], 'replay.json', { type: 'application/json' }));
+    await user.upload(input, new File(['{}'], 'replay.json', { type: 'application/json' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Esse arquivo não é um replay válido.',
     );

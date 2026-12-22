@@ -2,16 +2,10 @@ import type { AchievementStatus, PlayerStats } from '@gwent/shared';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
+import { mockSignedIn, mockSignedOut } from '@/test/account';
 import { apiServer, http, HttpResponse } from '@/test/msw';
 import { renderWithProviders } from '@/test/render';
 import { AchievementsPage } from './AchievementsPage';
-
-const PROFILE = {
-  id: '11111111-1111-4111-8111-111111111111',
-  name: 'Ciri',
-  username: 'ciri',
-  createdAt: '2026-01-01T00:00:00.000Z',
-};
 
 const ACHIEVEMENTS: AchievementStatus[] = [
   { id: 'first-win', progress: 1, goal: 1, unlockedAt: '2026-11-22T10:00:00.000Z' },
@@ -35,13 +29,14 @@ const STATS: PlayerStats = {
   averageCardsPlayed: 9,
 };
 
-const online = (signedIn: boolean) =>
+const online = (signedIn: boolean) => {
+  if (signedIn) mockSignedIn();
+  else mockSignedOut();
   apiServer.use(
-    http.get('*/api/health', () => HttpResponse.json({ status: 'ok' })),
-    http.get('*/api/auth/session', () => HttpResponse.json(signedIn ? { profile: PROFILE } : {})),
     http.get('*/api/profiles/:id/achievements', () => HttpResponse.json(ACHIEVEMENTS)),
     http.get('*/api/profiles/:id/stats', () => HttpResponse.json(STATS)),
   );
+};
 
 describe('AchievementsPage', () => {
   it('lists the unlocked achievements and the progress of the others', async () => {
@@ -56,20 +51,22 @@ describe('AchievementsPage', () => {
   });
 
   it('groups the achievements and filters the unlocked ones', async () => {
+    const user = userEvent.setup();
     online(true);
     renderWithProviders(<AchievementsPage />);
     expect(await screen.findByRole('region', { name: 'Gerais' })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Reinos do Norte' })).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('button', { name: /^Obtidas/ }));
+    await user.click(screen.getByRole('button', { name: /^Obtidas/ }));
     expect(screen.getByRole('listitem', { name: 'Primeira vitória' })).toBeInTheDocument();
     expect(screen.queryByRole('listitem', { name: 'Veterano do Norte' })).not.toBeInTheDocument();
   });
 
   it('shows the statistics in their tab', async () => {
+    const user = userEvent.setup();
     online(true);
     renderWithProviders(<AchievementsPage />);
-    await userEvent.click(await screen.findByRole('tab', { name: 'Estatísticas' }));
+    await user.click(await screen.findByRole('tab', { name: 'Estatísticas' }));
     const overview = await screen.findByLabelText('Resumo das partidas');
     expect(overview).toHaveTextContent('Partidas3');
     expect(overview).toHaveTextContent('Aproveitamento67%');

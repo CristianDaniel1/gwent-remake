@@ -1,13 +1,6 @@
-import {
-  createGame,
-  defOf,
-  PREMADE_DECKS,
-  type CardInstanceId,
-  type DeckList,
-  type GameEvent,
-  type Zone,
-} from '@gwent/engine';
+import { createGame, defOf, type CardInstanceId, type GameEvent, type Zone } from '@gwent/engine';
 import { describe, expect, it } from 'vitest';
+import { TEST_DECKS } from '@/test/decks';
 import {
   animationsFrom,
   arrivals,
@@ -20,37 +13,37 @@ import {
 
 const { state: initial } = createGame({
   seed: 1,
-  decks: { p1: PREMADE_DECKS[0] as DeckList, p2: PREMADE_DECKS[2] as DeckList },
+  decks: TEST_DECKS,
 });
 
 const board = () => {
   const state = structuredClone(initial);
-  const [action, right, card] = state.players.p1.hand as unknown as [
+  const [unit, neighbour, special] = state.players.p1.hand as unknown as [
     CardInstanceId,
     CardInstanceId,
     CardInstanceId,
   ];
   state.players.p1.hand = state.players.p1.hand.slice(3);
-  state.players.p1.rows.close.units = [action, right];
-  state.players.p1.rows.ranged.special = card;
-  return { state, a: action, b: right, c: card };
+  state.players.p1.rows.close.units = [unit, neighbour];
+  state.players.p1.rows.ranged.special = special;
+  return { state, unit, special };
 };
 
 describe('move animations', () => {
   it('shows the ability icon over the card that triggered it', () => {
-    const { state, a: action } = board();
+    const { state, unit } = board();
     const result = animationsFrom(
-      [{ type: 'ABILITY_TRIGGERED', ability: 'spy', player: 'p1', cardId: action }],
+      [{ type: 'ABILITY_TRIGGERED', ability: 'spy', player: 'p1', cardId: unit }],
       state,
     );
-    expect(result.cards).toEqual({ [action]: 'spy' });
+    expect(result.cards).toEqual({ [unit]: 'spy' });
     expect(result.rows).toEqual([]);
   });
 
   it("raises the medic smoke from its side's grave, not over the card", () => {
-    const { state, a: action } = board();
+    const { state, unit } = board();
     const result = animationsFrom(
-      [{ type: 'ABILITY_TRIGGERED', ability: 'medic', player: 'p1', cardId: action }],
+      [{ type: 'ABILITY_TRIGGERED', ability: 'medic', player: 'p1', cardId: unit }],
       state,
     );
     expect(result.graves).toEqual(['p1']);
@@ -58,9 +51,9 @@ describe('move animations', () => {
   });
 
   it('lets the sun shine when the weather is cleared', () => {
-    const { state, c: card } = board();
+    const { state, special } = board();
     const result = animationsFrom(
-      [{ type: 'ABILITY_TRIGGERED', ability: 'clear', player: 'p1', cardId: card }],
+      [{ type: 'ABILITY_TRIGGERED', ability: 'clear', player: 'p1', cardId: special }],
       state,
     );
     expect(result.sunlight).toBe(true);
@@ -94,18 +87,18 @@ describe('move animations', () => {
   });
 
   it("lights the whole row for the Commander's Horn, also from the special slot", () => {
-    const { state, c: card } = board();
+    const { state, special } = board();
     const result = animationsFrom(
-      [{ type: 'ABILITY_TRIGGERED', ability: 'horn', player: 'p1', cardId: card }],
+      [{ type: 'ABILITY_TRIGGERED', ability: 'horn', player: 'p1', cardId: special }],
       state,
     );
     expect(result.rows).toEqual([{ side: 'p1', row: 'ranged', anim: 'horn' }]);
   });
 
   it('ignores abilities without an animation', () => {
-    const { state, a: action } = board();
+    const { state, unit } = board();
     const result = animationsFrom(
-      [{ type: 'ABILITY_TRIGGERED', ability: 'decoy', player: 'p1', cardId: action }],
+      [{ type: 'ABILITY_TRIGGERED', ability: 'decoy', player: 'p1', cardId: unit }],
       state,
     );
     expect(hasAnimations(result)).toBe(false);
@@ -132,11 +125,11 @@ describe('move animations', () => {
   });
 
   it("spotlights only the opponent's card", () => {
-    const { state, a: action } = board();
+    const { state, unit } = board();
     const played = (player: 'p1' | 'p2'): GameEvent[] => [
-      { type: 'CARD_PLAYED', player, cardId: action } as GameEvent,
+      { type: 'CARD_PLAYED', player, cardId: unit } as GameEvent,
     ];
-    expect(opponentReveal(played('p2'), 'p1', state)).toBe(action);
+    expect(opponentReveal(played('p2'), 'p1', state)).toBe(unit);
     expect(opponentReveal(played('p1'), 'p1', state)).toBeNull();
   });
 
@@ -162,13 +155,9 @@ describe('move animations', () => {
 describe('cards flying to and from the piles', () => {
   const cards = () => {
     const state = structuredClone(initial);
-    const [first, second, third] = state.players.p1.hand as unknown as [
-      CardInstanceId,
-      CardInstanceId,
-      CardInstanceId,
-    ];
-    state.players.p1.hand = state.players.p1.hand.slice(3);
-    return { state, x: first, y: second, z: third };
+    const [first, second] = state.players.p1.hand as [CardInstanceId, CardInstanceId];
+    state.players.p1.hand = state.players.p1.hand.slice(2);
+    return { state, first, second };
   };
   const move = (
     cardId: CardInstanceId,
@@ -182,43 +171,43 @@ describe('cards flying to and from the piles', () => {
 
   it('flies a card revived from deep in the grave to its row', () => {
     const before = cards();
-    before.state.players.p1.grave = [before.x, before.y];
+    before.state.players.p1.grave = [before.first, before.second];
     const after = structuredClone(before.state);
-    after.players.p1.grave = [before.y];
-    after.players.p1.rows.close.units = [before.x];
+    after.players.p1.grave = [before.second];
+    after.players.p1.rows.close.units = [before.first];
 
-    const events = [move(before.x, grave, row)];
+    const events = [move(before.first, grave, row)];
     expect(arrivals(events, before.state, after, 'p1', null)).toEqual([
-      { cardId: before.x, zone: grave },
+      { cardId: before.first, zone: grave },
     ]);
-    expect(arrivals(events, before.state, after, 'p1', before.x)).toEqual([]);
+    expect(arrivals(events, before.state, after, 'p1', before.first)).toEqual([]);
   });
 
   it('does not duplicate the top card of the grave (it is already drawn)', () => {
     const before = cards();
-    before.state.players.p1.grave = [before.y, before.x];
+    before.state.players.p1.grave = [before.second, before.first];
     const after = structuredClone(before.state);
-    after.players.p1.grave = [before.y];
-    after.players.p1.rows.close.units = [before.x];
-    expect(arrivals([move(before.x, grave, row)], before.state, after, 'p1', null)).toEqual([]);
+    after.players.p1.grave = [before.second];
+    after.players.p1.rows.close.units = [before.first];
+    expect(arrivals([move(before.first, grave, row)], before.state, after, 'p1', null)).toEqual([]);
   });
 
   it("flies drawn cards from the deck to the human's hand, not to the opponent's", () => {
-    const { state, x: left } = cards();
+    const { state, first: drawn } = cards();
     const after = structuredClone(state);
-    after.players.p1.hand = [left, ...after.players.p1.hand];
+    after.players.p1.hand = [drawn, ...after.players.p1.hand];
     expect(
       arrivals(
-        [move(left, deck, { kind: 'hand', player: 'p1' }, 'draw')],
+        [move(drawn, deck, { kind: 'hand', player: 'p1' }, 'draw')],
         state,
         after,
         'p1',
         null,
       ),
-    ).toEqual([{ cardId: left, zone: deck }]);
+    ).toEqual([{ cardId: drawn, zone: deck }]);
     expect(
       arrivals(
-        [move(left, deck, { kind: 'hand', player: 'p1' }, 'draw')],
+        [move(drawn, deck, { kind: 'hand', player: 'p1' }, 'draw')],
         state,
         after,
         'p2',
@@ -228,10 +217,10 @@ describe('cards flying to and from the piles', () => {
   });
 
   it('flies cards buried in the grave from the board, but not the new top card', () => {
-    const { state, x: left, y: top } = cards();
+    const { state, first: buried, second: top } = cards();
     const after = structuredClone(state);
-    after.players.p1.grave = [left, top];
-    const events = [move(left, row, grave, 'destroy'), move(top, row, grave, 'destroy')];
-    expect(departures(events, after, 'p1')).toEqual([{ cardId: left, zone: grave }]);
+    after.players.p1.grave = [buried, top];
+    const events = [move(buried, row, grave, 'destroy'), move(top, row, grave, 'destroy')];
+    expect(departures(events, after, 'p1')).toEqual([{ cardId: buried, zone: grave }]);
   });
 });

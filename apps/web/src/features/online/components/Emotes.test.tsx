@@ -65,30 +65,33 @@ describe('online store emotes', () => {
 
 describe('EmoteMenu', () => {
   it('sends the chosen reaction and blocks the next one for a moment', async () => {
+    const user = userEvent.setup();
     const sendEmote = vi.fn<typeof initial.sendEmote>().mockResolvedValue(true);
     useOnlineStore.setState({ sendEmote });
     renderWithProviders(<EmoteMenu />);
 
-    await userEvent.click(screen.getByRole('button', { name: 'Reações' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Obrigado!' }));
+    await user.click(screen.getByRole('button', { name: 'Reações' }));
+    await user.click(screen.getByRole('button', { name: 'Obrigado!' }));
     expect(sendEmote).toHaveBeenCalledWith('thanks');
     expect(screen.queryByRole('button', { name: 'Obrigado!' })).not.toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Reações' }));
+    await user.click(screen.getByRole('button', { name: 'Reações' }));
     expect(screen.getByRole('button', { name: 'Olá!' })).toBeDisabled();
   });
 
   it('mutes the opponent from the menu', async () => {
+    const user = userEvent.setup();
     renderWithProviders(<EmoteMenu />);
-    await userEvent.click(screen.getByRole('button', { name: 'Reações' }));
-    await userEvent.click(screen.getByRole('checkbox', { name: 'Silenciar oponente' }));
+    await user.click(screen.getByRole('button', { name: 'Reações' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Silenciar oponente' }));
     expect(useOnlineStore.getState().opponentMuted).toBe(true);
   });
 
   it('closes the menu with Escape', async () => {
+    const user = userEvent.setup();
     renderWithProviders(<EmoteMenu />);
-    await userEvent.click(screen.getByRole('button', { name: 'Reações' }));
-    await userEvent.keyboard('{Escape}');
+    await user.click(screen.getByRole('button', { name: 'Reações' }));
+    await user.keyboard('{Escape}');
     expect(screen.queryByRole('group', { name: 'Reações' })).not.toBeInTheDocument();
   });
 });

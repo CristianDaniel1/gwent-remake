@@ -1,43 +1,21 @@
-import {
-  applyAction,
-  chooseAiAction,
-  createGame,
-  PLAYER_IDS,
-  PREMADE_DECKS,
-  randomFrom,
-  type DeckList,
-  type GameAction,
-} from '@gwent/engine';
 import { REPLAY_FILE_VERSION, type ReplayFile } from '@gwent/shared';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
+import { TEST_DECKS } from '@/test/decks';
+import { playBotMatch } from '@/test/match';
 import { renderWithProviders } from '@/test/render';
 import { parseReplayFile } from '@/shared/lib/replay-file';
 import { ReplayPage } from './ReplayPage';
 
-const decks = { p1: PREMADE_DECKS[0] as DeckList, p2: PREMADE_DECKS[2] as DeckList };
-
-const replayFile = (seed: number): ReplayFile => {
-  let { state } = createGame({ seed, decks });
-  const random = randomFrom({ state: seed });
-  const actions: GameAction[] = [];
-  while (state.phase !== 'gameOver') {
-    const action = PLAYER_IDS.map((player) => chooseAiAction(state, player, random)).find(Boolean)!;
-    const result = applyAction(state, action);
-    if (!result.ok) throw new Error(result.error.code);
-    state = result.state;
-    actions.push(action);
-  }
-  return {
-    version: REPLAY_FILE_VERSION,
-    seed,
-    decks,
-    actions,
-    side: 'p1',
-    names: { p1: 'Geralt', p2: '' },
-  };
-};
+const replayFile = (seed: number): ReplayFile => ({
+  version: REPLAY_FILE_VERSION,
+  seed,
+  decks: TEST_DECKS,
+  actions: playBotMatch({ seed, decks: TEST_DECKS }).actions,
+  side: 'p1',
+  names: { p1: 'Geralt', p2: '' },
+});
 
 const renderReplay = (state: unknown) =>
   renderWithProviders(<ReplayPage />, {
@@ -46,6 +24,7 @@ const renderReplay = (state: unknown) =>
 
 describe('ReplayPage', () => {
   it('starts at the beginning and steps through the moves with captions', async () => {
+    const user = userEvent.setup();
     const replay = replayFile(8);
     renderReplay(replay);
     const total = replay.actions.length;
@@ -53,16 +32,17 @@ describe('ReplayPage', () => {
     expect(screen.getByRole('region', { name: 'Geralt' })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Computador' })).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Próxima jogada' }));
+    await user.click(screen.getByRole('button', { name: 'Próxima jogada' }));
     expect(screen.getByText(`Jogada 1/${total}`)).toBeInTheDocument();
     expect(screen.getByRole('status', { name: '' })).toHaveTextContent(/Geralt|Computador/);
     expect(screen.getByText(/^O bot faria: /)).toBeInTheDocument();
   });
 
   it('jumps to the end and shows the result', async () => {
+    const user = userEvent.setup();
     const replay = replayFile(8);
     renderReplay(replay);
-    await userEvent.click(screen.getByRole('button', { name: 'Fim' }));
+    await user.click(screen.getByRole('button', { name: 'Fim' }));
     expect(
       screen.getByText(`Jogada ${replay.actions.length}/${replay.actions.length}`),
     ).toBeInTheDocument();
@@ -70,13 +50,14 @@ describe('ReplayPage', () => {
   });
 
   it('swaps the side shown at the bottom', async () => {
+    const user = userEvent.setup();
     renderReplay(replayFile(8));
     const panels = () => screen.getAllByRole('region', { name: /Geralt|Computador/ });
     expect(panels().map((panel) => panel.getAttribute('aria-label'))).toEqual([
       'Computador',
       'Geralt',
     ]);
-    await userEvent.click(screen.getByRole('button', { name: 'Ver do lado de Computador' }));
+    await user.click(screen.getByRole('button', { name: 'Ver do lado de Computador' }));
     expect(panels().map((panel) => panel.getAttribute('aria-label'))).toEqual([
       'Geralt',
       'Computador',

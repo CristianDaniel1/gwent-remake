@@ -3,16 +3,10 @@ import type { Collection } from '@gwent/shared';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
+import { mockSignedIn, mockSignedOut } from '@/test/account';
 import { apiServer, http, HttpResponse } from '@/test/msw';
 import { renderWithProviders } from '@/test/render';
 import { CollectionPage } from './CollectionPage';
-
-const PROFILE = {
-  id: '11111111-1111-4111-8111-111111111111',
-  name: 'Ciri',
-  username: 'ciri',
-  createdAt: '2026-01-01T00:00:00.000Z',
-};
 
 const COLLECTION: Collection = {
   cards: [...STARTER_COLLECTION],
@@ -25,18 +19,18 @@ const COLLECTION: Collection = {
   },
 };
 
-const online = (signedIn: boolean) =>
-  apiServer.use(
-    http.get('*/api/health', () => HttpResponse.json({ status: 'ok' })),
-    http.get('*/api/auth/session', () => HttpResponse.json(signedIn ? { profile: PROFILE } : {})),
-    http.get('*/api/profiles/:id/collection', () => HttpResponse.json(COLLECTION)),
-  );
+const online = (signedIn: boolean) => {
+  if (signedIn) mockSignedIn();
+  else mockSignedOut();
+  apiServer.use(http.get('*/api/profiles/:id/collection', () => HttpResponse.json(COLLECTION)));
+};
 
 describe('CollectionPage', () => {
   it('shows the next card and the wins left in each faction track', async () => {
+    const user = userEvent.setup();
     online(true);
     renderWithProviders(<CollectionPage />);
-    await userEvent.click(await screen.findByRole('tab', { name: 'Trilhas e recompensas' }));
+    await user.click(await screen.findByRole('tab', { name: 'Trilhas e recompensas' }));
     const realms = await screen.findByRole('region', { name: 'Reinos do Norte' });
     const firstCard = findCardDef(rewardTrack('realms')[0] ?? -1);
     if (!firstCard) throw new Error('empty realms track');
@@ -58,6 +52,7 @@ describe('CollectionPage', () => {
   });
 
   it('lists only the cards the account owns, by faction', async () => {
+    const user = userEvent.setup();
     online(true);
     renderWithProviders(<CollectionPage />);
     const realms = await screen.findByRole('list', { name: 'Reinos do Norte' });
@@ -66,14 +61,15 @@ describe('CollectionPage', () => {
     );
     expect(within(realms).getAllByRole('listitem')).toHaveLength(owned.length);
 
-    await userEvent.click(screen.getByRole('button', { name: 'Neutras' }));
+    await user.click(screen.getByRole('button', { name: 'Neutras' }));
     expect(await screen.findByRole('list', { name: 'Neutras' })).toBeInTheDocument();
   });
 
   it('keeps the special and weather cards in their own filter', async () => {
+    const user = userEvent.setup();
     online(true);
     renderWithProviders(<CollectionPage />);
-    await userEvent.click(await screen.findByRole('button', { name: 'Especiais' }));
+    await user.click(await screen.findByRole('button', { name: 'Especiais' }));
     const specials = await screen.findByRole('list', { name: 'Especiais' });
     const owned = allCardDefs().filter(
       (def) =>
@@ -84,24 +80,26 @@ describe('CollectionPage', () => {
   });
 
   it('opens a card with its copies and abilities', async () => {
+    const user = userEvent.setup();
     online(true);
     renderWithProviders(<CollectionPage />);
     const realms = await screen.findByRole('list', { name: 'Reinos do Norte' });
     const [first] = within(realms).getAllByRole('button');
     if (!first) throw new Error('no realms card');
-    await userEvent.click(first);
+    await user.click(first);
     const viewer = await screen.findByRole('dialog', { name: 'Minhas cartas' });
     expect(within(viewer).getByText(/^Você tem \d+ cópias?$/)).toBeInTheDocument();
   });
 
   it('opens a missing hero over the whole page, outside the scrolling panel', async () => {
+    const user = userEvent.setup();
     online(true);
     renderWithProviders(<CollectionPage />);
-    await userEvent.click(await screen.findByRole('tab', { name: 'Trilhas e recompensas' }));
+    await user.click(await screen.findByRole('tab', { name: 'Trilhas e recompensas' }));
     const missing = screen.getByRole('region', { name: 'Heróis e líderes especiais' });
     const [first] = within(missing).getAllByRole('button');
     if (!first) throw new Error('no missing hero');
-    await userEvent.click(first);
+    await user.click(first);
     const viewer = await screen.findByRole('dialog', { name: 'Heróis e líderes especiais' });
     expect(within(viewer).getByText('Você ainda não tem esta carta')).toBeInTheDocument();
     expect(missing.contains(viewer)).toBe(false);

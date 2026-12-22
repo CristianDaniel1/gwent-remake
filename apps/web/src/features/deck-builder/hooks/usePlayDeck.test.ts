@@ -1,5 +1,5 @@
 import { waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { useSettingsStore } from '@/features/settings';
 import { mockSignedIn, mockSignedOut } from '@/test/account';
 import { renderHookWithProviders } from '@/test/render';
@@ -9,10 +9,6 @@ import { usePlayDeck } from './usePlayDeck';
 const initial = useDecksStore.getState();
 
 beforeEach(() => useDecksStore.setState(initial, true));
-afterEach(() => {
-  useSettingsStore.getState().update({ cardMode: 'free' });
-  localStorage.clear();
-});
 
 describe('usePlayDeck', () => {
   it('uses the free deck even when the campaign left the collection deck being edited', () => {

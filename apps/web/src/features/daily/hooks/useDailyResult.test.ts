@@ -1,15 +1,9 @@
-import {
-  applyAction,
-  chooseAiAction,
-  createGame,
-  PLAYER_IDS,
-  randomFrom,
-  type GameAction,
-  type GameState,
-} from '@gwent/engine';
+import type { GameAction, GameState } from '@gwent/engine';
 import { dailyChallenge, dailyScore } from '@gwent/shared';
 import { waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
+import { playBotMatch } from '@/test/match';
+import { mockSignedIn } from '@/test/account';
 import { apiServer, http, HttpResponse } from '@/test/msw';
 import { renderHookWithProviders } from '@/test/render';
 import { useDailyProgressStore } from '../store/daily-progress.store';
@@ -28,20 +22,8 @@ afterEach(() => useDailyProgressStore.setState(initial, true));
 const playDaily = (winner: 'p1' | 'p2') => {
   const { seed, decks, mutators } = dailyChallenge(DATE);
   for (let botSeed = 1; botSeed < 100; botSeed++) {
-    let { state } = createGame({ seed, decks, mutators });
-    const random = randomFrom({ state: botSeed });
-    const actions: GameAction[] = [];
-    while (state.phase !== 'gameOver') {
-      const action = PLAYER_IDS.map((player) => chooseAiAction(state, player, random)).find(
-        Boolean,
-      );
-      if (!action) throw new Error('nobody can act');
-      const result = applyAction(state, action);
-      if (!result.ok) throw new Error(result.error.code);
-      state = result.state;
-      actions.push(action);
-    }
-    if (state.result === winner) return { state, actions };
+    const played = playBotMatch({ seed, decks, mutators, botSeed });
+    if (played.state.result === winner) return played;
   }
   throw new Error(`no ${winner} win found`);
 };
@@ -85,18 +67,8 @@ describe('useDailyResult', () => {
   it('sends a win to the ranking once when the player is signed in', async () => {
     const { state, actions } = playDaily('p1');
     let sent = 0;
+    mockSignedIn();
     apiServer.use(
-      http.get('*/api/health', () => HttpResponse.json({ status: 'ok' })),
-      http.get('*/api/auth/session', () =>
-        HttpResponse.json({
-          profile: {
-            id: '11111111-1111-4111-8111-111111111111',
-            name: 'Ciri',
-            username: 'ciri',
-            createdAt: '2026-01-01T00:00:00.000Z',
-          },
-        }),
-      ),
       http.post('*/api/daily/:date/entries', () => {
         sent += 1;
         return HttpResponse.json({ date: DATE, entries: [] });

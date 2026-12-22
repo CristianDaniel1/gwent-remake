@@ -12,6 +12,5 @@ describe('preloadImages', () => {
     preloadImages(['/b.webp', '/c.webp']);
 
     expect(requested).toEqual(['/a.webp', '/b.webp', '/c.webp']);
-    vi.restoreAllMocks();
   });
 });

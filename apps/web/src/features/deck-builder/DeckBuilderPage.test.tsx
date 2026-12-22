@@ -2,7 +2,8 @@ import { deckStats, FACTIONS, leadersOf, rewardTrack, STARTER_COLLECTION } from 
 import { encodeDeckCode } from '@gwent/shared';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { mockSignedIn } from '@/test/account';
 import { useSettingsStore } from '@/features/settings';
 import { apiServer, http, HttpResponse } from '@/test/msw';
 import { renderWithProviders } from '@/test/render';
@@ -13,22 +14,11 @@ const initial = useDecksStore.getState();
 const currentDeck = () => selectCurrentDeck(useDecksStore.getState());
 
 beforeEach(() => useDecksStore.setState(initial, true));
-afterEach(() => localStorage.clear());
 
 describe('DeckBuilderPage with the collection', () => {
-  const signedInWithStarter = () =>
+  const signedInWithStarter = () => {
+    mockSignedIn();
     apiServer.use(
-      http.get('*/api/health', () => HttpResponse.json({ status: 'ok' })),
-      http.get('*/api/auth/session', () =>
-        HttpResponse.json({
-          profile: {
-            id: '11111111-1111-4111-8111-111111111111',
-            name: 'Ciri',
-            username: 'ciri',
-            createdAt: '2026-01-01T00:00:00.000Z',
-          },
-        }),
-      ),
       http.get('*/api/profiles/:id/collection', () =>
         HttpResponse.json({
           cards: [...STARTER_COLLECTION],
@@ -36,8 +26,7 @@ describe('DeckBuilderPage with the collection', () => {
         }),
       ),
     );
-
-  afterEach(() => useSettingsStore.getState().update({ cardMode: 'free' }));
+  };
 
   const withMissingCard = () => {
     const [missing] = rewardTrack('realms');
@@ -96,14 +85,15 @@ describe('DeckBuilderPage', () => {
   });
 
   it('adds a copy when clicking the collection and removes it when clicking the deck', async () => {
+    const user = userEvent.setup();
     renderWithProviders(<DeckBuilderPage />);
     const before = deckStats(currentDeck()).total;
     const collection = screen.getByRole('region', { name: 'Coleção de cartas' });
-    await userEvent.click(within(collection).getAllByRole('button', { name: /^Adicionar / })[0]!);
+    await user.click(within(collection).getAllByRole('button', { name: /^Adicionar / })[0]!);
     expect(deckStats(currentDeck()).total).toBe(before + 1);
 
     const deck = screen.getByRole('region', { name: 'Cartas no baralho' });
-    await userEvent.click(within(deck).getAllByRole('button', { name: /^Remover / })[0]!);
+    await user.click(within(deck).getAllByRole('button', { name: /^Remover / })[0]!);
     expect(deckStats(currentDeck()).total).toBe(before);
   });
 
@@ -119,122 +109,126 @@ describe('DeckBuilderPage', () => {
   });
 
   it('shows an error when importing an invalid file', async () => {
+    const user = userEvent.setup();
     renderWithProviders(<DeckBuilderPage />);
     const file = new File(['this is not json'], 'deck.json', { type: 'application/json' });
-    await userEvent.upload(screen.getByLabelText('Importar baralho'), file);
+    await user.upload(screen.getByLabelText('Importar baralho'), file);
     expect(await screen.findByRole('status')).toHaveTextContent(
       'O baralho enviado não pôde ser lido!',
     );
   });
 
   it('switches faction and deck when importing a valid deck', async () => {
+    const user = userEvent.setup();
     renderWithProviders(<DeckBuilderPage />);
     const deck = { faction: 'monsters', leader: 93, cards: [[98, 1]] };
     const file = new File([JSON.stringify(deck)], 'deck.json', { type: 'application/json' });
-    await userEvent.upload(screen.getByLabelText('Importar baralho'), file);
+    await user.upload(screen.getByLabelText('Importar baralho'), file);
     expect(await screen.findByRole('heading', { name: 'Monstros' })).toBeInTheDocument();
     expect(currentDeck()).toEqual(deck);
   });
 
   it('shows the code of the current deck', async () => {
+    const user = userEvent.setup();
     renderWithProviders(<DeckBuilderPage />);
-    await userEvent.click(screen.getByRole('button', { name: 'Código do baralho' }));
+    await user.click(screen.getByRole('button', { name: 'Código do baralho' }));
     expect(screen.getByLabelText('Código deste baralho')).toHaveValue(
       encodeDeckCode(currentDeck()),
     );
   });
 
   it('loads a deck from a pasted code', async () => {
+    const user = userEvent.setup();
     const deck = { faction: 'monsters' as const, leader: 93, cards: [[98, 1] as const] };
     renderWithProviders(<DeckBuilderPage />);
-    await userEvent.click(screen.getByRole('button', { name: 'Código do baralho' }));
-    await userEvent.type(
-      screen.getByLabelText('Colar código de outro baralho'),
-      encodeDeckCode(deck),
-    );
-    await userEvent.click(screen.getByRole('button', { name: 'Carregar' }));
+    await user.click(screen.getByRole('button', { name: 'Código do baralho' }));
+    await user.type(screen.getByLabelText('Colar código de outro baralho'), encodeDeckCode(deck));
+    await user.click(screen.getByRole('button', { name: 'Carregar' }));
     expect(await screen.findByRole('heading', { name: 'Monstros' })).toBeInTheDocument();
     expect(currentDeck()).toEqual(deck);
     expect(screen.getByRole('status')).toHaveTextContent('Baralho importado');
   });
 
   it('rejects an invalid deck code and keeps the deck', async () => {
+    const user = userEvent.setup();
     renderWithProviders(<DeckBuilderPage />);
     const before = currentDeck();
-    await userEvent.click(screen.getByRole('button', { name: 'Código do baralho' }));
-    await userEvent.type(screen.getByLabelText('Colar código de outro baralho'), 'NR-1-oops');
-    await userEvent.click(screen.getByRole('button', { name: 'Carregar' }));
+    await user.click(screen.getByRole('button', { name: 'Código do baralho' }));
+    await user.type(screen.getByLabelText('Colar código de outro baralho'), 'NR-1-oops');
+    await user.click(screen.getByRole('button', { name: 'Carregar' }));
     const dialog = screen.getByRole('dialog', { name: 'Código do baralho' });
     expect(within(dialog).getByRole('status')).toHaveTextContent('Código de baralho inválido.');
     expect(currentDeck()).toEqual(before);
   });
 
   it('switches faction with the faction carousel', async () => {
+    const user = userEvent.setup();
     renderWithProviders(<DeckBuilderPage />);
-    await userEvent.click(screen.getByRole('button', { name: 'Trocar facção' }));
+    await user.click(screen.getByRole('button', { name: 'Trocar facção' }));
     const dialog = screen.getByRole('dialog', { name: 'Escolha a facção' });
     expect(
       within(dialog).getByRole('button', { name: 'Escolher: Reinos do Norte' }),
     ).toBeInTheDocument();
 
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Monstros' }));
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Escolher: Monstros' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Monstros' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Escolher: Monstros' }));
     expect(useDecksStore.getState().faction).toBe('monsters');
   });
 
   it('closes the faction carousel without changing faction', async () => {
+    const user = userEvent.setup();
     renderWithProviders(<DeckBuilderPage />);
-    await userEvent.click(screen.getByRole('button', { name: 'Trocar facção' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Próxima facção' }));
-    await userEvent.keyboard('{Escape}');
+    await user.click(screen.getByRole('button', { name: 'Trocar facção' }));
+    await user.click(screen.getByRole('button', { name: 'Próxima facção' }));
+    await user.keyboard('{Escape}');
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(useDecksStore.getState().faction).toBe('realms');
   });
 
   it('steps to the next and previous faction with the header arrows', async () => {
+    const user = userEvent.setup();
     renderWithProviders(<DeckBuilderPage />);
-    await userEvent.click(
-      screen.getByRole('button', { name: 'Próxima facção: Império de Nilfgaard' }),
-    );
+    await user.click(screen.getByRole('button', { name: 'Próxima facção: Império de Nilfgaard' }));
     expect(useDecksStore.getState().faction).toBe('nilfgaard');
 
-    await userEvent.click(screen.getByRole('button', { name: 'Facção anterior: Reinos do Norte' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Facção anterior: Skellige' }));
+    await user.click(screen.getByRole('button', { name: 'Facção anterior: Reinos do Norte' }));
+    await user.click(screen.getByRole('button', { name: 'Facção anterior: Skellige' }));
     expect(useDecksStore.getState().faction).toBe('skellige');
   });
 
   it('picks another leader with the leader carousel', async () => {
+    const user = userEvent.setup();
     const [first, second] = leadersOf('realms');
     useDecksStore.getState().setLeader(first!.id);
     renderWithProviders(<DeckBuilderPage />);
-    await userEvent.click(screen.getByRole('button', { name: /^Líder: / }));
+    await user.click(screen.getByRole('button', { name: /^Líder: / }));
     const dialog = screen.getByRole('dialog', { name: 'Escolha o líder' });
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Próximo líder' }));
-    await userEvent.keyboard('{Enter}');
+    await user.click(within(dialog).getByRole('button', { name: 'Próximo líder' }));
+    await user.keyboard('{Enter}');
     expect(currentDeck().leader).toBe(second!.id);
   });
 
   it('saves the chosen computer difficulty for the next match', async () => {
+    const user = userEvent.setup();
     renderWithProviders(<DeckBuilderPage />);
-    await userEvent.click(screen.getByRole('button', { name: 'Opções da partida' }));
+    await user.click(screen.getByRole('button', { name: 'Opções da partida' }));
     const group = screen.getByRole('radiogroup', { name: 'Dificuldade do computador' });
     expect(within(group).getByRole('radio', { name: 'Normal' })).toBeChecked();
-    await userEvent.click(within(group).getByRole('radio', { name: 'Difícil' }));
+    await user.click(within(group).getByRole('radio', { name: 'Difícil' }));
     expect(within(group).getByRole('radio', { name: 'Difícil' })).toBeChecked();
     expect(useSettingsStore.getState().botDifficulty).toBe('hard');
-    useSettingsStore.getState().update({ botDifficulty: 'normal' });
   });
 
   it('saves the chosen match rules for the next match', async () => {
+    const user = userEvent.setup();
     renderWithProviders(<DeckBuilderPage />);
-    await userEvent.click(screen.getByRole('button', { name: 'Opções da partida' }));
+    await user.click(screen.getByRole('button', { name: 'Opções da partida' }));
     const rules = screen.getByRole('group', { name: 'Regras especiais' });
-    await userEvent.click(within(rules).getByRole('checkbox', { name: 'Sem líderes' }));
-    await userEvent.click(within(rules).getByRole('checkbox', { name: 'Inspiração' }));
+    await user.click(within(rules).getByRole('checkbox', { name: 'Sem líderes' }));
+    await user.click(within(rules).getByRole('checkbox', { name: 'Inspiração' }));
     expect(useSettingsStore.getState().mutators).toEqual(['noLeaders', 'inspiration']);
-    await userEvent.click(within(rules).getByRole('checkbox', { name: 'Sem líderes' }));
+    await user.click(within(rules).getByRole('checkbox', { name: 'Sem líderes' }));
     expect(useSettingsStore.getState().mutators).toEqual(['inspiration']);
     expect(screen.getByText('Normal · 1 regra especial')).toBeInTheDocument();
-    useSettingsStore.getState().update({ mutators: [] });
   });
 });

@@ -1,7 +1,7 @@
-import { PREMADE_DECKS, type DeckList } from '@gwent/engine';
 import type { JoinedRoom, RoomView } from '@gwent/shared';
 import { act } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { TEST_DECKS } from '@/test/decks';
 import { SEAT_TOKEN_KEY } from '../constants/online';
 import { useOnlineStore } from './online.store';
 
@@ -28,7 +28,7 @@ const { fakeSocket } = vi.hoisted(() => {
 });
 vi.mock('socket.io-client', () => ({ io: () => fakeSocket }));
 
-const deck = PREMADE_DECKS[0] as DeckList;
+const deck = TEST_DECKS.p1;
 
 const room = (overrides: Partial<RoomView> = {}): RoomView => ({
   code: 'ABCDE',
@@ -50,8 +50,6 @@ describe('useOnlineStore', () => {
   });
   afterEach(() => {
     act(() => useOnlineStore.getState().leave());
-    sessionStorage.clear();
-    vi.restoreAllMocks();
   });
 
   it('creates a room, keeps the seat and waits for the opponent', async () => {

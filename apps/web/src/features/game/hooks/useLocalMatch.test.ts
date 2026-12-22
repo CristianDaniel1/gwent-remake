@@ -1,11 +1,11 @@
-import { PREMADE_DECKS, type DeckList } from '@gwent/engine';
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { TEST_DECKS } from '@/test/decks';
 import { useGameStore } from '../store/game.store';
 import { useLocalMatch } from './useLocalMatch';
 
-const decks = { p1: PREMADE_DECKS[0] as DeckList, p2: PREMADE_DECKS[1] as DeckList };
-const startWithSeed = (seed: number) => () => useGameStore.getState().startMatch({ seed, decks });
+const startWithSeed = (seed: number) => () =>
+  useGameStore.getState().startMatch({ seed, decks: TEST_DECKS });
 const seedOfMatch = () => {
   const match = useGameStore.getState().match;
   return match?.mode === 'local' && match.origin.kind === 'setup' ? match.origin.setup.seed : null;

@@ -1,29 +1,23 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { mockSignedIn, mockSignedOut } from '@/test/account';
 import { apiServer, http, HttpResponse } from '@/test/msw';
 import { renderWithProviders } from '@/test/render';
 import { CampaignPage } from './CampaignPage';
 import { useCampaignStore } from './store/campaign.store';
 
-const PROFILE = {
-  id: '11111111-1111-4111-8111-111111111111',
-  name: 'Ciri',
-  username: 'ciri',
-  createdAt: '2026-01-01T00:00:00.000Z',
+const online = (signedIn: boolean, beaten: string[] = []) => {
+  if (signedIn) mockSignedIn();
+  else mockSignedOut();
+  apiServer.use(http.get('*/api/profiles/:id/campaign', () => HttpResponse.json({ beaten })));
 };
-
-const online = (signedIn: boolean, beaten: string[] = []) =>
-  apiServer.use(
-    http.get('*/api/health', () => HttpResponse.json({ status: 'ok' })),
-    http.get('*/api/auth/session', () => HttpResponse.json(signedIn ? { profile: PROFILE } : {})),
-    http.get('*/api/profiles/:id/campaign', () => HttpResponse.json({ beaten })),
-  );
 
 describe('CampaignPage', () => {
   beforeEach(() => useCampaignStore.setState({ beaten: [] }));
 
   it('opens only the first opponent at the start, with the hero it gives', async () => {
+    const user = userEvent.setup();
     online(false);
     renderWithProviders(<CampaignPage />);
     const keeper = await screen.findByRole('region', { name: 'Bram, o taverneiro' });
@@ -31,7 +25,7 @@ describe('CampaignPage', () => {
     expect(within(keeper).getByText('Tibor Eggebracht')).toBeVisible();
     expect(await screen.findByText(/Sem conta, a campanha fica guardada/)).toBeVisible();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Vattier, o mestre espião' }));
+    await user.click(screen.getByRole('button', { name: 'Vattier, o mestre espião' }));
     const spymaster = await screen.findByRole('region', { name: 'Vattier, o mestre espião' });
     await waitFor(() => expect(spymaster).toBeVisible());
     expect(within(spymaster).queryByRole('button')).not.toBeInTheDocument();
@@ -39,13 +33,14 @@ describe('CampaignPage', () => {
   });
 
   it('follows the progress of the account when signed in', async () => {
+    const user = userEvent.setup();
     online(true, ['tavern-keeper', 'spymaster']);
     renderWithProviders(<CampaignPage />);
     expect(await screen.findByText('2 de 8 oponentes vencidos')).toBeVisible();
     const hunter = await screen.findByRole('region', { name: 'O Cavaleiro Vermelho' });
     expect(within(hunter).getByRole('button', { name: 'Desafiar' })).toBeVisible();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Bram, o taverneiro' }));
+    await user.click(screen.getByRole('button', { name: 'Bram, o taverneiro' }));
     const keeper = await screen.findByRole('region', { name: 'Bram, o taverneiro' });
     await waitFor(() => expect(keeper).toBeVisible());
     expect(within(keeper).getByText('Vencido')).toBeVisible();

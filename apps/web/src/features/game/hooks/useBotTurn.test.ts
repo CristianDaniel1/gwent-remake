@@ -1,14 +1,12 @@
-import { PREMADE_DECKS, type DeckList } from '@gwent/engine';
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { TEST_DECKS } from '@/test/decks';
 import { thinkBotMove } from '../bot/think';
 import { BOT_DELAY_MS } from '../constants/bot';
 import { useGameStore } from '../store/game.store';
 import { useBotTurn } from './useBotTurn';
 
 vi.mock('../bot/think', () => ({ thinkBotMove: vi.fn() }));
-
-const decks = { p1: PREMADE_DECKS[0] as DeckList, p2: PREMADE_DECKS[2] as DeckList };
 
 const botActions = () => {
   const match = useGameStore.getState().match;
@@ -18,14 +16,13 @@ const botActions = () => {
 
 beforeEach(() => {
   vi.useFakeTimers();
-  useGameStore.getState().startMatch({ seed: 1, decks });
+  useGameStore.getState().startMatch({ seed: 1, decks: TEST_DECKS });
   useGameStore.setState({ notices: [], settling: false });
 });
 
 afterEach(() => {
   useGameStore.getState().leave();
   vi.useRealTimers();
-  vi.restoreAllMocks();
 });
 
 describe('useBotTurn', () => {

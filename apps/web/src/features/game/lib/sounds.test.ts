@@ -1,16 +1,11 @@
-import {
-  createGame,
-  PREMADE_DECKS,
-  type CardInstanceId,
-  type DeckList,
-  type GameEvent,
-} from '@gwent/engine';
+import { createGame, type CardInstanceId, type GameEvent } from '@gwent/engine';
 import { describe, expect, it } from 'vitest';
+import { TEST_DECKS } from '@/test/decks';
 import { soundsFor, withoutMatchEnd } from './sounds';
 
 const { state } = createGame({
   seed: 1,
-  decks: { p1: PREMADE_DECKS[0] as DeckList, p2: PREMADE_DECKS[2] as DeckList },
+  decks: TEST_DECKS,
 });
 const handCard = state.players.p1.hand[0] as CardInstanceId;
 

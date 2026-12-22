@@ -1,6 +1,6 @@
 import { fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '@/test/render';
 import type { CarouselItem } from '../../interfaces/carousel';
 import { Carousel } from './Carousel';
@@ -42,7 +42,7 @@ const drag = (fromX: number, toX: number, element: Element) => {
 };
 
 describe('Carousel', () => {
-  beforeAll(() => {
+  beforeEach(() => {
     vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(STAGE_WIDTH);
     HTMLElement.prototype.setPointerCapture = vi.fn();
   });
@@ -55,27 +55,30 @@ describe('Carousel', () => {
   });
 
   it('centers a side slide when clicked and selects the center slide', async () => {
+    const user = userEvent.setup();
     const { onSelect } = renderCarousel();
-    await userEvent.click(screen.getByRole('button', { name: 'Gama' }));
+    await user.click(screen.getByRole('button', { name: 'Gama' }));
     expect(onSelect).not.toHaveBeenCalled();
-    await userEvent.click(screen.getByRole('button', { name: 'Escolher: Gama' }));
+    await user.click(screen.getByRole('button', { name: 'Escolher: Gama' }));
     expect(onSelect).toHaveBeenCalledWith(2);
   });
 
   it('disables the arrows at the ends', async () => {
+    const user = userEvent.setup();
     renderCarousel();
     expect(screen.getByRole('button', { name: 'Anterior' })).toBeDisabled();
-    await userEvent.click(screen.getByRole('button', { name: 'Próximo' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Próximo' }));
+    await user.click(screen.getByRole('button', { name: 'Próximo' }));
+    await user.click(screen.getByRole('button', { name: 'Próximo' }));
     expect(screen.getByRole('button', { name: 'Próximo' })).toBeDisabled();
     expect(screen.getByText('Detalhes de Gama')).toBeInTheDocument();
   });
 
   it('moves, picks and closes with the keyboard', async () => {
+    const user = userEvent.setup();
     const { onSelect, onClose } = renderCarousel();
-    await userEvent.keyboard('{ArrowRight}{Enter}');
+    await user.keyboard('{ArrowRight}{Enter}');
     expect(onSelect).toHaveBeenCalledWith(1);
-    await userEvent.keyboard('{Escape}');
+    await user.keyboard('{Escape}');
     expect(onClose).toHaveBeenCalled();
   });
 

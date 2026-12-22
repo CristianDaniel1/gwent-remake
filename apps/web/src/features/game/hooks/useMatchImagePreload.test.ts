@@ -2,14 +2,13 @@ import {
   allCardDefs,
   createGame,
   getCardDef,
-  PREMADE_DECKS,
   type CardInstance,
   type CardInstanceId,
-  type DeckList,
   type GameState,
 } from '@gwent/engine';
 import { renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { TEST_DECKS } from '@/test/decks';
 import { assets } from '@/shared/lib/assets';
 import { preloadImages } from '@/shared/lib/preload-images';
 import { useMatchImagePreload } from './useMatchImagePreload';
@@ -18,7 +17,7 @@ vi.mock('@/shared/lib/preload-images', () => ({ preloadImages: vi.fn() }));
 
 const { state } = createGame({
   seed: 1,
-  decks: { p1: PREMADE_DECKS[0] as DeckList, p2: PREMADE_DECKS[2] as DeckList },
+  decks: TEST_DECKS,
 });
 
 const withRevealedCard = (source: GameState): GameState => {

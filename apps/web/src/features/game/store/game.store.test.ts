@@ -1,19 +1,13 @@
-import {
-  createGame,
-  PREMADE_DECKS,
-  projectFor,
-  type CardInstanceId,
-  type DeckList,
-  type GameEvent,
-} from '@gwent/engine';
+import { createGame, projectFor, type CardInstanceId, type GameEvent } from '@gwent/engine';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { TEST_DECKS } from '@/test/decks';
 import { LANDING_MS, SPOTLIGHT_MS } from '../constants/timings';
 import { useGameStore } from './game.store';
 import { selectNoticesPending } from './selectors';
 
 const { state } = createGame({
   seed: 1,
-  decks: { p1: PREMADE_DECKS[0] as DeckList, p2: PREMADE_DECKS[2] as DeckList },
+  decks: TEST_DECKS,
 });
 const update = { you: 'p1' as const, state: projectFor(state, 'p1'), events: [] };
 const endRedraw = { type: 'END_REDRAW', player: 'p1' } as const;

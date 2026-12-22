@@ -2,6 +2,7 @@ import { dailyChallenge } from '@gwent/shared';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { mockOnline } from '@/test/account';
 import { useGameStore } from '@/features/game';
 import { apiServer, http, HttpResponse } from '@/test/msw';
 import { renderWithProviders } from '@/test/render';
@@ -20,7 +21,6 @@ afterEach(() => {
   vi.useRealTimers();
   useDailyProgressStore.setState(initial, true);
   useGameStore.getState().leave();
-  localStorage.clear();
 });
 
 describe('DailyPage', () => {
@@ -59,20 +59,22 @@ describe('DailyPage', () => {
   });
 
   it('explains the reward of an account and that the ranking needs the server', async () => {
+    const user = userEvent.setup();
     renderWithProviders(<DailyPage />);
     expect(
       await screen.findByText(
         'Com uma conta, a primeira vitória do dia dá uma carta para a sua coleção.',
       ),
     ).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Ranking do dia' }));
+    await user.click(screen.getByRole('button', { name: 'Ranking do dia' }));
     const ranking = await screen.findByRole('dialog', { name: 'Ranking do dia' });
     expect(within(ranking).getByText('O ranking precisa do servidor.')).toBeInTheDocument();
   });
 
   it('shows the position of the player and lists the ranking of the day', async () => {
+    const user = userEvent.setup();
+    mockOnline();
     apiServer.use(
-      http.get('*/api/health', () => HttpResponse.json({ status: 'ok' })),
       http.get(`*/api/daily/${TODAY}/leaderboard`, () =>
         HttpResponse.json({
           date: TODAY,
@@ -86,7 +88,7 @@ describe('DailyPage', () => {
     );
     renderWithProviders(<DailyPage />);
     expect(await within(screen.getByRole('status')).findByText('2º')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Ranking do dia' }));
+    await user.click(screen.getByRole('button', { name: 'Ranking do dia' }));
     const ranking = await screen.findByRole('dialog', { name: 'Ranking do dia' });
     const rows = within(ranking).getAllByRole('listitem');
     expect(rows.map((row) => row.textContent)).toEqual(['1ºCiri+25', '2ºGeralt-2']);

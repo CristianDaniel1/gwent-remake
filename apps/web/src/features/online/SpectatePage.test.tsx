@@ -1,15 +1,16 @@
-import { createGame, PREMADE_DECKS, projectFor, type DeckList } from '@gwent/engine';
+import { createGame, projectFor } from '@gwent/engine';
 import type { RoomView } from '@gwent/shared';
 import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { TEST_DECKS } from '@/test/decks';
 import { renderWithProviders } from '@/test/render';
 import { useOnlineStore } from './store/online.store';
 import { SpectatePage } from './SpectatePage';
 
 const { state } = createGame({
   seed: 4,
-  decks: { p1: PREMADE_DECKS[0] as DeckList, p2: PREMADE_DECKS[2] as DeckList },
+  decks: TEST_DECKS,
 });
 const room: RoomView = {
   code: 'ABCDE',
@@ -53,19 +54,21 @@ describe('SpectatePage', () => {
   });
 
   it('swaps the side shown at the bottom', async () => {
+    const user = userEvent.setup();
     watching();
     const panels = () =>
       screen
         .getAllByRole('region', { name: /^(Geralt|Ciri)$/ })
         .map((panel) => panel.getAttribute('aria-label'));
     expect(panels()).toEqual(['Ciri', 'Geralt']);
-    await userEvent.click(screen.getByRole('button', { name: 'Ver do lado de Ciri' }));
+    await user.click(screen.getByRole('button', { name: 'Ver do lado de Ciri' }));
     expect(panels()).toEqual(['Geralt', 'Ciri']);
   });
 
   it('stops watching without a confirmation', async () => {
+    const user = userEvent.setup();
     const { leave } = watching();
-    await userEvent.click(screen.getByRole('button', { name: 'Parar de assistir' }));
+    await user.click(screen.getByRole('button', { name: 'Parar de assistir' }));
     expect(leave).toHaveBeenCalled();
   });
 

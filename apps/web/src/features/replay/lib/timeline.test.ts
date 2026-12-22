@@ -1,30 +1,13 @@
-import {
-  applyAction,
-  chooseAiAction,
-  createGame,
-  getLegalActions,
-  PLAYER_IDS,
-  PREMADE_DECKS,
-  randomFrom,
-  type DeckList,
-  type GameAction,
-} from '@gwent/engine';
+import { getLegalActions } from '@gwent/engine';
 import { describe, expect, it } from 'vitest';
+import { premadeDeck, TEST_DECKS } from '@/test/decks';
+import { playBotMatch } from '@/test/match';
 import { botSuggestion, buildTimeline, roundAt } from './timeline';
 
-const decks = { p1: PREMADE_DECKS[0] as DeckList, p2: PREMADE_DECKS[4] as DeckList };
+const decks = { ...TEST_DECKS, p2: premadeDeck(4) };
 
 const recordedMatch = (seed: number) => {
-  let { state } = createGame({ seed, decks });
-  const random = randomFrom({ state: seed });
-  const actions: GameAction[] = [];
-  while (state.phase !== 'gameOver') {
-    const action = PLAYER_IDS.map((player) => chooseAiAction(state, player, random)).find(Boolean)!;
-    const result = applyAction(state, action);
-    if (!result.ok) throw new Error(result.error.code);
-    state = result.state;
-    actions.push(action);
-  }
+  const { state, actions } = playBotMatch({ seed, decks });
   return { seed, decks, actions, final: state };
 };
 

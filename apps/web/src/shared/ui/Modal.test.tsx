@@ -6,6 +6,7 @@ import { Modal } from './Modal';
 
 describe('Modal', () => {
   it('closes with the X button and with Escape', async () => {
+    const user = userEvent.setup();
     const onClose = vi.fn();
     renderWithProviders(
       <Modal title="Regras" onClose={onClose}>
@@ -13,12 +14,13 @@ describe('Modal', () => {
       </Modal>,
     );
 
-    await userEvent.click(screen.getByRole('button', { name: 'Fechar' }));
-    await userEvent.keyboard('{Escape}');
+    await user.click(screen.getByRole('button', { name: 'Fechar' }));
+    await user.keyboard('{Escape}');
     expect(onClose).toHaveBeenCalledTimes(2);
   });
 
   it('closes on a click outside the panel but not on a click inside it', async () => {
+    const user = userEvent.setup();
     const onClose = vi.fn();
     renderWithProviders(
       <Modal title="Regras" onClose={onClose}>
@@ -27,7 +29,7 @@ describe('Modal', () => {
     );
     const dialog = screen.getByRole('dialog', { name: 'Regras' });
 
-    await userEvent.click(screen.getByText('Conteúdo'));
+    await user.click(screen.getByText('Conteúdo'));
     expect(onClose).not.toHaveBeenCalled();
 
     const backdrop = dialog.parentElement!;
@@ -37,9 +39,10 @@ describe('Modal', () => {
   });
 
   it('stays open without a close action', async () => {
+    const user = userEvent.setup();
     renderWithProviders(<Modal title="Escolha">{null}</Modal>);
 
-    await userEvent.keyboard('{Escape}');
+    await user.keyboard('{Escape}');
     expect(screen.getByRole('dialog', { name: 'Escolha' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Fechar' })).not.toBeInTheDocument();
   });
@@ -50,6 +53,7 @@ describe('Modal', () => {
   });
 
   it('closes only the dialog in front with Escape', async () => {
+    const user = userEvent.setup();
     const closeBack = vi.fn();
     const closeFront = vi.fn();
     renderWithProviders(
@@ -59,7 +63,7 @@ describe('Modal', () => {
       </>,
     );
 
-    await userEvent.keyboard('{Escape}');
+    await user.keyboard('{Escape}');
     expect(closeFront).toHaveBeenCalledOnce();
     expect(closeBack).not.toHaveBeenCalled();
   });

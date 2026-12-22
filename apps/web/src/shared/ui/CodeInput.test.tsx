@@ -12,10 +12,11 @@ const ControlledCodeInput = () => {
 
 describe('CodeInput', () => {
   it('turns the code into capitals and stops at its length', async () => {
+    const user = userEvent.setup();
     renderWithProviders(<ControlledCodeInput />);
     const input = screen.getByLabelText('Código');
 
-    await userEvent.type(input, 'abcdefg');
+    await user.type(input, 'abcdefg');
     expect(input).toHaveValue('ABCDE');
   });
 });

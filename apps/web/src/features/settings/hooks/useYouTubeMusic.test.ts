@@ -1,5 +1,5 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { YOUTUBE_STATE } from '../constants/music';
 import type { YouTubePlayer, YouTubePlayerOptions } from '../interfaces/music';
 import { useYouTubeMusic } from './useYouTubeMusic';
@@ -61,8 +61,6 @@ beforeEach(() => {
     },
   });
 });
-
-afterEach(() => vi.unstubAllGlobals());
 
 describe('useYouTubeMusic', () => {
   it('does not load YouTube while the music is off', async () => {

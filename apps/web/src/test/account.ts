@@ -20,10 +20,10 @@ export const unauthorized = () =>
 export const mockOnline = () =>
   apiServer.use(http.get('*/api/health', () => HttpResponse.json({ status: 'ok' })));
 
-/** Makes the mocked server reachable with {@link TEST_PROFILE} signed in. */
-export const mockSignedIn = () => {
+/** Makes the mocked server reachable with an account signed in. */
+export const mockSignedIn = (profile: Profile = TEST_PROFILE) => {
   mockOnline();
-  apiServer.use(http.get('*/api/auth/session', () => HttpResponse.json({ profile: TEST_PROFILE })));
+  apiServer.use(http.get('*/api/auth/session', () => HttpResponse.json({ profile })));
 };
 
 /** Makes the mocked server reachable with nobody signed in. */

@@ -1,10 +1,11 @@
-import { createGame, PREMADE_DECKS, type CardInstanceId, type DeckList } from '@gwent/engine';
+import { createGame, type CardInstanceId } from '@gwent/engine';
 import { describe, expect, it } from 'vitest';
+import { TEST_DECKS } from '@/test/decks';
 import { previewedCard, showsHoveredCard } from './board';
 
 const { state } = createGame({
   seed: 1,
-  decks: { p1: PREMADE_DECKS[0] as DeckList, p2: PREMADE_DECKS[2] as DeckList },
+  decks: TEST_DECKS,
 });
 const [hovered, selected] = state.players.p1.hand as [CardInstanceId, CardInstanceId];
 

@@ -35,9 +35,10 @@ describe('NavigationProgress', () => {
   });
 
   it('shows while the next page loads and hides once it opens', async () => {
+    const user = userEvent.setup();
     const { finish } = renderWithSlowPage();
 
-    await userEvent.click(screen.getByRole('link', { name: 'Abrir' }));
+    await user.click(screen.getByRole('link', { name: 'Abrir' }));
 
     expect(screen.getByRole('status')).toHaveTextContent('Carregando…');
     expect(screen.getByRole('link', { name: 'Abrir' })).toBeInTheDocument();

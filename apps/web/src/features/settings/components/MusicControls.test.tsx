@@ -1,6 +1,6 @@
 import { fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { renderWithProviders } from '@/test/render';
 import { MUSIC_TRACKS } from '../constants/music';
 import type { MusicTrack } from '../interfaces/music';
@@ -10,10 +10,6 @@ import { MusicControls } from './MusicControls';
 import { MusicTrackSelect } from './MusicTrackSelect';
 
 const [first, second] = MUSIC_TRACKS as readonly [MusicTrack, MusicTrack];
-
-afterEach(() => {
-  useSettingsStore.getState().update({ music: false, musicTrack: null, musicVolume: 0.5 });
-});
 
 describe('MusicControls', () => {
   it('turns the music on and off and shows the track playing', async () => {

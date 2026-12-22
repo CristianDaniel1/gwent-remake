@@ -1,14 +1,15 @@
-import { createGame, PREMADE_DECKS, type DeckList } from '@gwent/engine';
+import { createGame } from '@gwent/engine';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { TEST_DECKS } from '@/test/decks';
 import { renderWithProviders } from '@/test/render';
 import type { ReadOnlyMatch } from '../interfaces/match';
 import { EndScreen } from './EndScreen';
 
 const { state } = createGame({
   seed: 1,
-  decks: { p1: PREMADE_DECKS[0] as DeckList, p2: PREMADE_DECKS[2] as DeckList },
+  decks: TEST_DECKS,
 });
 const match: ReadOnlyMatch = {
   mode: 'replay',

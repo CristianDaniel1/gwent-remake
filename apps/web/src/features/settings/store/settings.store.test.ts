@@ -27,6 +27,5 @@ describe('saved settings', () => {
     expect(settings.music).toBe(true);
     expect(settings.musicTrack).toBeNull();
     expect(settings.musicVolume).toBe(0.5);
-    localStorage.clear();
   });
 });

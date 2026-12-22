@@ -21,7 +21,7 @@ describe('pressedControls', () => {
 });
 
 describe('PadTracker', () => {
-  const set = (...card: PadControl[]) => new Set(card);
+  const set = (...controls: PadControl[]) => new Set(controls);
 
   it('emits press and release once each', () => {
     const tracker = new PadTracker();

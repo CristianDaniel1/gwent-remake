@@ -1,13 +1,14 @@
-import { createGame, PREMADE_DECKS, projectFor, type DeckList } from '@gwent/engine';
+import { createGame, projectFor } from '@gwent/engine';
 import { act, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { TEST_DECKS } from '@/test/decks';
 import { useGameStore, useUiStore } from '@/features/game';
 import { renderWithProviders } from '@/test/render';
 import { OnlineGamePage } from './OnlineGamePage';
 
 const { state } = createGame({
   seed: 4,
-  decks: { p1: PREMADE_DECKS[0] as DeckList, p2: PREMADE_DECKS[2] as DeckList },
+  decks: TEST_DECKS,
 });
 
 afterEach(() => {
