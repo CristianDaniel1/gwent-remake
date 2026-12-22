@@ -208,7 +208,7 @@ packages/shared   schemas Zod compartilhados (baralho, API, socket)
 packages/config   tsconfig base
 e2e/              testes Playwright (specs, page objects e fixtures)
 scripts/          preparação do servidor e leitura dos .env
-docs/             guia de mecânicas, testes e imagens do README
+docs/             guias do frontend, de mecânicas e de testes, e imagens do README
 ```
 
 ### Front (`apps/web/src`)
@@ -232,6 +232,7 @@ shared/           o que não é de nenhuma feature: UI base, cliente HTTP, i18n,
 
 ## Documentação
 
+- [docs/frontend.md](docs/frontend.md): organização do app web, estado, convenções e testes do frontend.
 - [docs/mecanicas.md](docs/mecanicas.md): como adicionar cartas, habilidades, líderes e mutadores.
 - [docs/testes.md](docs/testes.md): testes unitários, e2e e CI.
 

@@ -49,7 +49,8 @@ pnpm test:watch                              # modo watch
   a opção `route` renderiza uma página numa rota (para páginas que leem parâmetros da URL), e o
   retorno traz o `queryClient` (para conferir o cache, como no logout). Para telas que usam a
   conta, `apps/web/src/test/account.ts` tem o perfil de teste e os mocks de servidor no ar, com e
-  sem sessão, e da sessão expirada (401).
+  sem sessão, e da sessão expirada (401). Os outros helpers e as regras dos testes do frontend estão
+  em [frontend.md](frontend.md#testes).
 - **Engine:** monte o tabuleiro com `scenario()` e jogue com `act()` (ver `docs/mecanicas.md`).
   A simulação (`core/simulation.test.ts`) joga centenas de partidas aleatórias conferindo as
   invariantes; o teste do bot joga 1000 partidas. Esses dois levam alguns segundos.
