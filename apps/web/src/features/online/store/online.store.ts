@@ -185,10 +185,10 @@ export const useOnlineStore = create<OnlineState>()((set, get) => {
           enterRoom(response.data);
           return true;
         }
+        if (response.error !== 'RATE_LIMITED') saveSeatToken(null);
       } catch (error) {
         reportError('online: resume', error);
       }
-      saveSeatToken(null);
       return false;
     },
 

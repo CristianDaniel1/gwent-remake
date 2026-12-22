@@ -116,7 +116,7 @@ export interface OnlineState {
   /** Shows or hides the opponent's reactions. */
   toggleOpponentMuted(): void;
   /**
-   * Takes back the seat of the saved room.
+   * Takes back the seat of the saved room, forgetting it only when the server refuses it.
    *
    * @returns Resolves with whether the seat was taken back.
    */

@@ -51,6 +51,7 @@ describe('useOnlineStore', () => {
   afterEach(() => {
     act(() => useOnlineStore.getState().leave());
     sessionStorage.clear();
+    vi.restoreAllMocks();
   });
 
   it('creates a room, keeps the seat and waits for the opponent', async () => {
@@ -101,5 +102,25 @@ describe('useOnlineStore', () => {
     await act(async () => fakeSocket.managerListeners.get('reconnect')?.());
     expect(fakeSocket.emitWithAck).toHaveBeenCalledWith('session:resume', { token: 'seat-token' });
     expect(useOnlineStore.getState().phase).toBe('playing');
+  });
+
+  it('keeps the saved seat when the server does not answer in time', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    sessionStorage.setItem(SEAT_TOKEN_KEY, 'seat-token');
+    fakeSocket.emitWithAck.mockRejectedValueOnce(new Error('operation has timed out'));
+
+    await expect(useOnlineStore.getState().resume()).resolves.toBe(false);
+    expect(sessionStorage.getItem(SEAT_TOKEN_KEY)).toBe('seat-token');
+  });
+
+  it.each([
+    ['forgets', 'SESSION_NOT_FOUND', null],
+    ['keeps', 'RATE_LIMITED', 'seat-token'],
+  ])('%s the saved seat when the server answers %s', async (_, error, savedToken) => {
+    sessionStorage.setItem(SEAT_TOKEN_KEY, 'seat-token');
+    fakeSocket.acks.set('session:resume', { ok: false, error });
+
+    await expect(useOnlineStore.getState().resume()).resolves.toBe(false);
+    expect(sessionStorage.getItem(SEAT_TOKEN_KEY)).toBe(savedToken);
   });
 });

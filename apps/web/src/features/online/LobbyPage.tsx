@@ -4,8 +4,8 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useShallow } from 'zustand/react/shallow';
-import { selectCurrentDeck, useDecksStore } from '@/features/deck-builder';
-import { ServerOffline, useServerStatus } from '@/features/account';
+import { usePlayDeck } from '@/features/deck-builder';
+import { ServerOffline, useAccount } from '@/features/account';
 import { ROUTES } from '@/shared/constants/routes';
 import { isDemo } from '@/shared/lib/demo';
 import { LoadingState } from '@/shared/ui/LoadingState';
@@ -22,8 +22,8 @@ import { IDLE_PHASES } from './data/phases';
 export const LobbyPage = () => {
   const { t: translate } = useTranslation();
   const navigate = useNavigate();
-  const deck = useDecksStore(selectCurrentDeck);
-  const { online, checking } = useServerStatus();
+  const deck = usePlayDeck();
+  const { online, checking } = useAccount();
   const { phase, room, cancelSearch, leave, resume } = useOnlineStore(
     useShallow((store) => ({
       phase: store.phase,

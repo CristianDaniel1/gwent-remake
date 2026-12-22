@@ -1,9 +1,10 @@
 import type { Tournament } from '@gwent/shared';
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { apiServer, http, HttpResponse } from '@/test/msw';
 import { renderWithProviders } from '@/test/render';
+import { TOURNAMENT_QUERY_KEYS } from './constants/tournaments';
 import { TournamentPage } from './TournamentPage';
 
 const HOST = { id: '11111111-1111-4111-8111-111111111111', name: 'Vesemir' };
@@ -107,5 +108,26 @@ describe('TournamentPage', () => {
     );
     renderPage();
     expect(await screen.findByText('Torneio não encontrado.')).toBeInTheDocument();
+  });
+
+  it('tells a server failure apart from a tournament that does not exist', async () => {
+    online(FRIEND, RUNNING);
+    apiServer.use(http.get('*/api/tournaments/:code', () => HttpResponse.error()));
+    renderPage();
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Não foi possível falar com o servidor.',
+    );
+  });
+
+  it('keeps the bracket on screen when a refresh fails', async () => {
+    online(FRIEND, RUNNING);
+    const { queryClient } = renderPage();
+    await screen.findByRole('heading', { name: 'Copa de Kaer Morhen' });
+
+    apiServer.use(http.get('*/api/tournaments/:code', () => HttpResponse.error()));
+    const queryKey = TOURNAMENT_QUERY_KEYS.tournament(RUNNING.code);
+    await act(() => queryClient.refetchQueries({ queryKey }));
+    expect(queryClient.getQueryState(queryKey)?.status).toBe('error');
+    expect(screen.getByRole('heading', { name: 'Copa de Kaer Morhen' })).toBeInTheDocument();
   });
 });

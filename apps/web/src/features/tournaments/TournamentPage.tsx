@@ -5,6 +5,7 @@ import { useNavigate, useParams } from 'react-router';
 import { useShallow } from 'zustand/react/shallow';
 import { useOnlineStore } from '@/features/online';
 import { AccountForm, ServerOffline, useAccount } from '@/features/account';
+import { ApiRequestError } from '@/shared/api/http';
 import { LoadingState } from '@/shared/ui/LoadingState';
 import { PageHeader } from '@/shared/ui/PageHeader';
 import { Stage } from '@/shared/ui/Stage';
@@ -37,14 +38,16 @@ export const TournamentPage = () => {
   const content = () => {
     if (checking) return <LoadingState />;
     if (!online) return <ServerOffline message={translate('server.offline')} />;
-    if (tournament.isError)
+    const { data, error } = tournament;
+    if (!data && error) {
+      const isNotFound = error instanceof ApiRequestError && error.status === 404;
       return (
         <p role="alert" className="text-danger-light">
-          {translate('tournaments.notFound')}
+          {translate(isNotFound ? 'tournaments.notFound' : 'server.error')}
         </p>
       );
-    if (!tournament.data) return <LoadingState />;
-    const data = tournament.data;
+    }
+    if (!data) return <LoadingState />;
     const myMatch = profile && readyMatchOf(data, profile.id);
     const champion = playerName(data, data.winnerId);
     const actions = profile ? (

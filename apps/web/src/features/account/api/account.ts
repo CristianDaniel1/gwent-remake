@@ -2,22 +2,31 @@ import { ProfileSchema, SessionSchema, type Login, type Profile } from '@gwent/s
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiRequest } from '@/shared/api/http';
 import { isDemo } from '@/shared/lib/demo';
-import { SERVER_STATUS_REFRESH_MS, SESSION_STALE_MS } from '../constants/account';
+import {
+  SERVER_STATUS_REFRESH_MS,
+  SERVER_STATUS_RETRIES,
+  SESSION_STALE_MS,
+} from '../constants/account';
 import { ACCOUNT_QUERY_KEYS } from '../constants/query-keys';
 import { forgetLegacyProfile, readLegacyProfileId } from '../lib/legacy-profile';
 import { HealthSchema } from './schemas';
 
 /**
- * Checks whether the server is reachable. The demo build has no server, so it never asks.
+ * Checks whether the server is reachable, trying again before a server that answered counts as
+ * offline. The demo build has no server, so it never asks.
  *
  * @returns Whether it is online and whether the check is still running.
  */
 export const useServerStatus = () => {
+  const client = useQueryClient();
   const enabled = !isDemo();
+  const wasOnline = () =>
+    client.getQueryState(ACCOUNT_QUERY_KEYS.serverStatus)?.status === 'success';
   const query = useQuery({
     queryKey: ACCOUNT_QUERY_KEYS.serverStatus,
     queryFn: ({ signal }) => apiRequest('/health', { schema: HealthSchema, signal }),
     refetchInterval: SERVER_STATUS_REFRESH_MS,
+    retry: (failures) => wasOnline() && failures < SERVER_STATUS_RETRIES,
     enabled,
   });
   return { online: query.isSuccess, checking: enabled && query.isPending };

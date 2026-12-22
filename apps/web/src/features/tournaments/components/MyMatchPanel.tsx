@@ -4,7 +4,7 @@ import { Swords } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useShallow } from 'zustand/react/shallow';
-import { selectCurrentDeck, useDecksStore } from '@/features/deck-builder';
+import { usePlayDeck } from '@/features/deck-builder';
 import { useOnlineStore } from '@/features/online';
 import { useFactionText } from '@/shared/i18n/useFactionText';
 import { Button } from '@/shared/ui/Button';
@@ -27,7 +27,7 @@ export const MyMatchPanel = ({ tournament, match, profile, checkedAt }: MyMatchP
   const { t: translate } = useTranslation();
   const navigate = useNavigate();
   const factionText = useFactionText();
-  const deck = useDecksStore(selectCurrentDeck);
+  const deck = usePlayDeck();
   const claim = useClaimWalkover(tournament.code);
   const { phase, room, error, playTournament, leave } = useOnlineStore(
     useShallow((store) => ({

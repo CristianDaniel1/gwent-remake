@@ -6,3 +6,6 @@ export const SESSION_STALE_MS = 5 * 60 * 1000;
 
 /** How often the server is checked, in milliseconds. */
 export const SERVER_STATUS_REFRESH_MS = 30_000;
+
+/** Failed checks in a row a reachable server may have before it counts as offline. */
+export const SERVER_STATUS_RETRIES = 2;
