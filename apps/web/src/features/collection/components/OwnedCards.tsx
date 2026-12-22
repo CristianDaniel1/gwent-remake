@@ -5,11 +5,12 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { recordOf } from '@/shared/lib/records';
 import { EmptyState } from '@/shared/ui/EmptyState';
+import { FilterBar } from '@/shared/ui/FilterBar';
 import { CARD_FILTERS, CARD_GROUPS } from '../data/collection';
 import { useCardGroupText } from '../hooks/useCardGroupText';
 import type { CardFilter } from '../interfaces/collection';
 import { ownedCardsOf } from '../lib/collection-stats';
-import { CardFilterBar } from './CardFilterBar';
+import { CardGroupIcon } from './CardGroupIcon';
 import { CardShelf } from './CardShelf';
 import { CardViewer } from './CardViewer';
 
@@ -35,7 +36,19 @@ export const OwnedCards = ({ owned }: OwnedCardsProps) => {
 
   return (
     <>
-      <CardFilterBar current={filter} counts={counts} onChange={setFilter} />
+      <FilterBar
+        label={translate('collection.groups')}
+        filters={CARD_FILTERS}
+        current={filter}
+        counts={counts}
+        renderFilter={(name) => (
+          <>
+            <CardGroupIcon filter={name} className="size-[1.5cqw]" />
+            {groupText(name)}
+          </>
+        )}
+        onChange={setFilter}
+      />
       <div className="page-shelves">
         {visible.map((shelf) => (
           <CardShelf

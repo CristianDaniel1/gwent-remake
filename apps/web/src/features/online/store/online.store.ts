@@ -5,7 +5,7 @@ import { useGameStore } from '@/features/game';
 import { reportError, reportWarning } from '@/shared/lib/report-error';
 import { LIVE_ROOMS_TIMEOUT_MS, MOVE_TIMEOUT_MS, REQUEST_TIMEOUT_MS } from '../constants/online';
 import { NO_EMOTES } from '../constants/emotes';
-import type { GameSocket, OnlineState } from '../interfaces/online';
+import type { GameSocket, OnlineState, TimedSocket } from '../interfaces/online';
 import { createSocketClient } from '../lib/socket-client';
 import { phaseOf } from '../lib/room';
 import { readSeatToken, saveSeatToken } from '../lib/seat-token';
@@ -65,12 +65,12 @@ export const useOnlineStore = create<OnlineState>()((set, get) => {
   };
 
   const request = async <T>(
-    run: (connection: GameSocket) => Promise<Ack<T>>,
+    run: (connection: TimedSocket) => Promise<Ack<T>>,
   ): Promise<T | null> => {
     dropStaleSocket();
     set({ phase: 'connecting', error: null, closedReason: null });
     try {
-      const response = await run(client.connect());
+      const response = await run(client.connect().timeout(REQUEST_TIMEOUT_MS));
       if (response.ok) return response.data;
       set({ phase: 'idle', error: response.error });
     } catch (error) {
@@ -78,6 +78,11 @@ export const useOnlineStore = create<OnlineState>()((set, get) => {
       set({ phase: 'idle', error: 'CONNECTION' });
     }
     return null;
+  };
+
+  const requestRoom = async (run: (connection: TimedSocket) => Promise<Ack<JoinedRoom>>) => {
+    const joined = await request(run);
+    if (joined) enterRoom(joined);
   };
 
   return {
@@ -89,34 +94,22 @@ export const useOnlineStore = create<OnlineState>()((set, get) => {
     emotes: NO_EMOTES,
     opponentMuted: false,
 
-    createRoom: async ({ name, deck, mutators = [], cardMode = 'free' }) => {
-      const joined = await request<JoinedRoom>((connection) =>
-        connection
-          .timeout(REQUEST_TIMEOUT_MS)
-          .emitWithAck('room:create', { name, deck, mutators: [...mutators], cardMode }),
-      );
-      if (joined) enterRoom(joined);
-    },
+    createRoom: ({ name, deck, mutators = [], cardMode = 'free' }) =>
+      requestRoom((connection) =>
+        connection.emitWithAck('room:create', { name, deck, mutators: [...mutators], cardMode }),
+      ),
 
-    joinRoom: async ({ code, name, deck }) => {
-      const joined = await request<JoinedRoom>((connection) =>
-        connection.timeout(REQUEST_TIMEOUT_MS).emitWithAck('room:join', { code, name, deck }),
-      );
-      if (joined) enterRoom(joined);
-    },
+    joinRoom: ({ code, name, deck }) =>
+      requestRoom((connection) => connection.emitWithAck('room:join', { code, name, deck })),
 
-    playTournament: async ({ matchId, name, deck }) => {
-      const joined = await request<JoinedRoom>((connection) =>
-        connection
-          .timeout(REQUEST_TIMEOUT_MS)
-          .emitWithAck('tournament:play', { matchId, name, deck }),
-      );
-      if (joined) enterRoom(joined);
-    },
+    playTournament: ({ matchId, name, deck }) =>
+      requestRoom((connection) =>
+        connection.emitWithAck('tournament:play', { matchId, name, deck }),
+      ),
 
     quickMatch: async ({ name, deck }) => {
       const queued = await request<{ waiting: number }>((connection) =>
-        connection.timeout(REQUEST_TIMEOUT_MS).emitWithAck('queue:join', { name, deck }),
+        connection.emitWithAck('queue:join', { name, deck }),
       );
       if (queued && get().phase === 'connecting') set({ phase: 'searching' });
     },
@@ -195,7 +188,7 @@ export const useOnlineStore = create<OnlineState>()((set, get) => {
     watch: async (code) => {
       set({ watched: null });
       const watching = await request<{ room: RoomView }>((connection) =>
-        connection.timeout(REQUEST_TIMEOUT_MS).emitWithAck('room:watch', { code }),
+        connection.emitWithAck('room:watch', { code }),
       );
       if (watching)
         set({ room: watching.room, phase: 'watching', error: null, closedReason: null });

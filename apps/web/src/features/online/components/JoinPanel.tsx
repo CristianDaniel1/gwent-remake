@@ -1,4 +1,5 @@
 import type { DeckList } from '@gwent/engine';
+import { ErrorMessage } from '@/shared/ui/ErrorMessage';
 import type { CardMode } from '@gwent/shared';
 import { DoorOpen, Swords } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -93,9 +94,7 @@ export const JoinPanel = ({ deck }: JoinPanelProps) => {
         />
       </div>
       {error && (
-        <p role="alert" className="text-body text-danger-light">
-          {translate(`online.error.${error}`)}
-        </p>
+        <ErrorMessage className="text-body">{translate(`online.error.${error}`)}</ErrorMessage>
       )}
     </div>
   );

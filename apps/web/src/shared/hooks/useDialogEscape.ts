@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
+import { useEffect, useEffectEvent, type RefObject } from 'react';
 import { frontDialog } from '../lib/dialog';
 
 /**
@@ -13,21 +13,16 @@ export const useDialogEscape = (
   active: boolean,
   onClose?: () => void,
 ) => {
-  const latest = useRef(onClose);
-  useLayoutEffect(() => {
-    latest.current = onClose;
+  const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
+    if (event.key !== 'Escape' || !onClose || frontDialog() !== dialogRef.current) return;
+    event.preventDefault();
+    event.stopPropagation();
+    onClose();
   });
 
   useEffect(() => {
     if (!active) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      const close = latest.current;
-      if (event.key !== 'Escape' || !close || frontDialog() !== dialogRef.current) return;
-      event.preventDefault();
-      event.stopPropagation();
-      close();
-    };
     window.addEventListener('keydown', onKeyDown, true);
     return () => window.removeEventListener('keydown', onKeyDown, true);
-  }, [active, dialogRef]);
+  }, [active]);
 };

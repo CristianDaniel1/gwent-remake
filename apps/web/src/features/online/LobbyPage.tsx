@@ -11,7 +11,7 @@ import { IS_DEMO } from '@/shared/config/env';
 import { LoadingState } from '@/shared/ui/LoadingState';
 import { PageHeader } from '@/shared/ui/PageHeader';
 import { Button } from '@/shared/ui/Button';
-import { Stage } from '@/shared/ui/Stage';
+import { PageLayout } from '@/shared/ui/PageLayout';
 import { JoinPanel } from './components/JoinPanel';
 import { LiveMatches } from './components/LiveMatches';
 import { RoomCodePanel } from './components/RoomCodePanel';
@@ -80,19 +80,17 @@ export const LobbyPage = () => {
   };
 
   return (
-    <Stage scene="online">
-      <div
-        aria-hidden
-        className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_35%,rgba(0,0,0,0.5),rgba(0,0,0,0.9)_80%)]"
+    <PageLayout
+      scene="online"
+      shadeClassName="bg-[radial-gradient(ellipse_at_50%_35%,rgba(0,0,0,0.5),rgba(0,0,0,0.9)_80%)]"
+      className="justify-center gap-[1.8cqw] py-[2cqw] upright:justify-start upright:overflow-x-hidden upright:overflow-y-auto"
+    >
+      <PageHeader
+        onBack={() => void navigate(ROUTES.onlineMenu)}
+        title={translate('online.title')}
       />
-      <div className="absolute inset-0 flex flex-col items-center justify-center gap-[1.8cqw] px-[4cqw] py-[2cqw] upright:justify-start upright:overflow-x-hidden upright:overflow-y-auto upright:px-[1.2cqw] upright:pt-[4.2cqw]">
-        <PageHeader
-          onBack={() => void navigate(ROUTES.onlineMenu)}
-          title={translate('online.title')}
-        />
-        {content()}
-        {online && IDLE_PHASES.has(phase) && <LiveMatches disabled={phase === 'connecting'} />}
-      </div>
-    </Stage>
+      {content()}
+      {online && IDLE_PHASES.has(phase) && <LiveMatches disabled={phase === 'connecting'} />}
+    </PageLayout>
   );
 };

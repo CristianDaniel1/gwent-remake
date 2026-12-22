@@ -1,4 +1,5 @@
 import type { Tournament } from '@gwent/shared';
+import { ErrorMessage } from '@/shared/ui/ErrorMessage';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
 import { useGiveWalkover } from '../api/queries';
@@ -19,11 +20,7 @@ export const Bracket = ({ tournament, profileId }: BracketProps) => {
 
   return (
     <div className="flex flex-col items-center gap-[0.6cqw] upright:items-start upright:overflow-x-auto upright:pb-[1cqw]">
-      {walkover.isError && (
-        <p role="alert" className="text-danger-light">
-          {translate('server.error')}
-        </p>
-      )}
+      {walkover.isError && <ErrorMessage />}
       <div className="bracket">
         {rounds.map((matches, index) => {
           const round = index + 1;

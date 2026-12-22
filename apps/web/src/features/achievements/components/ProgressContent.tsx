@@ -1,4 +1,4 @@
-import { useTranslation } from 'react-i18next';
+import { ErrorMessage } from '@/shared/ui/ErrorMessage';
 import { useAchievements, usePlayerStats } from '../api/queries';
 import { LoadingState } from '@/shared/ui/LoadingState';
 import type { ProgressTab } from '../interfaces/achievements';
@@ -10,17 +10,11 @@ interface ProgressContentProps {
 }
 
 export const ProgressContent = ({ tab }: ProgressContentProps) => {
-  const { t: translate } = useTranslation();
   const achievements = useAchievements();
   const stats = usePlayerStats();
   const query = tab === 'achievements' ? achievements : stats;
 
-  if (query.isError)
-    return (
-      <p role="alert" className="text-danger-light">
-        {translate('server.error')}
-      </p>
-    );
+  if (query.isError) return <ErrorMessage />;
   if (tab === 'achievements') {
     return achievements.data ? (
       <AchievementList achievements={achievements.data} />

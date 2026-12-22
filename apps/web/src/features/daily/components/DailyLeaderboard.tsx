@@ -1,4 +1,5 @@
 import type { DailyLeaderboard as DailyLeaderboardData } from '@gwent/shared';
+import { ErrorMessage } from '@/shared/ui/ErrorMessage';
 import { Trophy } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/shared/ui/EmptyState';
@@ -19,12 +20,7 @@ export const DailyLeaderboard = ({ board, failed }: DailyLeaderboardProps) => {
   const content = () => {
     if (checking) return <LoadingState />;
     if (!online) return <p className="text-tan">{translate('daily.leaderboardOffline')}</p>;
-    if (failed)
-      return (
-        <p role="alert" className="text-danger-light">
-          {translate('server.error')}
-        </p>
-      );
+    if (failed) return <ErrorMessage />;
     if (!board) return null;
     if (!board.entries.length) {
       return <EmptyState compact icon={Trophy} title={translate('daily.leaderboardEmpty')} />;

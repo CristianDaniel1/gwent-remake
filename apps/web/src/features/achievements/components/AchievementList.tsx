@@ -3,6 +3,8 @@ import { Trophy } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/shared/ui/EmptyState';
+import { FilterBar } from '@/shared/ui/FilterBar';
+import { ACHIEVEMENT_FILTERS } from '../data/achievements';
 import type { AchievementFilter } from '../interfaces/achievements';
 import {
   achievementShelves,
@@ -11,7 +13,6 @@ import {
   unlockedCount,
 } from '../lib/achievement-view';
 import { ProgressMeter } from '@/shared/ui/ProgressMeter';
-import { AchievementFilterBar } from './AchievementFilterBar';
 import { AchievementShelf } from './AchievementShelf';
 
 interface AchievementListProps {
@@ -35,7 +36,14 @@ export const AchievementList = ({ achievements }: AchievementListProps) => {
         <ProgressMeter label={label} value={unlocked} max={total} />
         <p className="text-body-lg tracking-[0.15em] text-gold-light">{label}</p>
       </div>
-      <AchievementFilterBar current={filter} counts={counts} onChange={setFilter} />
+      <FilterBar
+        label={translate('achievements.filtersLabel')}
+        filters={ACHIEVEMENT_FILTERS}
+        current={filter}
+        counts={counts}
+        renderFilter={(name) => translate(`achievements.filters.${name}`)}
+        onChange={setFilter}
+      />
       <div className="page-shelves">
         {shelves.map((shelf) => (
           <AchievementShelf key={shelf.group} shelf={shelf} />

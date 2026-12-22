@@ -1,4 +1,5 @@
 import { TOURNAMENT_MIN_PLAYERS, type Tournament } from '@gwent/shared';
+import { ErrorMessage } from '@/shared/ui/ErrorMessage';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/shared/ui/Button';
 import { useJoinTournament, useLeaveTournament, useStartTournament } from '../api/queries';
@@ -48,11 +49,7 @@ export const TournamentActions = ({ tournament, profileId }: TournamentActionsPr
       </div>
       {isHost && <p className="text-body text-tan">{translate('tournaments.startHint')}</p>}
       {!isPlayer && isFull && <p>{translate('tournaments.full')}</p>}
-      {failed && (
-        <p role="alert" className="text-danger-light">
-          {translate('server.error')}
-        </p>
-      )}
+      {failed && <ErrorMessage />}
     </div>
   );
 };

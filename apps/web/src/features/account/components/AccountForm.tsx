@@ -1,4 +1,5 @@
 import { PASSWORD_MIN_LENGTH } from '@gwent/shared';
+import { ErrorMessage } from '@/shared/ui/ErrorMessage';
 import { User } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -76,9 +77,9 @@ export const AccountForm = ({ hideIntro }: AccountFormProps) => {
       />
       {isRegister && <AccountRules id={rulesId} username={username} password={password} />}
       {action.isError && (
-        <p role="alert" className="text-center text-small text-danger-light">
+        <ErrorMessage className="text-center text-small">
           {translate(accountErrorKey(action.error) as 'server.error')}
-        </p>
+        </ErrorMessage>
       )}
       <Button
         variant="primary"

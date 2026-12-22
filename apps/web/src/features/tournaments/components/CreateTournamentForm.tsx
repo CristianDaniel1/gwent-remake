@@ -1,12 +1,13 @@
 import { TOURNAMENT_SLOTS, type CardMode, type CreateTournament } from '@gwent/shared';
+import { ErrorMessage } from '@/shared/ui/ErrorMessage';
 import { Trophy, Users } from 'lucide-react';
 import { useId, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { cn } from '@/shared/lib/cn';
 import { reportError } from '@/shared/lib/report-error';
 import { Button } from '@/shared/ui/Button';
 import { CardModeChoice } from '@/shared/ui/CardModeChoice';
+import { ChoiceGroup } from '@/shared/ui/ChoiceGroup';
 import { LobbyCard } from '@/shared/ui/LobbyCard';
 import { MutatorPicker } from '@/shared/ui/MutatorPicker';
 import { TextField } from '@/shared/ui/TextField';
@@ -23,7 +24,6 @@ export const CreateTournamentForm = () => {
   const [mutators, setMutators] = useState<string[]>([]);
   const [cardMode, setCardMode] = useState<CardMode>('free');
   const nameId = useId();
-  const slotsId = useId();
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -55,37 +55,25 @@ export const CreateTournamentForm = () => {
           onChange={(event) => setName(event.target.value)}
           className="w-[24cqw] max-w-full"
         />
-        <div className="option-group">
-          <h3 id={slotsId} className="option-title">
-            {translate('tournaments.slots')}
-          </h3>
-          <div role="radiogroup" aria-labelledby={slotsId} className="option-choices">
-            {TOURNAMENT_SLOTS.map((option) => (
-              <button
-                key={option}
-                type="button"
-                role="radio"
-                aria-checked={slots === option}
-                onClick={() => setSlots(option)}
-                className={cn('option-choice', slots === option && 'option-choice-active')}
-              >
-                <Users aria-hidden className="size-[1cqw]" />
-                {option}
-              </button>
-            ))}
-          </div>
-        </div>
+        <ChoiceGroup
+          title={translate('tournaments.slots')}
+          options={TOURNAMENT_SLOTS}
+          value={slots}
+          renderOption={(option) => (
+            <>
+              <Users aria-hidden className="size-[1cqw]" />
+              {option}
+            </>
+          )}
+          onChange={setSlots}
+        />
         <CardModeChoice value={cardMode} hasAccount onChange={setCardMode} />
         <MutatorPicker
           value={mutators}
           hint={translate('tournaments.rulesHint')}
           onChange={setMutators}
         />
-        {create.isError && (
-          <p role="alert" className="text-danger-light">
-            {translate('server.error')}
-          </p>
-        )}
+        {create.isError && <ErrorMessage />}
         <Button variant="primary" type="submit" disabled={create.isPending || !name.trim()}>
           {translate('tournaments.createButton')}
         </Button>

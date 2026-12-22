@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useEffectEvent } from 'react';
 import { isDialogOpen } from '@/shared/lib/dialog';
 
 interface ReplayKeyInput {
@@ -16,25 +16,19 @@ const isTyping = (event: KeyboardEvent) =>
  *
  * @param input - Current frame, last frame and playback controls.
  */
-export const useReplayKeys = (input: ReplayKeyInput) => {
-  const latest = useRef(input);
-  useLayoutEffect(() => {
-    latest.current = input;
+export const useReplayKeys = ({ frame, last, toggle, seek }: ReplayKeyInput) => {
+  const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
+    if (event.ctrlKey || event.metaKey || event.altKey || isTyping(event) || isDialogOpen()) return;
+    if (event.key === ' ' || event.key === 'Enter') toggle();
+    else if (event.key === 'ArrowLeft') seek(frame - 1);
+    else if (event.key === 'ArrowRight') seek(frame + 1);
+    else if (event.key === 'Home') seek(0);
+    else if (event.key === 'End') seek(last);
+    else return;
+    event.preventDefault();
   });
 
   useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.ctrlKey || event.metaKey || event.altKey || isTyping(event) || isDialogOpen())
-        return;
-      const { frame, last, toggle, seek } = latest.current;
-      if (event.key === ' ' || event.key === 'Enter') toggle();
-      else if (event.key === 'ArrowLeft') seek(frame - 1);
-      else if (event.key === 'ArrowRight') seek(frame + 1);
-      else if (event.key === 'Home') seek(0);
-      else if (event.key === 'End') seek(last);
-      else return;
-      event.preventDefault();
-    };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);

@@ -1,4 +1,5 @@
 import { TournamentCodeSchema } from '@gwent/shared';
+import { ErrorMessage } from '@/shared/ui/ErrorMessage';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
@@ -8,7 +9,7 @@ import { AccountForm, ServerOffline, useAccount } from '@/features/account';
 import { ApiRequestError } from '@/shared/api/http';
 import { LoadingState } from '@/shared/ui/LoadingState';
 import { PageHeader } from '@/shared/ui/PageHeader';
-import { Stage } from '@/shared/ui/Stage';
+import { PageLayout } from '@/shared/ui/PageLayout';
 import { ROUTES } from '@/shared/constants/routes';
 import { useTournament } from './api/queries';
 import { Bracket } from './components/Bracket';
@@ -17,6 +18,7 @@ import { MyMatchPanel } from './components/MyMatchPanel';
 import { PlayerList } from './components/PlayerList';
 import { TournamentActions } from './components/TournamentActions';
 import { TournamentHeader } from './components/TournamentHeader';
+import { TOURNAMENT_PAGE_LAYOUT, TOURNAMENT_PAGE_SHADE } from './constants/styles';
 import { playerName, readyMatchOf } from './lib/bracket-view';
 
 export const TournamentPage = () => {
@@ -42,9 +44,9 @@ export const TournamentPage = () => {
     if (!data && error) {
       const isNotFound = error instanceof ApiRequestError && error.status === 404;
       return (
-        <p role="alert" className="text-danger-light">
+        <ErrorMessage>
           {translate(isNotFound ? 'tournaments.notFound' : 'server.error')}
-        </p>
+        </ErrorMessage>
       );
     }
     if (!data) return <LoadingState />;
@@ -86,18 +88,16 @@ export const TournamentPage = () => {
   };
 
   return (
-    <Stage scene="online">
-      <div
-        aria-hidden
-        className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_25%,rgba(0,0,0,0.5),rgba(0,0,0,0.9)_80%)]"
+    <PageLayout
+      scene="online"
+      shadeClassName={TOURNAMENT_PAGE_SHADE}
+      className={TOURNAMENT_PAGE_LAYOUT}
+    >
+      <PageHeader
+        onBack={() => void navigate(ROUTES.tournaments)}
+        backLabel={translate('tournaments.back')}
       />
-      <div className="absolute inset-0 flex flex-col items-center gap-[1.4cqw] overflow-y-auto px-[4cqw] py-[2.4cqw] upright:px-[1.2cqw] upright:pt-[4.2cqw]">
-        <PageHeader
-          onBack={() => void navigate(ROUTES.tournaments)}
-          backLabel={translate('tournaments.back')}
-        />
-        {content()}
-      </div>
-    </Stage>
+      {content()}
+    </PageLayout>
   );
 };

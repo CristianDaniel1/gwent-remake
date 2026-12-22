@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { useAchievements, usePlayerStats } from '@/features/achievements';
+import { useAchievements, usePlayerStats, winRate } from '@/features/achievements';
 import { useCollection } from '@/features/collection';
-import { winRateText } from './win-rate';
 
 export const AccountStats = () => {
   const { t: translate } = useTranslation();
@@ -12,7 +11,7 @@ export const AccountStats = () => {
   const items = [
     { key: 'matches', value: stats && String(stats.matches) },
     { key: 'wins', value: stats && String(stats.wins) },
-    { key: 'rate', value: stats && winRateText(stats) },
+    { key: 'rate', value: stats?.matches ? `${winRate(stats.wins, stats.matches)}%` : undefined },
     { key: 'cards', value: cards && String(cards.length) },
     {
       key: 'achievements',

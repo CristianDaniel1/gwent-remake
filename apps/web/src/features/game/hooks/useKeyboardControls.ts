@@ -1,5 +1,5 @@
 import type { CardInstanceId, GameAction } from '@gwent/engine';
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
 import { sfx } from '@/shared/audio/audio-manager';
 import { isDialogOpen } from '@/shared/lib/dialog';
 import { PASS_HOLD_MS } from '../constants/timings';
@@ -101,64 +101,53 @@ const runCommand = (command: KeyboardCommand, input: KeyboardControlsInput) => {
  * @param input - Match, plays and actions the shortcuts use.
  */
 export const useKeyboardControls = (input: KeyboardControlsInput) => {
-  const latest = useRef(input);
-  useLayoutEffect(() => {
-    latest.current = input;
+  const passTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  const stopPassHold = useEffectEvent(() => {
+    clearTimeout(passTimer.current);
+    passTimer.current = undefined;
+    if (ui().passHolding) ui().setPassHolding(false);
+  });
+
+  const finishPassHold = useEffectEvent(() => {
+    stopPassHold();
+    input.pass();
+  });
+
+  const startPassHold = useEffectEvent(() => {
+    if (passTimer.current || !input.canPass || ui().selected) return;
+    ui().setPassHolding(true);
+    passTimer.current = setTimeout(() => finishPassHold(), PASS_HOLD_MS);
+  });
+
+  const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
+    const hasModifier = event.ctrlKey || event.metaKey || event.altKey;
+    if (!input.enabled || hasModifier || isTyping(event)) return;
+    const key = normalizeKey(event);
+
+    if (HELP_KEYS.has(key)) {
+      event.preventDefault();
+      ui().setHelpOpen(!ui().helpOpen);
+      return;
+    }
+    if (isDialogOpen()) return;
+
+    if (PASS_KEYS.has(key)) {
+      event.preventDefault();
+      if (!event.repeat) startPassHold();
+      return;
+    }
+    const command = KEY_COMMANDS[key];
+    if (!command) return;
+    event.preventDefault();
+    runCommand(command, input);
+  });
+
+  const onKeyUp = useEffectEvent((event: KeyboardEvent) => {
+    if (PASS_KEYS.has(normalizeKey(event))) stopPassHold();
   });
 
   useEffect(() => {
-    let passTimer: ReturnType<typeof setTimeout> | null = null;
-
-    const stopPassHold = () => {
-      if (passTimer) clearTimeout(passTimer);
-      passTimer = null;
-      if (ui().passHolding) ui().setPassHolding(false);
-    };
-
-    const startPassHold = () => {
-      const { canPass, pass } = latest.current;
-      if (passTimer || !canPass || ui().selected) return;
-      ui().setPassHolding(true);
-      passTimer = setTimeout(() => {
-        passTimer = null;
-        ui().setPassHolding(false);
-        pass();
-      }, PASS_HOLD_MS);
-    };
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (
-        !latest.current.enabled ||
-        event.ctrlKey ||
-        event.metaKey ||
-        event.altKey ||
-        isTyping(event)
-      )
-        return;
-      const key = normalizeKey(event);
-
-      if (HELP_KEYS.has(key)) {
-        event.preventDefault();
-        ui().setHelpOpen(!ui().helpOpen);
-        return;
-      }
-      if (isDialogOpen()) return;
-
-      if (PASS_KEYS.has(key)) {
-        event.preventDefault();
-        if (!event.repeat) startPassHold();
-        return;
-      }
-      const command = KEY_COMMANDS[key];
-      if (!command) return;
-      event.preventDefault();
-      runCommand(command, latest.current);
-    };
-
-    const onKeyUp = (event: KeyboardEvent) => {
-      if (PASS_KEYS.has(normalizeKey(event))) stopPassHold();
-    };
-
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
     return () => {

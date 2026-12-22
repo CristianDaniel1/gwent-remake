@@ -1,4 +1,5 @@
 import type { Profile } from '@gwent/shared';
+import { ErrorMessage } from '@/shared/ui/ErrorMessage';
 import { LogOut } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -41,11 +42,7 @@ export const AccountStatus = ({ profile, stats }: AccountStatusProps) => {
         <LogOut aria-hidden className="size-[1cqw]" />
         {translate('account.signOut')}
       </button>
-      {logout.isError && (
-        <p role="alert" className="text-danger-light">
-          {translate('server.error')}
-        </p>
-      )}
+      {logout.isError && <ErrorMessage />}
     </div>
   );
 };

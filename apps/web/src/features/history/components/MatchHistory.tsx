@@ -3,9 +3,10 @@ import { ScrollText, SearchX } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/shared/ui/EmptyState';
+import { FilterBar } from '@/shared/ui/FilterBar';
+import { HISTORY_FILTERS } from '../data/history';
 import type { HistoryFilter } from '../interfaces/history';
 import { historyCounts } from '../lib/history';
-import { HistoryFilterBar } from './HistoryFilterBar';
 import { MatchHistoryTable } from './MatchHistoryTable';
 
 interface MatchHistoryProps {
@@ -28,7 +29,14 @@ export const MatchHistory = ({ matches }: MatchHistoryProps) => {
   }
   return (
     <>
-      <HistoryFilterBar current={filter} counts={historyCounts(matches)} onChange={setFilter} />
+      <FilterBar
+        label={translate('history.filtersLabel')}
+        filters={HISTORY_FILTERS}
+        current={filter}
+        counts={historyCounts(matches)}
+        renderFilter={(name) => translate(`history.filters.${name}`)}
+        onChange={setFilter}
+      />
       <div className="page-shelves">
         {visible.length ? (
           <MatchHistoryTable matches={visible} />

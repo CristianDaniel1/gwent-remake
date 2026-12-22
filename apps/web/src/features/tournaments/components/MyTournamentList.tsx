@@ -1,7 +1,9 @@
 import { ChevronRight, ScrollText, Trophy } from 'lucide-react';
+import { ErrorMessage } from '@/shared/ui/ErrorMessage';
 import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/shared/ui/EmptyState';
 import { Link } from 'react-router';
+import { ROUTES } from '@/shared/constants/routes';
 import { cn } from '@/shared/lib/cn';
 import { useMyTournaments } from '../api/queries';
 
@@ -21,11 +23,7 @@ export const MyTournamentList = () => {
         <ScrollText aria-hidden className="size-[1.4cqw]" />
         {translate('tournaments.mine')}
       </h2>
-      {tournaments.isError && (
-        <p role="alert" className="text-danger-light">
-          {translate('server.error')}
-        </p>
-      )}
+      {tournaments.isError && <ErrorMessage />}
       {tournaments.data && !tournaments.data.length && (
         <EmptyState compact icon={Trophy} title={translate('tournaments.none')} />
       )}
@@ -33,7 +31,7 @@ export const MyTournamentList = () => {
         {tournaments.data?.map((tournament) => (
           <li key={tournament.code}>
             <Link
-              to={`/tournaments/${tournament.code}`}
+              to={ROUTES.tournament(tournament.code)}
               aria-label={translate('tournaments.summary', {
                 name: tournament.name,
                 code: tournament.code,

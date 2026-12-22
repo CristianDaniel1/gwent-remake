@@ -14,6 +14,8 @@ import type { Socket } from 'socket.io-client';
 
 export type GameSocket = Socket<ServerToClientEvents, ClientToServerEvents>;
 
+export type TimedSocket = ReturnType<GameSocket['timeout']>;
+
 export type OnlinePhase =
   'idle' | 'connecting' | 'searching' | 'waiting' | 'playing' | 'watching' | 'closed';
 

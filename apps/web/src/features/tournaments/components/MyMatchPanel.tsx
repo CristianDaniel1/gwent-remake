@@ -1,4 +1,5 @@
 import { validateDeck } from '@gwent/engine';
+import { ErrorMessage } from '@/shared/ui/ErrorMessage';
 import type { Profile, Tournament, TournamentMatch } from '@gwent/shared';
 import { Swords } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -96,11 +97,7 @@ export const MyMatchPanel = ({ tournament, match, profile, checkedAt }: MyMatchP
         </span>
       </p>
       {action()}
-      {error && (
-        <p role="alert" className="text-danger-light">
-          {translate(`online.error.${error}`)}
-        </p>
-      )}
+      {error && <ErrorMessage>{translate(`online.error.${error}`)}</ErrorMessage>}
       {canClaimWalkover(match, profile.id, checkedAt) && (
         <Button disabled={claim.isPending} onClick={() => claim.mutate(match.id)}>
           {translate('tournaments.claim')}

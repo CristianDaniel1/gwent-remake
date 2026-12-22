@@ -11,7 +11,7 @@ import { HeaderAction } from '@/shared/ui/HeaderAction';
 import { Button } from '@/shared/ui/Button';
 import { Modal } from '@/shared/ui/Modal';
 import { PageHeader } from '@/shared/ui/PageHeader';
-import { Stage } from '@/shared/ui/Stage';
+import { PageLayout } from '@/shared/ui/PageLayout';
 import { DailyCountdown } from './components/DailyCountdown';
 import { DailyHeader } from './components/DailyHeader';
 import { DailyLeaderboard } from './components/DailyLeaderboard';
@@ -36,66 +36,64 @@ export const DailyPage = () => {
   const rank = board.data?.you?.rank;
 
   return (
-    <Stage scene="history">
-      <div
-        aria-hidden
-        className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_35%,rgba(0,0,0,0.6),rgba(0,0,0,0.92)_80%)]"
+    <PageLayout
+      scene="history"
+      shadeClassName="bg-[radial-gradient(ellipse_at_50%_35%,rgba(0,0,0,0.6),rgba(0,0,0,0.92)_80%)]"
+      className="pt-[2cqw] pb-[2.2cqw] upright:overflow-x-hidden upright:overflow-y-auto"
+    >
+      <PageHeader
+        onBack={() => void navigate(ROUTES.menu)}
+        {...(!IS_DEMO && {
+          action: (
+            <HeaderAction
+              icon={Trophy}
+              label={translate('daily.leaderboard')}
+              onClick={() => setRankingOpen(true)}
+            />
+          ),
+        })}
       />
-      <div className="absolute inset-0 flex flex-col items-center px-[4cqw] pt-[2cqw] pb-[2.2cqw] upright:overflow-x-hidden upright:overflow-y-auto upright:px-[1.2cqw] upright:pt-[4.2cqw]">
-        <PageHeader
-          onBack={() => void navigate(ROUTES.menu)}
-          {...(!IS_DEMO && {
-            action: (
-              <HeaderAction
-                icon={Trophy}
-                label={translate('daily.leaderboard')}
-                onClick={() => setRankingOpen(true)}
-              />
-            ),
-          })}
-        />
-        <DailyHeader date={challenge.date} />
+      <DailyHeader date={challenge.date} />
 
-        <div className="flex flex-1 items-center gap-[1.6cqw] upright:w-full upright:flex-wrap upright:justify-evenly upright:gap-y-[0.4cqw] upright:py-[1cqw]">
-          <DuelLeader leaderId={challenge.decks.p1.leader} />
-          <div className="duel-panel upright:order-last">
-            <DeckComparison you={challenge.decks.p1} opponent={challenge.decks.p2} />
-            <MatchRules mutators={challenge.mutators} difficulty={challenge.difficulty} />
-          </div>
-          <DuelLeader leaderId={challenge.decks.p2.leader} isOpponent />
+      <div className="flex flex-1 items-center gap-[1.6cqw] upright:w-full upright:flex-wrap upright:justify-evenly upright:gap-y-[0.4cqw] upright:py-[1cqw]">
+        <DuelLeader leaderId={challenge.decks.p1.leader} />
+        <div className="duel-panel upright:order-last">
+          <DeckComparison you={challenge.decks.p1} opponent={challenge.decks.p2} />
+          <MatchRules mutators={challenge.mutators} difficulty={challenge.difficulty} />
         </div>
-
-        <section
-          aria-label={translate('daily.todayTitle')}
-          className="page-band justify-between py-[1.2cqw]"
-        >
-          <DailyStats
-            attempts={today?.attempts ?? 0}
-            bestScore={bestScore}
-            {...(!IS_DEMO && {
-              position: rank ? translate('daily.rank', { rank }) : translate('daily.noBest'),
-            })}
-            streak={winStreak(winDates, challenge.date)}
-          />
-          <span aria-hidden className="band-divider" />
-          {IS_DEMO ? (
-            <p className="max-w-[22cqw] text-body text-tan">{translate('demo.dailyLocal')}</p>
-          ) : (
-            <DailyReward faction={challenge.decks.p1.faction} wonToday={bestScore !== null} />
-          )}
-          <span aria-hidden className="band-divider" />
-          <div className="flex flex-col items-center gap-[0.6cqw]">
-            <Button
-              variant="primary"
-              className="px-[2.4cqw] text-[1.4cqw] whitespace-nowrap"
-              onClick={() => void navigate(ROUTES.dailyMatch)}
-            >
-              {translate('daily.play')}
-            </Button>
-            <DailyCountdown />
-          </div>
-        </section>
+        <DuelLeader leaderId={challenge.decks.p2.leader} isOpponent />
       </div>
+
+      <section
+        aria-label={translate('daily.todayTitle')}
+        className="page-band justify-between py-[1.2cqw]"
+      >
+        <DailyStats
+          attempts={today?.attempts ?? 0}
+          bestScore={bestScore}
+          {...(!IS_DEMO && {
+            position: rank ? translate('daily.rank', { rank }) : translate('daily.noBest'),
+          })}
+          streak={winStreak(winDates, challenge.date)}
+        />
+        <span aria-hidden className="band-divider" />
+        {IS_DEMO ? (
+          <p className="max-w-[22cqw] text-body text-tan">{translate('demo.dailyLocal')}</p>
+        ) : (
+          <DailyReward faction={challenge.decks.p1.faction} wonToday={bestScore !== null} />
+        )}
+        <span aria-hidden className="band-divider" />
+        <div className="flex flex-col items-center gap-[0.6cqw]">
+          <Button
+            variant="primary"
+            className="px-[2.4cqw] text-[1.4cqw] whitespace-nowrap"
+            onClick={() => void navigate(ROUTES.dailyMatch)}
+          >
+            {translate('daily.play')}
+          </Button>
+          <DailyCountdown />
+        </div>
+      </section>
       <AnimatePresence>
         {rankingOpen && (
           <Modal title={translate('daily.leaderboard')} onClose={() => setRankingOpen(false)}>
@@ -103,6 +101,6 @@ export const DailyPage = () => {
           </Modal>
         )}
       </AnimatePresence>
-    </Stage>
+    </PageLayout>
   );
 };

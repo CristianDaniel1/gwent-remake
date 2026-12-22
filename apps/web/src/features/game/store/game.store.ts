@@ -26,7 +26,6 @@ import {
   SPOTLIGHT_MS,
 } from '../constants/timings';
 import type { MatchOrigin, OnlineMatch } from '../interfaces/match';
-import type { MatchSetup } from '../interfaces/setup';
 import { createDelay, createHold, createSequencer } from './schedulers';
 import type { Step } from '../interfaces/schedulers';
 import type { GameStore } from '../interfaces/game-store';
@@ -137,7 +136,7 @@ export const useGameStore = create<GameStore>()(
         });
       };
 
-      const startLocal = (origin: Extract<MatchOrigin, { setup: MatchSetup }>) => {
+      const startLocal = (origin: MatchOrigin) => {
         stopPresenting();
         const { setup } = origin;
         const { state, events } = createGame(setup);

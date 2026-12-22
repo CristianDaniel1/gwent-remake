@@ -8,8 +8,10 @@ export interface MatchBase {
 }
 
 /** How a match against the computer was created: a regular match or the daily challenge. */
-export type MatchOrigin =
-  { kind: 'setup'; setup: MatchSetup } | { kind: 'daily'; setup: MatchSetup };
+export interface MatchOrigin {
+  kind: 'setup' | 'daily';
+  setup: MatchSetup;
+}
 
 export interface LocalMatch extends MatchBase {
   mode: 'local';
