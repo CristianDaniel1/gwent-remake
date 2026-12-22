@@ -4,8 +4,6 @@ export const TOURNAMENT_REFRESH_MS = 3000;
 /** Query keys of the tournament data. */
 export const TOURNAMENT_QUERY_KEYS = {
   tournament: (code: string) => ['tournaments', code] as const,
-  allMine: ['tournaments', 'mine'] as const,
-  mine: (profileId: string) => ['tournaments', 'mine', profileId] as const,
 };
 
 /** Longest tournament name, in characters. */

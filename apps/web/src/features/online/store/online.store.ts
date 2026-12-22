@@ -195,14 +195,12 @@ export const useOnlineStore = create<OnlineState>()((set, get) => {
     },
 
     liveRooms: async () => {
-      const connection = client.connect();
-      try {
-        const response = await connection.timeout(LIVE_ROOMS_TIMEOUT_MS).emitWithAck('rooms:live');
-        return response.ok ? response.data : [];
-      } catch (error) {
-        if (connection === client.current()) reportError('online: live rooms', error);
-        return [];
-      }
+      const response = await client
+        .connect()
+        .timeout(LIVE_ROOMS_TIMEOUT_MS)
+        .emitWithAck('rooms:live');
+      if (!response.ok) throw new Error(response.error);
+      return response.data;
     },
   };
 });

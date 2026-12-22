@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useShallow } from 'zustand/react/shallow';
-import { Board, useGameSounds, useGameStore } from '@/features/game';
+import { Board, useGameSounds, useGameStore, useUiStore } from '@/features/game';
 import { reportError } from '@/shared/lib/report-error';
 import { ROUTES } from '@/shared/constants/routes';
 import { EmoteBubble } from './components/EmoteBubble';
@@ -27,7 +27,9 @@ export const OnlineGamePage = () => {
       resume: store.resume,
     })),
   );
+  const resetUi = useUiStore((store) => store.reset);
   useGameSounds();
+  useEffect(() => resetUi, [resetUi]);
 
   const hasMatch = match?.mode === 'online';
   useEffect(() => {

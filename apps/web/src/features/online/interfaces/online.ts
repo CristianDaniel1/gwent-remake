@@ -132,7 +132,7 @@ export interface OnlineState {
   /**
    * Lists the matches being played now.
    *
-   * @returns The live rooms, empty when the server cannot be reached.
+   * @returns The live rooms; rejects when the server refuses or does not answer.
    */
   liveRooms(): Promise<LiveRoom[]>;
 }

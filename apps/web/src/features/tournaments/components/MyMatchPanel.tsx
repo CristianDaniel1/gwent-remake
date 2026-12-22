@@ -98,6 +98,7 @@ export const MyMatchPanel = ({ tournament, match, profile, checkedAt }: MyMatchP
       </p>
       {action()}
       {error && <ErrorMessage>{translate(`online.error.${error}`)}</ErrorMessage>}
+      {claim.isError && <ErrorMessage />}
       {canClaimWalkover(match, profile.id, checkedAt) && (
         <Button disabled={claim.isPending} onClick={() => claim.mutate(match.id)}>
           {translate('tournaments.claim')}

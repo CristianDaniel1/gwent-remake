@@ -1,4 +1,4 @@
-import { defOf, type GameAction, type GameState } from '@gwent/engine';
+import { defOf, getLegalActions, type GameAction, type GameState } from '@gwent/engine';
 import { useEffect } from 'react';
 import { assets } from '@/shared/lib/assets';
 import { prefersReducedMotion } from '@/shared/lib/motion';
@@ -23,19 +23,24 @@ const prepareReveal = async (state: GameState, action: GameAction) => {
   await decodeImage(assets.cardLg(defOf(state, cardId).image), SPOTLIGHT_DECODE_MS);
 };
 
+const chooseBotAction = async (match: LocalMatch): Promise<GameAction | null> => {
+  const { state, opponent, difficulty, botRandom, origin } = match;
+  try {
+    const personality = origin.kind === 'setup' ? origin.setup.personality : undefined;
+    return await thinkBotMove(difficulty, state, opponent, botRandom, personality);
+  } catch (error) {
+    reportError('bot turn: think', error);
+    return getLegalActions(state, opponent)[0] ?? null;
+  }
+};
+
 const playBotTurn = async (
   match: LocalMatch,
   isCancelled: () => boolean,
   dispatch: (action: GameAction) => boolean,
 ) => {
   try {
-    const action = await thinkBotMove(
-      match.difficulty,
-      match.state,
-      match.opponent,
-      match.botRandom,
-      match.origin.kind === 'setup' ? match.origin.setup.personality : undefined,
-    );
+    const action = await chooseBotAction(match);
     if (!action || isCancelled()) return;
     await prepareReveal(match.state, action);
     if (!isCancelled()) dispatch(action);

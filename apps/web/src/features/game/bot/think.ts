@@ -36,7 +36,7 @@ const recoverFromWorkerError = (event: ErrorEvent) => {
   reportError('bot worker', event.error ?? event.message);
   worker?.terminate();
   worker = null;
-  for (const thought of pending.values()) thought.resolve(thought.fallback());
+  for (const thought of pending.values()) thought.reject(new Error('The bot worker stopped'));
   pending.clear();
 };
 
@@ -62,11 +62,8 @@ const thinkInWorker = (
   personality?: BotPersonality,
 ): Promise<GameAction | null> => {
   const id = ++nextId;
-  return new Promise((resolve) => {
-    pending.set(id, {
-      resolve,
-      fallback: () => thinkOnMainThread(state, player, seed, personality),
-    });
+  return new Promise((resolve, reject) => {
+    pending.set(id, { resolve, reject });
     const request: BotRequest = {
       id,
       state,
@@ -104,5 +101,9 @@ export const thinkBotMove = async (
   const seed = random.int(0x7fffffff);
   const target = getWorker();
   if (!target) return thinkOnMainThread(state, player, seed, personality);
-  return thinkInWorker(target, state, player, seed, personality);
+  try {
+    return await thinkInWorker(target, state, player, seed, personality);
+  } catch {
+    return thinkOnMainThread(state, player, seed, personality);
+  }
 };

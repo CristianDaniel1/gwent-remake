@@ -58,4 +58,31 @@ describe('server decks', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Carregar' }));
     expect(onLoad).toHaveBeenCalledWith(deck);
   });
+
+  it('tells when the saved decks cannot be read', async () => {
+    mockSignedIn();
+    apiServer.use(http.get('*/api/profiles/:id/decks', () => HttpResponse.error()));
+    renderWithProviders(<ServerDecksModal current={deck} onLoad={vi.fn()} onClose={vi.fn()} />);
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+  });
+
+  it('tells when a deck cannot be deleted and keeps it in the list', async () => {
+    mockSignedIn();
+    const record: DeckRecord = {
+      id: '22222222-2222-4222-8222-222222222222',
+      name: 'Meu baralho',
+      deck,
+      updatedAt: '2026-01-01T00:00:00.000Z',
+    };
+    apiServer.use(
+      http.get('*/api/profiles/:id/decks', () => HttpResponse.json([record])),
+      http.delete('*/api/profiles/:id/decks/:deckId', () => HttpResponse.error()),
+    );
+    renderWithProviders(<ServerDecksModal current={deck} onLoad={vi.fn()} onClose={vi.fn()} />);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Excluir: Meu baralho' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Excluir' }));
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(screen.getByText('Excluir "Meu baralho"?')).toBeInTheDocument();
+  });
 });

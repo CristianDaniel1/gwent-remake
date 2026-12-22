@@ -1,8 +1,9 @@
 import { findCardDef } from '@gwent/engine';
 import { m } from 'motion/react';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { sfx } from '@/shared/audio/audio-manager';
+import { useDialogFocus } from '@/shared/hooks/useDialogFocus';
 import { useCardText } from '@/shared/i18n/useCardText';
 import { useUnlockNotes } from '@/shared/i18n/useUnlockNotes';
 import { assets } from '@/shared/lib/assets';
@@ -36,6 +37,8 @@ export const EndScreen = ({
   onWatchReplay,
 }: EndScreenProps) => {
   const { t: translate } = useTranslation();
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(dialogRef);
   const recording = useMatchRecording(match);
   const cardText = useCardText();
   const unlockNotes = useUnlockNotes();
@@ -51,9 +54,12 @@ export const EndScreen = ({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.4 }}
+      ref={dialogRef}
       role="dialog"
+      aria-modal="true"
+      tabIndex={-1}
       aria-label={translate(`match.end.${outcome}`)}
-      className="absolute inset-0 z-50 flex flex-col items-center justify-center gap-[1.5cqw] bg-black/85 upright:px-[1.5cqw] upright:text-center"
+      className="absolute inset-0 z-50 flex flex-col items-center justify-center gap-[1.5cqw] bg-black/85 outline-none upright:px-[1.5cqw] upright:text-center"
     >
       <div
         aria-hidden

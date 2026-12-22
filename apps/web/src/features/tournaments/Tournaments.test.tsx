@@ -2,6 +2,7 @@ import type { Tournament } from '@gwent/shared';
 import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
+import { unauthorized } from '@/test/account';
 import { apiServer, http, HttpResponse } from '@/test/msw';
 import { renderWithProviders } from '@/test/render';
 import { TOURNAMENT_QUERY_KEYS } from './constants/tournaments';
@@ -87,6 +88,28 @@ describe('TournamentPage', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'W.O. para Lambert' }));
     expect(await screen.findByText('Campeão: Lambert')).toBeInTheDocument();
     expect(walkovers).toEqual([{ winnerId: FRIEND.id }]);
+  });
+
+  it('tells when the walkover of an absent opponent cannot be claimed', async () => {
+    const [match] = RUNNING.matches;
+    if (!match) throw new Error('no match');
+    online(FRIEND, { ...RUNNING, matches: [{ ...match, arrived: { a: false, b: true } }] });
+    apiServer.use(
+      http.post('*/api/tournaments/:code/matches/:matchId/claim', () => HttpResponse.error()),
+    );
+    renderPage();
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'O oponente não veio: ganhar por W.O.' }),
+    );
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+  });
+
+  it('goes back to the sign-in form when the session is over (401)', async () => {
+    online(FRIEND, { ...RUNNING, status: 'open', players: [HOST], matches: [] });
+    apiServer.use(http.post('*/api/tournaments/:code/players', unauthorized));
+    renderPage();
+    await userEvent.click(await screen.findByRole('button', { name: 'Participar' }));
+    expect(await screen.findByLabelText('Nome de usuário')).toBeInTheDocument();
   });
 
   it('offers to take part in an open tournament', async () => {

@@ -55,8 +55,8 @@ const moveFocus = (scope: ParentNode, direction: 'up' | 'down' | 'left' | 'right
 
 const clickFocusedIn = (scope: ParentNode): boolean => {
   const active = document.activeElement;
-  if (!(active instanceof HTMLElement) || active === document.body || !scope.contains(active))
-    return false;
+  const isInScope = active !== scope && active !== document.body && scope.contains(active);
+  if (!(active instanceof HTMLElement) || !isInScope) return false;
   active.click();
   return true;
 };

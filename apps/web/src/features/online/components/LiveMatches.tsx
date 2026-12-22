@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Eye, RefreshCw, Tv } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/shared/ui/EmptyState';
+import { ErrorMessage } from '@/shared/ui/ErrorMessage';
 import { IconButton } from '@/shared/ui/IconButton';
 import { useOnlineStore } from '../store/online.store';
 import { LIVE_ROOMS_REFRESH_MS } from '../constants/online';
@@ -16,7 +17,11 @@ export const LiveMatches = ({ disabled }: LiveMatchesProps) => {
   const { t: translate } = useTranslation();
   const liveRooms = useOnlineStore((store) => store.liveRooms);
   const watch = useOnlineStore((store) => store.watch);
-  const { data: rooms, refetch } = useQuery({
+  const {
+    data: rooms,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: ONLINE_QUERY_KEYS.liveRooms,
     queryFn: liveRooms,
     refetchInterval: LIVE_ROOMS_REFRESH_MS,
@@ -43,6 +48,7 @@ export const LiveMatches = ({ disabled }: LiveMatchesProps) => {
           className="ml-auto"
         />
       </header>
+      {!rooms && isError && <ErrorMessage className="text-body" />}
       {rooms && !rooms.length && (
         <EmptyState compact icon={Tv} title={translate('online.noLive')} />
       )}

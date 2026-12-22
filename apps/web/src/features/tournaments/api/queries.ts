@@ -6,7 +6,7 @@ import {
 } from '@gwent/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
-import { useProfile } from '@/features/account';
+import { useAccountRequest, useProfileQuery } from '@/features/account';
 import { apiRequest } from '@/shared/api/http';
 import { TOURNAMENT_QUERY_KEYS, TOURNAMENT_REFRESH_MS } from '../constants/tournaments';
 
@@ -15,21 +15,28 @@ interface WalkoverInput {
   winnerId: string;
 }
 
+type AccountRequest = ReturnType<typeof useAccountRequest>['request'];
+
+const MY_TOURNAMENTS_RESOURCE = 'tournaments';
+
 const isLive = (tournament?: Tournament) => !tournament || tournament.status !== 'finished';
 
-const useTournamentMutation = <Input = void>(mutationFn: (input: Input) => Promise<Tournament>) => {
+const useTournamentMutation = <Input = void>(
+  send: (request: AccountRequest, input: Input) => Promise<Tournament>,
+) => {
   const client = useQueryClient();
+  const { request, resourceKey } = useAccountRequest();
   return useMutation({
-    mutationFn,
+    mutationFn: (input: Input) => send(request, input),
     onSuccess: (tournament) => {
       client.setQueryData(TOURNAMENT_QUERY_KEYS.tournament(tournament.code), tournament);
-      void client.invalidateQueries({ queryKey: TOURNAMENT_QUERY_KEYS.allMine });
+      void client.invalidateQueries({ queryKey: resourceKey(MY_TOURNAMENTS_RESOURCE) });
     },
   });
 };
 
-const postAction = (code: string, path: string, body?: unknown) =>
-  apiRequest(`/tournaments/${code}${path}`, {
+const postAction = (request: AccountRequest, code: string, path: string, body?: unknown) =>
+  request(`/tournaments/${code}${path}`, {
     method: 'POST',
     ...(body !== undefined && { body }),
     schema: TournamentSchema,
@@ -55,19 +62,11 @@ export const useTournament = (code: string) =>
  *
  * @returns The tournaments query (disabled without an account).
  */
-export const useMyTournaments = () => {
-  const profile = useProfile();
-  const profileId = profile?.id ?? '';
-  return useQuery({
-    queryKey: TOURNAMENT_QUERY_KEYS.mine(profileId),
-    enabled: !!profile,
-    queryFn: ({ signal }) =>
-      apiRequest(`/profiles/${profileId}/tournaments`, {
-        schema: z.array(TournamentSummarySchema),
-        signal,
-      }),
+export const useMyTournaments = () =>
+  useProfileQuery({
+    resource: MY_TOURNAMENTS_RESOURCE,
+    schema: z.array(TournamentSummarySchema),
   });
-};
 
 /**
  * Creates a tournament hosted by the signed-in account.
@@ -75,8 +74,8 @@ export const useMyTournaments = () => {
  * @returns The create mutation.
  */
 export const useCreateTournament = () =>
-  useTournamentMutation((tournament: CreateTournament) =>
-    apiRequest('/tournaments', { method: 'POST', body: tournament, schema: TournamentSchema }),
+  useTournamentMutation((request, tournament: CreateTournament) =>
+    request('/tournaments', { method: 'POST', body: tournament, schema: TournamentSchema }),
   );
 
 /**
@@ -86,7 +85,7 @@ export const useCreateTournament = () =>
  * @returns The join mutation.
  */
 export const useJoinTournament = (code: string) =>
-  useTournamentMutation(() => postAction(code, '/players'));
+  useTournamentMutation((request) => postAction(request, code, '/players'));
 
 /**
  * Removes the signed-in account from a tournament that did not start.
@@ -95,8 +94,8 @@ export const useJoinTournament = (code: string) =>
  * @returns The leave mutation.
  */
 export const useLeaveTournament = (code: string) =>
-  useTournamentMutation(() =>
-    apiRequest(`/tournaments/${code}/players/me`, {
+  useTournamentMutation((request) =>
+    request(`/tournaments/${code}/players/me`, {
       method: 'DELETE',
       schema: TournamentSchema,
     }),
@@ -109,7 +108,7 @@ export const useLeaveTournament = (code: string) =>
  * @returns The start mutation.
  */
 export const useStartTournament = (code: string) =>
-  useTournamentMutation(() => postAction(code, '/start'));
+  useTournamentMutation((request) => postAction(request, code, '/start'));
 
 /**
  * Gives a ready match to one of its players (host only).
@@ -118,8 +117,8 @@ export const useStartTournament = (code: string) =>
  * @returns The walkover mutation.
  */
 export const useGiveWalkover = (code: string) =>
-  useTournamentMutation(({ matchId, winnerId }: WalkoverInput) =>
-    postAction(code, `/matches/${matchId}/walkover`, { winnerId }),
+  useTournamentMutation((request, { matchId, winnerId }: WalkoverInput) =>
+    postAction(request, code, `/matches/${matchId}/walkover`, { winnerId }),
   );
 
 /**
@@ -129,4 +128,6 @@ export const useGiveWalkover = (code: string) =>
  * @returns The claim mutation.
  */
 export const useClaimWalkover = (code: string) =>
-  useTournamentMutation((matchId: string) => postAction(code, `/matches/${matchId}/claim`));
+  useTournamentMutation((request, matchId: string) =>
+    postAction(request, code, `/matches/${matchId}/claim`),
+  );

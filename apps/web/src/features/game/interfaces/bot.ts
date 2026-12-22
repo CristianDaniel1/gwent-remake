@@ -16,5 +16,5 @@ export interface BotResponse {
 
 export interface PendingThought {
   resolve: (action: GameAction | null) => void;
-  fallback: () => GameAction | null;
+  reject: (error: Error) => void;
 }
