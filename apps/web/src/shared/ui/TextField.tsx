@@ -6,9 +6,7 @@ interface TextFieldProps extends ComponentProps<'input'> {
   id: string;
   label: string;
   icon?: LucideIcon;
-  /** Control at the end of the field, such as a show-password toggle. */
   action?: ReactNode;
-  /** Keeps the label for screen readers only, when a placeholder already says what to type. */
   hideLabel?: boolean;
 }
 

@@ -8,7 +8,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { sfx } from '@/shared/audio/audio-manager';
 import { assets } from '@/shared/lib/assets';
 import { cn } from '@/shared/lib/cn';
-import { isDemo } from '@/shared/lib/demo';
+import { IS_DEMO } from '@/shared/config/env';
 import { HeaderAction } from '@/shared/ui/HeaderAction';
 import { PageHeader } from '@/shared/ui/PageHeader';
 import { Stage } from '@/shared/ui/Stage';
@@ -79,7 +79,7 @@ export const DeckBuilderPage = () => {
         <PageHeader
           onBack={() => void navigate(campaignOpponent ? ROUTES.campaign : ROUTES.menu)}
           {...(campaignOpponent && { backLabel: translate('campaign.back') })}
-          {...(!isDemo() && {
+          {...(!IS_DEMO && {
             action: (
               <HeaderAction
                 icon={Server}

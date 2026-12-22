@@ -19,7 +19,6 @@ interface MyMatchPanelProps {
   tournament: Tournament;
   match: TournamentMatch;
   profile: Profile;
-  /** When the tournament was last read, in epoch milliseconds. */
   checkedAt: number;
 }
 

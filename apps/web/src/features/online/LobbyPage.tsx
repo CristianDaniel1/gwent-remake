@@ -7,7 +7,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { usePlayDeck } from '@/features/deck-builder';
 import { ServerOffline, useAccount } from '@/features/account';
 import { ROUTES } from '@/shared/constants/routes';
-import { isDemo } from '@/shared/lib/demo';
+import { IS_DEMO } from '@/shared/config/env';
 import { LoadingState } from '@/shared/ui/LoadingState';
 import { PageHeader } from '@/shared/ui/PageHeader';
 import { Button } from '@/shared/ui/Button';
@@ -42,7 +42,7 @@ export const LobbyPage = () => {
 
   const content = () => {
     if (checking) return <LoadingState />;
-    if (!online && isDemo()) return <ServerOffline message={translate('online.offline')} />;
+    if (!online && IS_DEMO) return <ServerOffline message={translate('online.offline')} />;
     if (!online) {
       return (
         <div className="lobby-card w-[40cqw] max-w-full">

@@ -1,13 +1,22 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useSettingsStore } from '@/features/settings';
+import type * as Env from '@/shared/config/env';
 import i18n from '@/shared/i18n';
 import { renderWithProviders } from '@/test/render';
 import { MenuPage } from './MenuPage';
 
+const build = vi.hoisted(() => ({ isDemo: false }));
+vi.mock('@/shared/config/env', async (importOriginal) => ({
+  ...(await importOriginal<typeof Env>()),
+  get IS_DEMO() {
+    return build.isDemo;
+  },
+}));
+
 afterEach(async () => {
-  vi.unstubAllEnvs();
+  build.isDemo = false;
   useSettingsStore.setState({ language: null });
   await i18n.changeLanguage('pt-BR');
 });
@@ -75,8 +84,11 @@ describe('MenuPage', () => {
   });
 
   describe('in the demo build', () => {
+    beforeEach(() => {
+      build.isDemo = true;
+    });
+
     it('disables the online section and says what the demo has', () => {
-      vi.stubEnv('MODE', 'demo');
       renderWithProviders(<MenuPage />);
 
       expect(screen.getByRole('button', { name: 'Jogar online' })).toBeDisabled();
@@ -88,13 +100,11 @@ describe('MenuPage', () => {
     });
 
     it('stays on the main section when the address asks for the online one', () => {
-      vi.stubEnv('MODE', 'demo');
       renderWithProviders(<MenuPage />, { route: { path: '/', entry: '/?menu=online' } });
       expect(screen.queryByRole('button', { name: 'Partida online' })).not.toBeInTheDocument();
     });
 
     it('skips the disabled option with the arrow keys', async () => {
-      vi.stubEnv('MODE', 'demo');
       renderWithProviders(<MenuPage />);
       screen.getByRole('button', { name: 'Desafio diário' }).focus();
       await userEvent.keyboard('{ArrowDown}');

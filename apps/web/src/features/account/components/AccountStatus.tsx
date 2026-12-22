@@ -7,7 +7,6 @@ import { AccountShortcuts } from './AccountShortcuts';
 
 interface AccountStatusProps {
   profile: Profile;
-  /** Summary of the account's progress, shown under the name. */
   stats?: ReactNode;
 }
 

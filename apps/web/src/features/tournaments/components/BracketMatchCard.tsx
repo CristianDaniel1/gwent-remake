@@ -6,9 +6,7 @@ import { PlayerCrest } from './PlayerCrest';
 
 interface BracketMatchCardProps {
   match: TournamentMatch;
-  /** Signed-in account, to mark its own match. */
   profileId?: string | undefined;
-  /** Gives the match to a player; only the host gets it. */
   onWalkover?: (winnerId: string) => void;
   busy: boolean;
 }

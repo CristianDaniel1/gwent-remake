@@ -2,7 +2,7 @@ import { AnimatePresence, m } from 'motion/react';
 import { useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MusicControls, SettingsModal } from '@/features/settings';
-import { isDemo } from '@/shared/lib/demo';
+import { IS_DEMO } from '@/shared/config/env';
 import { FullscreenToggle } from '@/shared/ui/FullscreenToggle';
 import { Stage } from '@/shared/ui/Stage';
 import { DemoNotice } from './components/DemoNotice';
@@ -86,7 +86,7 @@ export const MenuPage = () => {
         <MusicControls />
         <FullscreenToggle className="icon-button icon-button-md" iconClassName="size-[55%]" />
       </div>
-      {isDemo() && <DemoNotice />}
+      {IS_DEMO && <DemoNotice />}
 
       <AnimatePresence>
         {settingsOpen && <SettingsModal onClose={() => setSettingsOpen(false)} />}

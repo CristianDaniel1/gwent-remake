@@ -6,7 +6,6 @@ import { reportError } from '@/shared/lib/report-error';
 import type { CopyStatus } from '../interfaces/clipboard';
 
 interface CopyButtonProps {
-  /** Text placed on the clipboard. */
   text: string;
   label?: string;
   className?: string;

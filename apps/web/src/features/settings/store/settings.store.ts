@@ -34,7 +34,6 @@ const sanitize = (persisted: unknown): Settings => {
     botDifficulty: isOneOf(AI_DIFFICULTIES, saved.botDifficulty)
       ? saved.botDifficulty
       : DEFAULT_SETTINGS.botDifficulty,
-    // Ids are checked against the engine when a match starts, to keep the engine out of the boot
     mutators: Array.isArray(saved.mutators)
       ? [...new Set(saved.mutators.filter((id): id is string => typeof id === 'string'))]
       : DEFAULT_SETTINGS.mutators,

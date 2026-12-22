@@ -21,7 +21,8 @@ const readSiteUrl = (mode: string): string | undefined => {
   const { VITE_SITE_URL } = loadEnv(mode, process.cwd(), 'VITE_');
   const vercelDomain = process.env.VERCEL_PROJECT_PRODUCTION_URL;
   const siteUrl = VITE_SITE_URL || (vercelDomain && `https://${vercelDomain}`);
-  return siteUrl ? siteUrl.replace(/\/+$/, '') : undefined;
+  if (!siteUrl) return undefined;
+  return siteUrl.endsWith('/') ? siteUrl.slice(0, -1) : siteUrl;
 };
 
 const metaTag = (attrs: Record<string, string>): HtmlTagDescriptor => ({
@@ -56,14 +57,12 @@ const seo = ({ siteUrl, isDemo }: SeoOptions): Plugin => ({
 });
 
 export default defineConfig(({ mode }) => ({
-  // React Compiler memoizes components and hooks, so code does not need manual useMemo/useCallback
   plugins: [
     react(),
     babel({ presets: [reactCompilerPreset()] }),
     tailwindcss(),
     seo({ siteUrl: readSiteUrl(mode), isDemo: mode === DEMO_MODE }),
   ],
-  // In dev, /api and Socket.IO go to the Nest server (pnpm dev:server)
   server: {
     proxy: {
       '/api': 'http://localhost:3000',

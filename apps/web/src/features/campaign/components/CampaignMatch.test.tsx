@@ -14,6 +14,8 @@ const currentOrigin = () => {
   return match?.mode === 'local' ? match.origin : null;
 };
 
+const queryObserversNotified = () => new Promise((resolve) => setTimeout(resolve, 0));
+
 describe('CampaignMatch', () => {
   afterEach(() => useGameStore.getState().leave());
 
@@ -35,10 +37,9 @@ describe('CampaignMatch', () => {
     const started = currentOrigin();
     expect(started).not.toBeNull();
 
-    // TanStack Query notifies observers on a timer, so let one task run before checking.
     await act(async () => {
       queryClient.setQueryData(ACCOUNT_QUERY_KEYS.session, null);
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      await queryObserversNotified();
     });
 
     expect(currentOrigin()).toBe(started);

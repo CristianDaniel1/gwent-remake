@@ -5,7 +5,6 @@ import { useAccountRequest, useProfileQuery } from '@/features/account';
 
 const DECKS_RESOURCE = 'decks';
 
-/** A deck to save; with an id, it replaces that saved deck. */
 interface SaveDeckInput extends SaveDeck {
   id?: string;
 }

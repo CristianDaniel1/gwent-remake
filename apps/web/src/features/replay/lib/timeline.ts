@@ -22,9 +22,8 @@ export const buildTimeline = ({ seed, decks, actions, mutators = [] }: ReplaySou
   let brokenAt: number | null = null;
   let state = start.state;
 
-  for (const [index, entry] of actions.entries()) {
-    // The replay schema mirrors GameAction, but Zod types optional fields as `T | undefined`
-    const action = entry as GameAction;
+  for (const [index, savedAction] of actions.entries()) {
+    const action = savedAction as GameAction;
     const result = applyAction(state, action);
     if (!result.ok) {
       brokenAt = index;

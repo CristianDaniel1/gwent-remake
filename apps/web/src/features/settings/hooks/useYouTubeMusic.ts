@@ -4,13 +4,10 @@ import type { YouTubePlayer } from '../interfaces/music';
 import { createYouTubePlayer, listenFirstInteraction } from '../lib/youtube-player';
 
 interface YouTubeMusicOptions {
-  /** Element the hidden player is mounted in. */
   host: RefObject<HTMLElement | null>;
   enabled: boolean;
   trackId: string;
-  /** Volume from 0 to 1. */
   volume: number;
-  /** Called when the track ends or cannot be played, to move to the next one. */
   onTrackEnd: () => void;
 }
 

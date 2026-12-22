@@ -7,7 +7,6 @@ import { renderWithProviders } from '@/test/render';
 import { AccountPage } from './AccountPage';
 
 const PASSWORD = 'witcher-password';
-/** Storage key of the profile from before accounts, as older versions saved it. */
 const LEGACY_PROFILE_KEY = 'gwent:profile';
 
 const fillAccountForm = async () => {

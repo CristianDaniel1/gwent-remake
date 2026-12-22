@@ -6,9 +6,7 @@ import { useBotTurn } from './useBotTurn';
 import { useGameSounds } from './useGameSounds';
 
 interface LocalMatchOptions {
-  /** Starts a match in the game store; called when the page opens and when restartKey changes. */
   start: () => void;
-  /** A new value starts a new match (e.g. the seed in the address). */
   restartKey?: unknown;
 }
 

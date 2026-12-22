@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isRouteErrorResponse, useNavigate, useRouteError } from 'react-router';
+import { IS_DEV } from '@/shared/config/env';
 import { errorMessage } from '@/shared/lib/error-message';
 import { reportError } from '@/shared/lib/report-error';
 import { Button } from '@/shared/ui/Button';
@@ -22,7 +23,7 @@ export const ErrorBoundary = () => {
         {translate(notFound ? 'error.notFound' : 'error.title')}
       </h1>
       {!notFound && <p className="text-parchment-dark">{translate('error.description')}</p>}
-      {import.meta.env.DEV && !notFound && (
+      {IS_DEV && !notFound && (
         <pre className="max-w-full overflow-auto text-sm text-tan">{errorMessage(error)}</pre>
       )}
       <Button variant="primary" onClick={() => void navigate(ROUTES.menu, { replace: true })}>

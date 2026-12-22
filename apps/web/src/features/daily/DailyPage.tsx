@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Trophy } from 'lucide-react';
 import { useNavigate } from 'react-router';
 import { ROUTES } from '@/shared/constants/routes';
-import { isDemo } from '@/shared/lib/demo';
+import { IS_DEMO } from '@/shared/config/env';
 import { useDailyLeaderboard } from './api/queries';
 import { HeaderAction } from '@/shared/ui/HeaderAction';
 import { Button } from '@/shared/ui/Button';
@@ -34,7 +34,6 @@ export const DailyPage = () => {
   const today = progress?.date === challenge.date ? progress : null;
   const bestScore = today?.bestScore ?? null;
   const rank = board.data?.you?.rank;
-  const demo = isDemo();
 
   return (
     <Stage scene="history">
@@ -45,7 +44,7 @@ export const DailyPage = () => {
       <div className="absolute inset-0 flex flex-col items-center px-[4cqw] pt-[2cqw] pb-[2.2cqw] upright:overflow-x-hidden upright:overflow-y-auto upright:px-[1.2cqw] upright:pt-[4.2cqw]">
         <PageHeader
           onBack={() => void navigate(ROUTES.menu)}
-          {...(!demo && {
+          {...(!IS_DEMO && {
             action: (
               <HeaderAction
                 icon={Trophy}
@@ -73,13 +72,13 @@ export const DailyPage = () => {
           <DailyStats
             attempts={today?.attempts ?? 0}
             bestScore={bestScore}
-            {...(!demo && {
+            {...(!IS_DEMO && {
               position: rank ? translate('daily.rank', { rank }) : translate('daily.noBest'),
             })}
             streak={winStreak(winDates, challenge.date)}
           />
           <span aria-hidden className="band-divider" />
-          {demo ? (
+          {IS_DEMO ? (
             <p className="max-w-[22cqw] text-body text-tan">{translate('demo.dailyLocal')}</p>
           ) : (
             <DailyReward faction={challenge.decks.p1.faction} wonToday={bestScore !== null} />

@@ -4,10 +4,8 @@ import type { YouTubePlayer, YouTubePlayerEvents } from '../interfaces/music';
 import { loadYouTubeApi } from './youtube-api';
 
 interface CreateYouTubePlayerOptions {
-  /** Element the player replaces with its iframe. */
   mount: HTMLElement;
   events: YouTubePlayerEvents;
-  /** Aborted when the player is no longer wanted, before or after it is created. */
   signal: AbortSignal;
 }
 

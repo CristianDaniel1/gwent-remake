@@ -2,7 +2,6 @@ import { io } from 'socket.io-client';
 import type { GameSocket } from '../interfaces/online';
 
 interface SocketClientOptions {
-  /** Registers the event listeners on a new connection. */
   onConnect: (socket: GameSocket) => void;
 }
 

@@ -3,7 +3,6 @@ import { z } from 'zod';
 import { DAILY_WIN_DATES_LIMIT } from '../constants/daily';
 import type { DailyProgress } from '../interfaces/progress';
 
-/** What the browser saved; anything malformed falls back to no progress or no wins. */
 const SavedDailySchema = z
   .object({
     progress: z

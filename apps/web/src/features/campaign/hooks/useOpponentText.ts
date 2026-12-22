@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { translateKey } from '@/shared/i18n/translate-key';
 
-/** Texts of a campaign opponent. */
 type OpponentTextPart = 'name' | 'intro' | 'playerWins' | 'playerLoses';
 
 /**

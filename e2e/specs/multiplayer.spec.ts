@@ -67,9 +67,7 @@ test.describe('Multiplayer', { tag: SERVER_TAG }, () => {
     await expect(guest.match.emoteBubble(host.name, 'Obrigado!')).toHaveCount(0);
   });
 
-  test.describe('quick match', () => {
-    // The queue is shared by the whole server: these tests run one after the other, so a player
-    // of one test is never paired with a player of the other.
+  test.describe('quick match, one test at a time because the queue is shared', () => {
     test.describe.configure({ mode: 'default' });
 
     test('closes the room and tells the opponent when a player leaves', async ({ openPlayer }) => {

@@ -19,9 +19,7 @@ interface DeckSummaryProps {
   deck: DeckList;
   onLeader: (leader: number) => void;
   onStart: () => void;
-  /** Cards of the account when playing with the collection. */
   owned?: CardCounts | undefined;
-  /** Text of the start button (the default starts a match against the computer). */
   startLabel?: string;
 }
 

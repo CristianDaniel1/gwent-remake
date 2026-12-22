@@ -5,7 +5,6 @@ interface EmptyStateProps {
   icon: LucideIcon;
   title: string;
   hint?: string;
-  /** One line inside a card or list, instead of the whole free area of a page. */
   compact?: boolean;
   className?: string;
 }

@@ -11,7 +11,6 @@ interface ModalProps {
   title: string;
   children?: ReactNode;
   footer?: ReactNode;
-  /** Closes the dialog from the X, Escape or a click outside; without it the dialog stays until an action. */
   onClose?: () => void;
 }
 

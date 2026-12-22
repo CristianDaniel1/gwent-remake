@@ -2,7 +2,7 @@ import { CloudOff } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { ROUTES } from '@/shared/constants/routes';
-import { isDemo } from '@/shared/lib/demo';
+import { IS_DEMO } from '@/shared/config/env';
 import { Button } from '@/shared/ui/Button';
 import { LobbyCard } from '@/shared/ui/LobbyCard';
 
@@ -13,7 +13,7 @@ interface ServerOfflineProps {
 export const ServerOffline = ({ message }: ServerOfflineProps) => {
   const { t: translate } = useTranslation();
   const navigate = useNavigate();
-  if (!isDemo()) return <p className="max-w-[40cqw] text-center upright:max-w-full">{message}</p>;
+  if (!IS_DEMO) return <p className="max-w-[40cqw] text-center upright:max-w-full">{message}</p>;
   return (
     <div className="w-[34cqw] max-w-full">
       <LobbyCard

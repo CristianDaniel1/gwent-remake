@@ -15,7 +15,6 @@ const defaultDeck = (faction: Faction): DeckList => {
 
 const defaultDecks = () => recordOf(FACTIONS, defaultDeck);
 
-/** What the browser saved; each malformed field falls back to its default. */
 const SavedDecksSchema = z.object({
   faction: z.enum(FACTIONS).catch('realms'),
   decks: z.record(z.string(), z.unknown()).optional().catch(undefined),

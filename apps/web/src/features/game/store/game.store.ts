@@ -11,6 +11,7 @@ import {
 } from '@gwent/engine';
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
+import { IS_DEV } from '@/shared/config/env';
 import { prefersReducedMotion } from '@/shared/lib/motion';
 import { reportError, reportWarning } from '@/shared/lib/report-error';
 import { animationsFrom, hasAbilityAnimations, hasAnimations } from '../lib/animations';
@@ -213,6 +214,6 @@ export const useGameStore = create<GameStore>()(
         },
       };
     },
-    { name: 'game', enabled: import.meta.env.DEV },
+    { name: 'game', enabled: IS_DEV },
   ),
 );

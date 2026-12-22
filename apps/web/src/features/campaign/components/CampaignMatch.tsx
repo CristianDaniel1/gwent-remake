@@ -21,7 +21,6 @@ export const CampaignMatch = ({ opponent }: CampaignMatchProps) => {
   const markBeaten = useCampaignStore((store) => store.markBeaten);
   const hasAccount = !!useProfile();
 
-  // The account is read when the match starts: losing it mid-match must not restart the match.
   const start = () => {
     const deck = selectDeckOf(hasAccount ? 'owned' : 'free')(useDecksStore.getState());
     startMatch({

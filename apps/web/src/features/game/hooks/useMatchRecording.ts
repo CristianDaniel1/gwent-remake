@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useProfile, useServerStatus } from '@/features/account';
 import type { RequestState } from '@/shared/interfaces/request-state';
-import { isDemo } from '@/shared/lib/demo';
+import { IS_DEMO } from '@/shared/config/env';
 import { useRecordMatch } from '../api/queries';
 import type { BoardMatch } from '../interfaces/match';
 import type { MatchSetup } from '../interfaces/setup';
@@ -14,7 +14,6 @@ interface RecordingInput {
   online: boolean;
   hasProfile: boolean;
   request: RequestState;
-  /** The match was sent before (e.g. by an earlier render of this screen). */
   wasRecorded: boolean;
 }
 
@@ -26,7 +25,7 @@ const recordingStatus = ({
   wasRecorded,
 }: RecordingInput): RecordingStatus => {
   if (!finished) return 'idle';
-  if (!online) return isDemo() ? 'idle' : 'offline';
+  if (!online) return IS_DEMO ? 'idle' : 'offline';
   if (!hasProfile) return 'noProfile';
   if (request.isPending) return 'saving';
   if (request.isError) return 'error';

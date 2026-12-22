@@ -1,7 +1,7 @@
 import { ProfileSchema, SessionSchema, type Login, type Profile } from '@gwent/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiRequest } from '@/shared/api/http';
-import { isDemo } from '@/shared/lib/demo';
+import { IS_DEMO } from '@/shared/config/env';
 import {
   SERVER_STATUS_REFRESH_MS,
   SERVER_STATUS_RETRIES,
@@ -19,7 +19,7 @@ import { HealthSchema } from './schemas';
  */
 export const useServerStatus = () => {
   const client = useQueryClient();
-  const enabled = !isDemo();
+  const enabled = !IS_DEMO;
   const wasOnline = () =>
     client.getQueryState(ACCOUNT_QUERY_KEYS.serverStatus)?.status === 'success';
   const query = useQuery({

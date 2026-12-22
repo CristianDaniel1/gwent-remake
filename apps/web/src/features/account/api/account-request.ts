@@ -57,7 +57,6 @@ export const useAccountRequest = () => {
 };
 
 interface ProfileQueryOptions<T> {
-  /** Path after `/profiles/:id/`, also used in the query key. */
   resource: string;
   schema: z.ZodType<T>;
 }

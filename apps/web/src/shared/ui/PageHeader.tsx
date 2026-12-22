@@ -4,9 +4,7 @@ import { BackButton } from './BackButton';
 interface PageHeaderProps {
   onBack: () => void;
   backLabel?: string;
-  /** Page action shown in the top right corner. */
   action?: ReactNode;
-  /** Page title; leave it out when the page draws its own heading. */
   title?: string;
   subtitle?: string;
 }
