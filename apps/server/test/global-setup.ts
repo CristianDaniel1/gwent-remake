@@ -14,6 +14,15 @@ declare module 'vitest' {
 
 const serverDir = resolve(import.meta.dirname, '..');
 
+/** Skips the API e2e tests on a developer machine; in CI, missing Postgres is an error. */
+function skipDatabaseTests(project: TestProject, cause?: unknown): void {
+  if (process.env.CI) {
+    throw new Error('Postgres is required in CI: the API e2e tests cannot be skipped', { cause });
+  }
+  console.warn('\n⚠ Postgres unavailable: API e2e tests skipped (run `docker compose up -d`).\n');
+  project.provide('testDatabaseUrl', null);
+}
+
 /**
  * Prepares a test-only database (gwent_test) on the same Postgres as docker-compose:
  * creates it if needed and applies the migrations. The e2e tests never touch the development database.
@@ -21,7 +30,7 @@ const serverDir = resolve(import.meta.dirname, '..');
 export default async function setup(project: TestProject) {
   config({ path: resolve(serverDir, '.env'), quiet: true });
   const base = process.env.DATABASE_URL;
-  if (!base) return project.provide('testDatabaseUrl', null);
+  if (!base) return skipDatabaseTests(project);
 
   const testUrl = new URL(base);
   testUrl.pathname = `/${TEST_DB}`;
@@ -31,9 +40,8 @@ export default async function setup(project: TestProject) {
     await admin.connect();
     const exists = await admin.query('SELECT 1 FROM pg_database WHERE datname = $1', [TEST_DB]);
     if (exists.rowCount === 0) await admin.query(`CREATE DATABASE ${TEST_DB}`);
-  } catch {
-    console.warn('\n⚠ Postgres unavailable: API e2e tests skipped (run `docker compose up -d`).\n');
-    return project.provide('testDatabaseUrl', null);
+  } catch (error) {
+    return skipDatabaseTests(project, error);
   } finally {
     await admin.end().catch(() => {});
   }

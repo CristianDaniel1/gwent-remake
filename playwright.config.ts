@@ -23,6 +23,9 @@ function postgresUp(): boolean {
 }
 
 const withServer = TEST_DATABASE_URL !== null && postgresUp();
+if (process.env.CI && !withServer) {
+  throw new Error('Postgres is required in CI: the @server tests cannot be skipped');
+}
 // Read by e2e/helpers/page-errors.ts (the config also loads in each worker): without the server, the app's
 // requests to /api fail on purpose, and those console errors are expected.
 if (!withServer) process.env.E2E_NO_SERVER = '1';

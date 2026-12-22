@@ -30,7 +30,7 @@ pnpm db:setup        # opcional: .env + Postgres no Docker + migrações
 
 - **Sem Docker/Postgres**, tudo roda do mesmo jeito, mas os testes que precisam do servidor ficam de
   fora: a API (`apps/server/test/api.e2e.test.ts`, pulada com um aviso) e os e2e com a tag
-  `@server` (histórico e multiplayer).
+  `@server` (histórico e multiplayer). No CI isso é um erro: sem o Postgres, a execução falha.
 
 ## Testes unitários (Vitest)
 
