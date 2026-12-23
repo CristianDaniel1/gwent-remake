@@ -1,3 +1,4 @@
+import { SLOW_TAG } from '../constants/e2e.constants';
 import { expect, test } from '../fixtures/test';
 import { MatchPage } from '../pages/match.page';
 
@@ -6,21 +7,25 @@ const PAGES = ['/', '/deck-builder', '/campaign', '/daily'];
 test.describe('Phone held upright', () => {
   test.use({ viewport: { width: 390, height: 664 }, hasTouch: true });
 
-  test('plays a whole match with the board filling the screen', async ({ page }) => {
-    const match = new MatchPage(page);
-    await match.open();
-    await match.finishRedraw();
-    await match.waitForMyTurn();
+  test(
+    'plays a whole match with the board filling the screen',
+    { tag: SLOW_TAG },
+    async ({ page }) => {
+      const match = new MatchPage(page);
+      await match.open();
+      await match.finishRedraw();
+      await match.waitForMyTurn();
 
-    const stage = await page.locator('[data-stage]').boundingBox();
-    expect(stage?.width).toBeCloseTo(390, 0);
-    expect(stage?.height).toBeCloseTo(664, 0);
-    await expect(match.hand).toBeInViewport({ ratio: 0.99 });
-    await expect(match.passButton).toBeInViewport({ ratio: 0.99 });
+      const stage = await page.locator('[data-stage]').boundingBox();
+      expect(stage?.width).toBeCloseTo(390, 0);
+      expect(stage?.height).toBeCloseTo(664, 0);
+      await expect(match.hand).toBeInViewport({ ratio: 0.99 });
+      await expect(match.passButton).toBeInViewport({ ratio: 0.99 });
 
-    await match.playWholeMatch();
-    await expect(match.endScreen).toBeVisible();
-  });
+      await match.playWholeMatch();
+      await expect(match.endScreen).toBeVisible();
+    },
+  );
 
   test('shows the selected card in a panel above the hand', async ({ page }) => {
     const match = new MatchPage(page);

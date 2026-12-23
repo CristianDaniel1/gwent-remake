@@ -47,6 +47,15 @@ export default tseslint.config(
     },
   },
 
+  // A missing await in a Playwright test makes it pass or fail at random.
+  {
+    files: ['e2e/**/*.ts'],
+    languageOptions: {
+      parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+    },
+    rules: { '@typescript-eslint/no-floating-promises': 'error' },
+  },
+
   // Package boundaries: web/server -> shared -> engine; the engine depends on nothing.
   {
     files: ['apps/**/*.{ts,tsx}', 'packages/**/*.ts'],

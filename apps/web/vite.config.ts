@@ -6,6 +6,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, loadEnv, type HtmlTagDescriptor, type Plugin } from 'vite';
 
 const DEMO_MODE = 'demo';
+const API_URL = process.env.API_URL ?? 'http://localhost:3000';
 const SHARE_IMAGE = { path: '/og-image.jpg', width: '1920', height: '1080' };
 const DEMO_DESCRIPTION =
   'Demo jogável do Gwent Remake, o jogo de cartas de The Witcher 3 no navegador: partidas contra o computador em três dificuldades, campanha e desafio diário, sem cadastro.';
@@ -65,8 +66,8 @@ export default defineConfig(({ mode }) => ({
   ],
   server: {
     proxy: {
-      '/api': 'http://localhost:3000',
-      '/socket.io': { target: 'http://localhost:3000', ws: true },
+      '/api': API_URL,
+      '/socket.io': { target: API_URL, ws: true },
     },
   },
   resolve: {

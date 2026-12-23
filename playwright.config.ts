@@ -3,7 +3,10 @@ import { defineConfig, devices } from '@playwright/test';
 import { testDatabaseUrl } from './scripts/local-env';
 
 const WEB_PORT = 5180;
-const API_PORT = 3000;
+/** Not the port of `pnpm dev:server`, so the suite never talks to the development database. */
+const API_PORT = 3100;
+const API_URL = `http://localhost:${API_PORT}`;
+const QUICK_MATCH_SPEC = '**/quick-match.spec.ts';
 /** Test-only database (the same one the API e2e tests use), from apps/server/.env. */
 const TEST_DATABASE_URL = testDatabaseUrl();
 
@@ -30,10 +33,16 @@ if (process.env.CI && !withServer) {
 // requests to /api fail on purpose, and those console errors are expected.
 if (!withServer) process.env.E2E_NO_SERVER = '1';
 
+const DESKTOP_CHROME = {
+  ...devices['Desktop Chrome'],
+  viewport: { width: 1600, height: 900 },
+};
+
 export default defineConfig({
   testDir: './e2e/specs',
-  timeout: 180_000,
-  // Heavy parallel suite (up to 6 browsers + Vite + Nest): pages take longer to load
+  // The @slow tests get more time in e2e/fixtures/test.ts
+  timeout: 90_000,
+  // Heavy parallel suite (up to 6 browsers + the API): pages take longer to load
   expect: { timeout: 10_000 },
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
@@ -44,6 +53,7 @@ export default defineConfig({
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL: `http://localhost:${WEB_PORT}`,
+    actionTimeout: 15_000,
     locale: 'pt-BR',
     // Reduced motion: the app skips the pauses that only show a move, so whole matches stay fast.
     // e2e/specs/animations.spec.ts turns them back on to check them.
@@ -52,17 +62,18 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
   projects: [
-    {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'], viewport: { width: 1600, height: 900 } },
-    },
+    { name: 'chromium', testIgnore: QUICK_MATCH_SPEC, use: DESKTOP_CHROME },
+    // One worker: every quick match test shares the queue of the server
+    { name: 'quick-match', testMatch: QUICK_MATCH_SPEC, workers: 1, use: DESKTOP_CHROME },
   ],
   webServer: [
     {
-      command: `pnpm --filter @gwent/web dev --port ${WEB_PORT} --strictPort`,
+      // The production build: the dev server sends hundreds of modules to each new browser
+      command: `pnpm --filter @gwent/web exec vite build && pnpm --filter @gwent/web preview --port ${WEB_PORT} --strictPort`,
       url: `http://localhost:${WEB_PORT}`,
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer: false,
       timeout: 120_000,
+      env: { API_URL },
     },
     ...(withServer
       ? [
@@ -70,8 +81,8 @@ export default defineConfig({
             // Test database first (gwent_test + migrations), then build and start the API
             command:
               'pnpm exec tsx scripts/prepare-test-db.ts && pnpm --filter @gwent/server build && node apps/server/dist/main.js',
-            url: `http://localhost:${API_PORT}/api/health`,
-            reuseExistingServer: !process.env.CI,
+            url: `${API_URL}/api/health`,
+            reuseExistingServer: false,
             timeout: 120_000,
             // Server warnings (e.g. rejected move) show up in the Playwright output
             stdout: 'pipe' as const,

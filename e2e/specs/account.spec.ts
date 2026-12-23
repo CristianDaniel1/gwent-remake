@@ -1,8 +1,6 @@
 import { FAILED_REQUEST_ERRORS, SERVER_TAG, SLOW_TAG } from '../constants/e2e.constants';
 import { expect, test } from '../fixtures/test';
 import { uniqueUsername } from '../helpers/accounts';
-import { AccountPage } from '../pages/account.page';
-import { MatchPage } from '../pages/match.page';
 
 test.describe('Account', { tag: SERVER_TAG }, () => {
   test('creates an account, signs out and signs back in', async ({ page, account }) => {
@@ -60,36 +58,23 @@ test.describe('Account', { tag: SERVER_TAG }, () => {
   test(
     'records an online match between two accounts in the history of both',
     { tag: SLOW_TAG },
-    async ({ browser }) => {
-      test.slow();
-      const players = await Promise.all(
-        ['host', 'guest'].map(async (role) => {
-          const context = await browser.newContext();
-          const page = await context.newPage();
-          const username = uniqueUsername(role);
-          const account = new AccountPage(page);
-          await account.open();
-          await account.register(username);
-          await expect(account.signedInAs(username)).toBeVisible();
-          await page.goto('/online');
-          return { context, page, username, match: new MatchPage(page) };
-        }),
-      );
-      const [host, guest] = players;
-      if (!host || !guest) throw new Error('missing players');
-
-      await host.page.getByRole('button', { name: 'Criar sala' }).click();
-      const code = ((await host.page.getByLabel('Código da sala').textContent()) ?? '').trim();
-      await guest.page.getByLabel('Código do amigo').fill(code);
-      await guest.page.getByRole('button', { name: 'Entrar' }).click();
+    async ({ openAccountPlayer }) => {
+      const [host, guest] = await Promise.all([
+        openAccountPlayer('host'),
+        openAccountPlayer('guest'),
+      ]);
+      await Promise.all([host.lobby.open(), guest.lobby.open()]);
+      const code = await host.lobby.createRoom();
+      await guest.lobby.joinRoom(code);
       await Promise.all([host.match.playWholeMatch(), guest.match.playWholeMatch()]);
 
-      for (const player of players) {
-        const opponent = player === host ? guest : host;
+      for (const [player, opponent] of [
+        [host, guest],
+        [guest, host],
+      ] as const) {
         await player.page.goto('/history');
         await expect(player.page.getByRole('row')).toHaveCount(2);
-        await expect(player.page.getByRole('cell', { name: opponent.username })).toBeVisible();
-        await player.context.close();
+        await expect(player.page.getByRole('cell', { name: opponent.name })).toBeVisible();
       }
     },
   );

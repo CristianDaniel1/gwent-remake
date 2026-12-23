@@ -2,9 +2,8 @@ import { QueryClientProvider, type QueryClient } from '@tanstack/react-query';
 import { LazyMotion, MotionConfig } from 'motion/react';
 import { useState, type ReactNode } from 'react';
 import { useGamepad } from '@/shared/input/useGamepad';
+import motionFeatures from './motion-features';
 import { createQueryClient } from './query-client';
-
-const loadMotionFeatures = async () => (await import('./motion-features')).default;
 
 interface ProvidersProps {
   children: ReactNode;
@@ -16,7 +15,7 @@ export const Providers = ({ children, queryClient }: ProvidersProps) => {
   useGamepad();
   return (
     <QueryClientProvider client={client}>
-      <LazyMotion features={loadMotionFeatures} strict>
+      <LazyMotion features={motionFeatures} strict>
         <MotionConfig reducedMotion="user">{children}</MotionConfig>
       </LazyMotion>
     </QueryClientProvider>

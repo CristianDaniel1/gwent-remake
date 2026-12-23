@@ -43,5 +43,8 @@ export const SERVER_TAG = '@server';
 /** Tag of the tests that play whole matches (minutes each). */
 export const SLOW_TAG = '@slow';
 
+/** Timeout of the tests tagged @slow, in milliseconds; must leave room beyond MATCH_DEADLINE_MS. */
+export const SLOW_TEST_TIMEOUT_MS = 240_000;
+
 /** Moment the daily challenge tests run at, so the challenge of the day is always the same. */
 export const DAILY_TEST_NOW = new Date('2026-11-19T12:00:00Z');

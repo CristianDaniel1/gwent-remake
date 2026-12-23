@@ -5,14 +5,22 @@ export class LobbyPage {
   readonly roomCode: Locator;
   readonly searching: Locator;
   readonly quickMatchButton: Locator;
-  /** Error of the last request (unknown room, full room…). */
-  readonly error: Locator;
 
   constructor(readonly page: Page) {
     this.roomCode = page.getByLabel('Código da sala');
     this.searching = page.getByText('Procurando um oponente…');
     this.quickMatchButton = page.getByRole('button', { name: 'Procurar partida' });
-    this.error = page.getByRole('alert');
+  }
+
+  /**
+   * Finds the error of the last request (unknown room, full room…). The list of live matches can
+   * show an alert of its own at the same time.
+   *
+   * @param message - Error text as shown on screen.
+   * @returns The locator of the alert.
+   */
+  error(message: string): Locator {
+    return this.page.getByRole('alert').filter({ hasText: message });
   }
 
   /** Stops searching for an opponent. */
@@ -21,13 +29,13 @@ export class LobbyPage {
   }
 
   /**
-   * Opens the lobby with the player's name filled in.
+   * Opens the lobby, with the player's name filled in when given.
    *
-   * @param name - Player name shown to the opponent.
+   * @param name - Player name shown to the opponent; omit it for a signed-in account.
    */
-  async open(name: string) {
+  async open(name?: string) {
     await this.page.goto('/online');
-    await this.page.getByLabel('Seu nome').fill(name);
+    if (name) await this.page.getByLabel('Seu nome').fill(name);
   }
 
   /**

@@ -1,4 +1,6 @@
 import { test as base, expect, type BrowserContext, type Page } from '@playwright/test';
+import { SLOW_TAG, SLOW_TEST_TIMEOUT_MS } from '../constants/e2e.constants';
+import { uniqueUsername } from '../helpers/accounts';
 import { trackPageErrors } from '../helpers/page-errors';
 import { AccountPage } from '../pages/account.page';
 import { DailyPage } from '../pages/daily.page';
@@ -22,8 +24,14 @@ interface Fixtures {
   allowedConsoleErrors: RegExp | null;
   /** Fails the test when the page threw or logged an unexpected console error. */
   failOnPageErrors: void;
+  /** Gives the tests tagged @slow the time a whole match needs. */
+  slowTestTimeout: void;
+  /** Opens a page in a browser of its own, checked for page errors and closed after the test. */
+  openIsolatedPage: () => Promise<Page>;
   /** Opens another browser in the online lobby, closed after the test. */
   openPlayer: (name: string) => Promise<Player>;
+  /** Opens another browser signed in to a new account, closed after the test. */
+  openAccountPlayer: (usernamePrefix: string) => Promise<Player>;
   match: MatchPage;
   deckBuilder: DeckBuilderPage;
   history: HistoryPage;
@@ -44,22 +52,49 @@ export const test = base.extend<Fixtures>({
     { auto: true },
   ],
 
-  openPlayer: async ({ browser, allowedConsoleErrors }, use, testInfo) => {
+  slowTestTimeout: [
+    // eslint-disable-next-line no-empty-pattern
+    async ({}, use, testInfo) => {
+      if (testInfo.tags.includes(SLOW_TAG)) testInfo.setTimeout(SLOW_TEST_TIMEOUT_MS);
+      await use();
+    },
+    { auto: true },
+  ],
+
+  openIsolatedPage: async ({ browser, allowedConsoleErrors }, use) => {
     const contexts: BrowserContext[] = [];
-    const errors: string[] = [];
-    await use(async (baseName) => {
-      const name = `${baseName} ${testInfo.workerIndex}-${testInfo.repeatEachIndex}`;
+    const errorsByPage: string[][] = [];
+    await use(async () => {
       const context = await browser.newContext();
       contexts.push(context);
       const page = await context.newPage();
-      const pageErrors = trackPageErrors(page, allowedConsoleErrors);
-      page.on('close', () => errors.push(...pageErrors));
+      errorsByPage.push(trackPageErrors(page, allowedConsoleErrors));
+      return page;
+    });
+    for (const context of contexts) await context.close();
+    expect(errorsByPage.flat(), 'page errors of the other players').toEqual([]);
+  },
+
+  openPlayer: async ({ openIsolatedPage }, use, testInfo) => {
+    await use(async (baseName) => {
+      const name = `${baseName} ${testInfo.workerIndex}-${testInfo.repeatEachIndex}`;
+      const page = await openIsolatedPage();
       const lobby = new LobbyPage(page);
       await lobby.open(name);
       return { name, page, lobby, match: new MatchPage(page) };
     });
-    for (const context of contexts) await context.close();
-    expect(errors, 'page errors of the other players').toEqual([]);
+  },
+
+  openAccountPlayer: async ({ openIsolatedPage }, use) => {
+    await use(async (usernamePrefix) => {
+      const name = uniqueUsername(usernamePrefix);
+      const page = await openIsolatedPage();
+      const account = new AccountPage(page);
+      await account.open();
+      await account.register(name);
+      await expect(account.signedInAs(name)).toBeVisible();
+      return { name, page, lobby: new LobbyPage(page), match: new MatchPage(page) };
+    });
   },
 
   match: async ({ page }, use) => {

@@ -60,7 +60,7 @@ pnpm test:watch                              # modo watch
 ## Testes e2e (Playwright)
 
 ```bash
-pnpm e2e                          # tudo (sobe o Vite na porta 5180 e, com Postgres, o server na 3000)
+pnpm e2e                          # tudo (web compilado na porta 5180 e, com Postgres, o server na 3100)
 pnpm e2e replay                   # arquivos cujo nome contém "replay"
 pnpm e2e --grep "hard bot"        # testes cujo nome contém o texto
 pnpm e2e --grep-invert @slow      # sem os testes que jogam partidas inteiras (bem mais rápido)
@@ -72,6 +72,13 @@ pnpm e2e:ui                       # modo interativo
 - O `playwright.config.ts` sobe os servidores sozinho. Se o contêiner `gwent-postgres` estiver
   saudável, ele também compila e sobe o server (banco `gwent_test`, no mesmo Postgres do
   `DATABASE_URL` de `apps/server/.env`); senão, os testes com a tag `@server` ficam de fora.
+- O front testado é o **build de produção** (`vite build` + `vite preview`), o mesmo que vai ao ar.
+  Depois de mudar o código, rode `pnpm e2e` (ou reabra o `pnpm e2e:ui`) para compilar de novo.
+- As portas são só da suíte e nunca reaproveitam um servidor já aberto: dá para rodar os testes com o
+  `pnpm dev:all` no ar, sem tocar no banco de desenvolvimento.
+- **Tempo limite:** 90 s por teste e 15 s por ação; os testes com a tag `@slow` têm 240 s.
+- **Partida rápida:** `quick-match.spec.ts` roda num projeto próprio, com um worker só, porque a fila
+  do servidor é compartilhada. Todo teste que entra na fila fica nesse arquivo.
 - Os testes usam o jogo em **pt-BR** (os seletores procuram os textos da tela, como
   `'Terminar troca'`), viewport de 1600×900 e seeds fixas (`/game?seed=7`) para as partidas serem
   sempre iguais.
@@ -92,7 +99,7 @@ pnpm e2e:ui                       # modo interativo
   `test.use({ allowedConsoleErrors: /…/ })`.
 - **Vários jogadores:** `openPlayer('Geralt')` abre outro navegador no lobby online e o fecha no fim
   do teste. O nome ganha um sufixo único (`player.name`), porque as salas de outros testes dividem o
-  mesmo servidor.
+  mesmo servidor. `openAccountPlayer('host')` faz o mesmo com uma conta nova já conectada.
 - `MatchPage.playWholeMatch()` joga uma partida inteira pela interface (troca, escolhas, jogadas e
   passes). É usado pelos testes de partida, replay, histórico e multiplayer.
 - Um controle de videogame é simulado substituindo `navigator.getGamepads` (`e2e/helpers/gamepad.ts`).
@@ -109,7 +116,7 @@ pnpm e2e:ui                       # modo interativo
 1. A saída mostra o passo que falhou e onde está o **trace** (`test-results/.../trace.zip`):
    `pnpm exec playwright show-trace <arquivo>` mostra cada passo com screenshot, DOM e console.
 2. `pnpm e2e:report` abre o relatório HTML (com o screenshot do momento da falha).
-3. Testes com várias páginas (multiplayer) só gravam o trace da página principal; quando uma
+3. Em testes com vários jogadores, o trace e os screenshots incluem todos eles; quando uma
    partida não termina no prazo, o erro traz a árvore de acessibilidade da página que travou.
 4. A máquina muito carregada deixa tudo mais lento: rode só o teste com problema, ou com menos
    workers (`pnpm e2e --workers=2`). No CI, um teste que falha roda mais uma vez.
@@ -147,5 +154,5 @@ em pt-BR, porque são o que aparece na tela).
 - **Antes de cada push**: `pnpm typecheck && pnpm test` (`.husky/pre-push`).
 - **CI** (`.github/workflows/ci.yml`, a cada push na `main` e em pull requests):
   1. `checks`: `pnpm db:setup` (Postgres no Docker do runner) + `pnpm verify`;
-  2. `e2e`: sobe o Postgres, instala o Chromium e roda `pnpm e2e`. Em caso de falha, o relatório e os traces ficam nos artefatos da
-     execução.
+  2. `e2e`: sobe o Postgres, instala o Chromium e roda `pnpm e2e`. O relatório e os traces dos testes que falharam
+     (mesmo os que passaram na segunda tentativa) ficam nos artefatos da execução.

@@ -1,25 +1,14 @@
 import { SERVER_TAG } from '../constants/e2e.constants';
 import { expect, test } from '../fixtures/test';
-import { uniqueUsername } from '../helpers/accounts';
-import { AccountPage } from '../pages/account.page';
-import { MatchPage } from '../pages/match.page';
 
 test.describe('Tournament', { tag: SERVER_TAG }, () => {
-  test('two accounts join a tournament by code and meet in its match', async ({ browser }) => {
-    const players = await Promise.all(
-      ['host', 'friend'].map(async (role) => {
-        const context = await browser.newContext();
-        const page = await context.newPage();
-        const username = uniqueUsername(role);
-        const account = new AccountPage(page);
-        await account.open();
-        await account.register(username);
-        await expect(account.signedInAs(username)).toBeVisible();
-        return { context, page, username, match: new MatchPage(page) };
-      }),
-    );
-    const [host, friend] = players;
-    if (!host || !friend) throw new Error('missing players');
+  test('two accounts join a tournament by code and meet in its match', async ({
+    openAccountPlayer,
+  }) => {
+    const [host, friend] = await Promise.all([
+      openAccountPlayer('host'),
+      openAccountPlayer('friend'),
+    ]);
 
     await host.page.goto('/tournaments');
     await host.page.getByLabel('Nome').fill('Copa de Kaer Morhen');
@@ -40,9 +29,7 @@ test.describe('Tournament', { tag: SERVER_TAG }, () => {
     await expect(friend.page.getByText(/^Aguardando .+ na sala…$/)).toBeVisible();
     await host.page.getByRole('button', { name: 'Jogar a partida' }).click();
 
-    for (const player of players) {
-      await expect(player.match.finishRedrawButton).toBeVisible();
-      await player.context.close();
-    }
+    await expect(host.match.finishRedrawButton).toBeVisible();
+    await expect(friend.match.finishRedrawButton).toBeVisible();
   });
 });

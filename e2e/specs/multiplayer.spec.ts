@@ -56,6 +56,7 @@ test.describe('Multiplayer', { tag: SERVER_TAG }, () => {
     const host = await openPlayer('Vesemir');
     const guest = await openPlayer('Zoltan');
     await startCodeRoom(host, guest);
+    await Promise.all([host.match.finishRedraw(), guest.match.finishRedraw()]);
 
     await host.match.sendEmote('Boa jogada!');
     await expect(guest.match.emoteBubble(host.name, 'Boa jogada!')).toBeVisible();
@@ -64,47 +65,19 @@ test.describe('Multiplayer', { tag: SERVER_TAG }, () => {
     await guest.match.muteOpponent();
     await host.match.sendEmote('Obrigado!');
     await expect(host.match.emoteBubble(host.name, 'Obrigado!')).toBeVisible();
-    await expect(guest.match.emoteBubble(host.name, 'Obrigado!')).toHaveCount(0);
-  });
 
-  test.describe('quick match, one test at a time because the queue is shared', () => {
-    test.describe.configure({ mode: 'default' });
-
-    test('closes the room and tells the opponent when a player leaves', async ({ openPlayer }) => {
-      const first = await openPlayer('Yennefer');
-      const second = await openPlayer('Triss');
-      await first.lobby.quickMatch();
-      await expect(first.lobby.searching).toBeVisible();
-      await second.lobby.quickMatch();
-      await expect(first.page).toHaveURL(/\/online\/game/);
-      await expect(second.page).toHaveURL(/\/online\/game/);
-
-      await second.match.leave();
-      await expect(
-        first.page.getByRole('dialog', { name: 'O oponente saiu da partida.' }),
-      ).toBeVisible();
+    await test.step('the reaction of the guest arrives after the muted one', async () => {
+      await guest.match.sendEmote('Obrigado!');
+      await expect(guest.match.emoteBubble(guest.name, 'Obrigado!')).toBeVisible();
     });
-
-    test('leaves the queue when the search is cancelled', async ({ openPlayer }) => {
-      const first = await openPlayer('Keira');
-      await first.lobby.quickMatch();
-      await expect(first.lobby.searching).toBeVisible();
-      await first.lobby.cancelSearch();
-      await expect(first.lobby.searching).toBeHidden();
-      await expect(first.lobby.quickMatchButton).toBeVisible();
-
-      const second = await openPlayer('Shani');
-      await second.lobby.quickMatch();
-      await expect(second.lobby.searching).toBeVisible();
-      await expect(first.page).toHaveURL(/\/online$/);
-      await second.lobby.cancelSearch();
-    });
+    const mutedBubbleCount = await guest.match.emoteBubble(host.name, 'Obrigado!').count();
+    expect(mutedBubbleCount, 'a retrying assertion would wait for the bubble to fade').toBe(0);
   });
 
   test('shows an error for a room code that does not exist', async ({ openPlayer }) => {
     const player = await openPlayer('Milva');
     await player.lobby.joinRoom('ZZZZZ');
-    await expect(player.lobby.error).toHaveText('Sala não encontrada.');
+    await expect(player.lobby.error('Sala não encontrada.')).toBeVisible();
     await expect(player.page).toHaveURL(/\/online$/);
   });
 
@@ -115,7 +88,7 @@ test.describe('Multiplayer', { tag: SERVER_TAG }, () => {
 
     const latecomer = await openPlayer('Angoulême');
     await latecomer.lobby.joinRoom(code);
-    await expect(latecomer.lobby.error).toHaveText('Essa sala já está cheia.');
+    await expect(latecomer.lobby.error('Essa sala já está cheia.')).toBeVisible();
   });
 
   test('returns to the same match after reloading the page', async ({ openPlayer }) => {
