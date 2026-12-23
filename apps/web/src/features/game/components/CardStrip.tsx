@@ -18,7 +18,7 @@ export const CardStrip = <T,>({ items, getKey, renderItem, className }: CardStri
       {items.map((item, index) => (
         <div
           key={getKey(item)}
-          className="relative"
+          className="relative flex pb-[0.1cqw]"
           style={{ marginLeft: index === 0 ? 0 : spacing, zIndex: index }}
         >
           {renderItem(item)}
