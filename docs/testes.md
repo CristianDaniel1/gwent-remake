@@ -24,7 +24,7 @@ O projeto tem três camadas de teste, do mais rápido para o mais completo:
 
 ```bash
 pnpm install
-pnpm e2e:install     # baixa o Chromium do Playwright
+pnpm e2e:install     # baixa o Chromium e o WebKit do Playwright
 pnpm db:setup        # opcional: .env + Postgres no Docker + migrações
 ```
 
@@ -79,6 +79,10 @@ pnpm e2e:ui                       # modo interativo
 - **Tempo limite:** 90 s por teste e 15 s por ação; os testes com a tag `@slow` têm 240 s.
 - **Partida rápida:** `quick-match.spec.ts` roda num projeto próprio, com um worker só, porque a fila
   do servidor é compartilhada. Todo teste que entra na fila fica nesse arquivo.
+- **Som desligado:** os testes começam com os efeitos sonoros desligados (`storageState` no
+  `playwright.config.ts`), porque baixar e decodificar todos eles em cada navegador deixa tudo lento.
+- **iPhone:** os testes com a tag `@mobile` rodam também no WebKit (projeto `mobile-safari`), o motor
+  de todos os navegadores do iPhone.
 - Os testes usam o jogo em **pt-BR** (os seletores procuram os textos da tela, como
   `'Terminar troca'`), viewport de 1600×900 e seeds fixas (`/game?seed=7`) para as partidas serem
   sempre iguais.
@@ -100,6 +104,8 @@ pnpm e2e:ui                       # modo interativo
 - **Vários jogadores:** `openPlayer('Geralt')` abre outro navegador no lobby online e o fecha no fim
   do teste. O nome ganha um sufixo único (`player.name`), porque as salas de outros testes dividem o
   mesmo servidor. `openAccountPlayer('host')` faz o mesmo com uma conta nova já conectada.
+- **Contas:** `signUp(page, 'col')` (`e2e/helpers/accounts.ts`) cria a conta pela API e já entra. O
+  formulário só é usado nos testes que verificam o próprio cadastro.
 - `MatchPage.playWholeMatch()` joga uma partida inteira pela interface (troca, escolhas, jogadas e
   passes). É usado pelos testes de partida, replay, histórico e multiplayer.
 - Um controle de videogame é simulado substituindo `navigator.getGamepads` (`e2e/helpers/gamepad.ts`).
@@ -142,7 +148,8 @@ em pt-BR, porque são o que aparece na tela).
   });
   ```
 
-  Tags: `@server` (precisa da API e do banco) e `@slow` (joga partidas inteiras).
+  Tags: `@server` (precisa da API e do banco), `@slow` (joga partidas inteiras) e `@mobile` (roda
+  também no WebKit).
 
 - Prefira seletores acessíveis (`getByRole`, `getByLabel`); use `data-*` só quando não houver um
   nome visível (ex.: `[data-target]` marca os alvos de jogada).
@@ -154,5 +161,5 @@ em pt-BR, porque são o que aparece na tela).
 - **Antes de cada push**: `pnpm typecheck && pnpm test` (`.husky/pre-push`).
 - **CI** (`.github/workflows/ci.yml`, a cada push na `main` e em pull requests):
   1. `checks`: `pnpm db:setup` (Postgres no Docker do runner) + `pnpm verify`;
-  2. `e2e`: sobe o Postgres, instala o Chromium e roda `pnpm e2e`. O relatório e os traces dos testes que falharam
+  2. `e2e`: sobe o Postgres, instala os navegadores e roda `pnpm e2e`. O relatório e os traces dos testes que falharam
      (mesmo os que passaram na segunda tentativa) ficam nos artefatos da execução.

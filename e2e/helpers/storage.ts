@@ -9,20 +9,22 @@ export interface SeedSettings {
   language?: string;
 }
 
+/** A localStorage entry. */
+interface StoredEntry {
+  name: string;
+  value: string;
+}
+
 /**
- * Writes a persisted store entry before the app loads.
+ * Builds the persisted entry of the settings store, with the sound off unless a test asks for it.
  *
- * @param page - Page that will open the app.
- * @param key - localStorage key of the store.
- * @param version - Version of the persisted store.
- * @param state - State to store.
+ * @param settings - Settings to store.
+ * @returns The localStorage entry.
  */
-const seedStore = async (page: Page, key: string, version: number, state: unknown) => {
-  await page.addInitScript(({ storageKey, value }) => localStorage.setItem(storageKey, value), {
-    storageKey: key,
-    value: JSON.stringify({ state, version }),
-  });
-};
+export const storedSettings = (settings: SeedSettings): StoredEntry => ({
+  name: SETTINGS_STORAGE_KEY,
+  value: JSON.stringify({ state: { sound: false, ...settings }, version: SETTINGS_STORE_VERSION }),
+});
 
 /**
  * Stores settings before the app loads, as if the player had chosen them earlier.
@@ -30,5 +32,9 @@ const seedStore = async (page: Page, key: string, version: number, state: unknow
  * @param page - Page that will open the app.
  * @param settings - Settings to store.
  */
-export const seedSettings = (page: Page, settings: SeedSettings) =>
-  seedStore(page, SETTINGS_STORAGE_KEY, SETTINGS_STORE_VERSION, settings);
+export const seedSettings = async (page: Page, settings: SeedSettings) => {
+  await page.addInitScript(
+    ({ name, value }) => localStorage.setItem(name, value),
+    storedSettings(settings),
+  );
+};

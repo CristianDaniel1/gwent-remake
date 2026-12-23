@@ -1,14 +1,18 @@
-import { SERVER_TAG, TURN_TIMEOUT_MS } from '../constants/e2e.constants';
+import { SERVER_TAG } from '../constants/e2e.constants';
 import { expect, test } from '../fixtures/test';
-import { uniqueUsername } from '../helpers/accounts';
+import { signUp } from '../helpers/accounts';
+
+/** Longest wait for the cards of the account to load, in milliseconds. */
+const COLLECTION_TIMEOUT_MS = 30_000;
 
 test.describe('Collection', { tag: SERVER_TAG }, () => {
-  test('shows the reward track of each faction for a new account', async ({ page, account }) => {
-    await account.open();
-    const username = uniqueUsername('col');
-    await account.register(username);
-    await expect(account.signedInAs(username)).toBeVisible();
-    await page.getByRole('button', { name: 'Voltar ao menu' }).click();
+  test.beforeEach(async ({ page }) => {
+    await signUp(page, 'col');
+  });
+
+  test('shows the reward track of each faction for a new account', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Jogar online' }).click();
     await page.getByRole('button', { name: 'Coleção' }).click();
 
     await expect(page.getByRole('heading', { name: 'Coleção', level: 1 })).toBeVisible();
@@ -27,15 +31,7 @@ test.describe('Collection', { tag: SERVER_TAG }, () => {
     await expect(page.getByText(/^\d+ de \d+ cartas$/)).toBeVisible();
   });
 
-  test('limits the deck builder to the cards of the account', async ({
-    page,
-    account,
-    deckBuilder,
-  }) => {
-    await account.open();
-    const username = uniqueUsername('cmode');
-    await account.register(username);
-    await expect(account.signedInAs(username)).toBeVisible();
+  test('limits the deck builder to the cards of the account', async ({ page, deckBuilder }) => {
     await deckBuilder.open();
     const pool = page.getByRole('region', { name: 'Coleção de cartas' });
     const copiesOffered = async () => {
@@ -50,6 +46,10 @@ test.describe('Collection', { tag: SERVER_TAG }, () => {
     await page.getByRole('button', { name: 'Fechar' }).click();
 
     await expect(page.getByText(/· Minha coleção/)).toBeVisible();
-    await expect.poll(copiesOffered, { timeout: TURN_TIMEOUT_MS }).toBeLessThan(everyCopy);
+    await expect(async () => {
+      const ownedCopies = await copiesOffered();
+      expect(ownedCopies).toBeGreaterThan(0);
+      expect(ownedCopies).toBeLessThan(everyCopy);
+    }).toPass({ timeout: COLLECTION_TIMEOUT_MS });
   });
 });

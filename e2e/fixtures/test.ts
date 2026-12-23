@@ -1,6 +1,6 @@
 import { test as base, expect, type BrowserContext, type Page } from '@playwright/test';
 import { SLOW_TAG, SLOW_TEST_TIMEOUT_MS } from '../constants/e2e.constants';
-import { uniqueUsername } from '../helpers/accounts';
+import { signUp } from '../helpers/accounts';
 import { trackPageErrors } from '../helpers/page-errors';
 import { AccountPage } from '../pages/account.page';
 import { DailyPage } from '../pages/daily.page';
@@ -87,12 +87,8 @@ export const test = base.extend<Fixtures>({
 
   openAccountPlayer: async ({ openIsolatedPage }, use) => {
     await use(async (usernamePrefix) => {
-      const name = uniqueUsername(usernamePrefix);
       const page = await openIsolatedPage();
-      const account = new AccountPage(page);
-      await account.open();
-      await account.register(name);
-      await expect(account.signedInAs(name)).toBeVisible();
+      const name = await signUp(page, usernamePrefix);
       return { name, page, lobby: new LobbyPage(page), match: new MatchPage(page) };
     });
   },

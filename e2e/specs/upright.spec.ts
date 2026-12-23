@@ -1,4 +1,5 @@
-import { SLOW_TAG } from '../constants/e2e.constants';
+import type { Page } from '@playwright/test';
+import { MOBILE_TAG, SLOW_TAG } from '../constants/e2e.constants';
 import { expect, test } from '../fixtures/test';
 import { MatchPage } from '../pages/match.page';
 
@@ -27,17 +28,21 @@ test.describe('Phone held upright', () => {
     },
   );
 
-  test('shows the selected card in a panel above the hand', async ({ page }) => {
-    const match = new MatchPage(page);
-    await match.open();
-    await match.finishRedraw();
-    await match.waitForMyTurn();
+  test(
+    'shows the selected card in a panel above the hand',
+    { tag: MOBILE_TAG },
+    async ({ page }) => {
+      const match = new MatchPage(page);
+      await match.open();
+      await match.finishRedraw();
+      await match.waitForMyTurn();
 
-    await match.handCards.first().tap();
-    const panel = page.getByRole('complementary', { name: 'Detalhes da carta' });
-    await panel.getByRole('button', { name: 'Cancelar' }).tap();
-    await expect(panel).toBeHidden();
-  });
+      await match.handCards.first().tap();
+      const panel = page.getByRole('complementary', { name: 'Detalhes da carta' });
+      await panel.getByRole('button', { name: 'Cancelar' }).tap();
+      await expect(panel).toBeHidden();
+    },
+  );
 
   test('swipes the card carousel with a finger without picking a card', async ({ page }) => {
     const match = new MatchPage(page);
@@ -62,8 +67,8 @@ test.describe('Phone held upright', () => {
     await expect(dialog.getByRole('heading')).toHaveText(title);
   });
 
-  test('fits the pages to the width of the screen', async ({ page }) => {
-    for (const path of PAGES) {
+  for (const path of PAGES) {
+    test(`fits ${path} to the width of the screen`, { tag: MOBILE_TAG }, async ({ page }) => {
       await page.goto(path);
       const buttons = page.locator('[data-stage] button:visible');
       await expect(buttons.first()).toBeVisible();
@@ -75,15 +80,15 @@ test.describe('Phone held upright', () => {
           })
           .map((element) => element.ariaLabel ?? element.textContent),
       );
-      expect(overflowing, path).toEqual([]);
-    }
-  });
+      expect(overflowing).toEqual([]);
+    });
+  }
 });
 
 test.describe('Phone held sideways', () => {
   test.use({ viewport: { width: 844, height: 340 }, hasTouch: true });
 
-  test('keeps the whole board inside the screen', async ({ page }) => {
+  test('keeps the whole board inside the screen', { tag: MOBILE_TAG }, async ({ page }) => {
     const match = new MatchPage(page);
     await match.open();
     const stage = await page.locator('[data-stage]').boundingBox();
@@ -92,13 +97,25 @@ test.describe('Phone held sideways', () => {
   });
 });
 
-test('enters and leaves full screen from the menu and from the match', async ({ page }) => {
-  for (const path of ['/', '/game?seed=1']) {
-    await page.goto(path);
-    if (path !== '/') await new MatchPage(page).finishRedraw();
+test.describe('Full screen', () => {
+  const expectFullScreen = (page: Page, expected: boolean) =>
+    expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(expected);
+
+  const enterAndLeave = async (page: Page) => {
     await page.getByRole('button', { name: 'Tela inteira', exact: true }).click();
-    await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(true);
+    await expectFullScreen(page, true);
     await page.getByRole('button', { name: 'Sair da tela inteira' }).click();
-    await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(false);
-  }
+    await expectFullScreen(page, false);
+  };
+
+  test('enters and leaves full screen from the menu', async ({ page }) => {
+    await page.goto('/');
+    await enterAndLeave(page);
+  });
+
+  test('enters and leaves full screen from the match', async ({ page, match }) => {
+    await match.open();
+    await match.finishRedraw();
+    await enterAndLeave(page);
+  });
 });

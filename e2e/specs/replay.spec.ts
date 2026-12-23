@@ -16,8 +16,9 @@ test.describe('Replay', () => {
       await replay.press('Próxima jogada');
       await expect(replay.moveCounter).toHaveText(/^Jogada 1\//);
       await replay.press('Reproduzir');
-      await expect(replay.moveCounter).toHaveText(/^Jogada [2-9]\//);
+      await expect(replay.moveCounter).toHaveText(/^Jogada ([2-9]|\d{2,})\//);
       await replay.press('Pausar');
+      await expect(replay.playControl).toBeVisible();
 
       await replay.press('Fim');
       await expect(replay.finalResult).toBeVisible();

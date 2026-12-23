@@ -1,8 +1,10 @@
 import { execSync } from 'node:child_process';
 import { defineConfig, devices } from '@playwright/test';
+import { storedSettings } from './e2e/helpers/storage';
 import { testDatabaseUrl } from './scripts/local-env';
 
 const WEB_PORT = 5180;
+const WEB_URL = `http://localhost:${WEB_PORT}`;
 /** Not the port of `pnpm dev:server`, so the suite never talks to the development database. */
 const API_PORT = 3100;
 const API_URL = `http://localhost:${API_PORT}`;
@@ -42,9 +44,11 @@ export default defineConfig({
   testDir: './e2e/specs',
   // The @slow tests get more time in e2e/fixtures/test.ts
   timeout: 90_000,
-  // Heavy parallel suite (up to 6 browsers + the API): pages take longer to load
+  // Heavy parallel suite (several browsers + the API): pages take longer to load
   expect: { timeout: 10_000 },
   fullyParallel: true,
+  // Whole matches keep the CPU busy: with more browsers the pages stall and the tests time out
+  workers: process.env.CI ? '50%' : '33%',
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   // Without the API and the database, the tests tagged @server cannot run
@@ -52,7 +56,12 @@ export default defineConfig({
   // list in the terminal; html report (pnpm e2e:report) and traces of failures in test-results/
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
-    baseURL: `http://localhost:${WEB_PORT}`,
+    baseURL: WEB_URL,
+    // Sound off: the first click of each browser would download and decode every sound effect
+    storageState: {
+      cookies: [],
+      origins: [{ origin: WEB_URL, localStorage: [storedSettings({})] }],
+    },
     actionTimeout: 15_000,
     locale: 'pt-BR',
     // Reduced motion: the app skips the pauses that only show a move, so whole matches stay fast.
@@ -65,12 +74,13 @@ export default defineConfig({
     { name: 'chromium', testIgnore: QUICK_MATCH_SPEC, use: DESKTOP_CHROME },
     // One worker: every quick match test shares the queue of the server
     { name: 'quick-match', testMatch: QUICK_MATCH_SPEC, workers: 1, use: DESKTOP_CHROME },
+    { name: 'mobile-safari', grep: /@mobile/, use: devices['iPhone 15'] },
   ],
   webServer: [
     {
       // The production build: the dev server sends hundreds of modules to each new browser
       command: `pnpm --filter @gwent/web exec vite build && pnpm --filter @gwent/web preview --port ${WEB_PORT} --strictPort`,
-      url: `http://localhost:${WEB_PORT}`,
+      url: WEB_URL,
       reuseExistingServer: false,
       timeout: 120_000,
       env: { API_URL },
@@ -89,7 +99,7 @@ export default defineConfig({
             env: {
               DATABASE_URL: TEST_DATABASE_URL ?? '',
               PORT: String(API_PORT),
-              WEB_ORIGIN: `http://localhost:${WEB_PORT}`,
+              WEB_ORIGIN: WEB_URL,
               AUTH_RATE_LIMIT: '1000',
             },
           },

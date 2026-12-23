@@ -13,8 +13,8 @@ export const SETTINGS_STORE_VERSION = 2;
 /** Password of the accounts the suite creates. */
 export const E2E_PASSWORD = 'witcher-password';
 
-/** Console errors of a failed API request: the browser's own and the app's reportError ones. */
-export const FAILED_REQUEST_ERRORS = /Failed to load resource|^\[[^\]]+\]/;
+/** Console error the browser logs for a failed request. */
+export const FAILED_REQUEST_ERRORS = /^Failed to load resource/;
 
 /** Longest time a whole match may take before the test gives up, in milliseconds. */
 export const MATCH_DEADLINE_MS = 150_000;
@@ -42,6 +42,9 @@ export const SERVER_TAG = '@server';
 
 /** Tag of the tests that play whole matches (minutes each). */
 export const SLOW_TAG = '@slow';
+
+/** Tag of the phone tests that also run on WebKit, the engine of every iPhone browser. */
+export const MOBILE_TAG = '@mobile';
 
 /** Timeout of the tests tagged @slow, in milliseconds; must leave room beyond MATCH_DEADLINE_MS. */
 export const SLOW_TEST_TIMEOUT_MS = 240_000;

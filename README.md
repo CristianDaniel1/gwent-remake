@@ -189,7 +189,7 @@ abre em **Histórico → Abrir arquivo de replay**). Atalhos: Espaço/Enter, ←
 | `pnpm dev:server`                     | só o servidor em modo desenvolvimento                                |
 | `pnpm test` / `pnpm test:watch`       | testes unitários (Vitest)                                            |
 | `pnpm e2e` / `pnpm e2e:ui`            | testes e2e (Playwright) / modo interativo                            |
-| `pnpm e2e:install` / `e2e:report`     | instalar o Chromium do Playwright / abrir o último relatório         |
+| `pnpm e2e:install` / `e2e:report`     | instalar os navegadores do Playwright / abrir o último relatório     |
 | `pnpm verify`                         | formatação, lint, tipos, testes unitários e build (o mesmo que o CI) |
 | `pnpm verify:all`                     | `verify` + e2e                                                       |
 | `pnpm lint` / `pnpm format`           | ESLint / Prettier (`format:check` só confere)                        |

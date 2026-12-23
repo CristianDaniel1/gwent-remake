@@ -1,6 +1,8 @@
 import { expect, test } from '../fixtures/test';
 
 test.describe('Settings', () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
   test('keeps the sound turned off after a reload', async ({ page }) => {
     const openSettings = () => page.getByRole('button', { name: 'Configurações' }).click();
     const soundEffects = page.getByRole('checkbox', { name: 'Efeitos sonoros' });

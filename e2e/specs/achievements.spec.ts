@@ -1,14 +1,12 @@
 import { SERVER_TAG } from '../constants/e2e.constants';
 import { expect, test } from '../fixtures/test';
-import { uniqueUsername } from '../helpers/accounts';
+import { signUp } from '../helpers/accounts';
 
 test.describe('Achievements', { tag: SERVER_TAG }, () => {
-  test('shows the achievements and the statistics of a new account', async ({ page, account }) => {
-    await account.open();
-    const username = uniqueUsername('ach');
-    await account.register(username);
-    await expect(account.signedInAs(username)).toBeVisible();
-    await page.getByRole('button', { name: 'Voltar ao menu' }).click();
+  test('shows the achievements and the statistics of a new account', async ({ page }) => {
+    await signUp(page, 'ach');
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Jogar online' }).click();
     await page.getByRole('button', { name: 'Conquistas' }).click();
 
     await expect(

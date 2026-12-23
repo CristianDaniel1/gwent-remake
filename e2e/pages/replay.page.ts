@@ -5,11 +5,14 @@ export class ReplayPage {
   readonly moveCounter: Locator;
   readonly finalResult: Locator;
   readonly rules: Locator;
+  /** Play button, on screen only while the replay is stopped. */
+  readonly playControl: Locator;
 
   constructor(readonly page: Page) {
     this.moveCounter = page.getByText(/^Jogada \d+\/\d+$/);
     this.finalResult = page.getByText(/Vitória de|Empate/);
     this.rules = page.getByRole('list', { name: 'Regras desta partida' }).getByRole('listitem');
+    this.playControl = page.getByRole('button', { name: 'Reproduzir' });
   }
 
   /**

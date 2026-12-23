@@ -104,20 +104,6 @@ export class MatchPage {
     await this.page.keyboard.press('Escape');
   }
 
-  /**
-   * Plays a card of the hand by its name, on the first valid target when it needs one.
-   *
-   * @param name - Start of the card's accessible name.
-   */
-  async playCard(name: string) {
-    await expect(this.page.getByRole('dialog')).toHaveCount(0);
-    await expect(this.turnNotice).toHaveCount(0, { timeout: TURN_TIMEOUT_MS });
-    await this.hand
-      .getByRole('button', { name: new RegExp(`^${name}`) })
-      .click({ timeout: STEP_TIMEOUT_MS });
-    await this.confirmSelection();
-  }
-
   /** Leaves the match through the exit button and confirms. */
   async leave() {
     await this.openExitDialog();
